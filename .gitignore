@@ -11,3 +11,7 @@ wheels/
 
 # pdfs
 literature/corpus/*.pdf
+
+# colleague review files
+reviews/**/*.pdf
+reviews/**/*.docx
