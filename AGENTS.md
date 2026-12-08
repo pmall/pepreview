@@ -21,10 +21,15 @@ between in vitro binding hits and drug leads. Prose should read smoothly and
 draw selectively on illustrative examples from `literature/map.md` instead of
 enumerating every paper in the catalog. Never use em-dashes (`—`) in manuscript
 prose: reaching for an em-dash signals a poorly structured sentence that should
-be structured cleanly from the start. Never compress prose afterward to reduce
-word count: manuscripts are drafts, and if a draft or abstract is too long or
-dense, that is an outline and scope problem to solve by removing content rather
-than squeezing the text.
+be structured cleanly from the start. Always draft and revise sentences in full
+manuscript context, avoiding word-tic clusters, consecutive-paragraph runs, and
+same-paragraph repeats (in particular overused sentence openers such as
+`Because ...` or `Yet ...`, recurring crutches like `rather than`, `across`,
+`remain(s)`, `while`, `whereas`, and repeated colons, and never the word
+`paper(s)` in manuscript prose — use `study/studies`, `report(s)`, or
+`campaign(s)`). Never compress prose afterward to reduce word count: manuscripts
+are drafts, and if a draft or abstract is too long or dense, that is an outline
+and scope problem to solve by removing content rather than squeezing the text.
 
 Three core artifacts stay in sync:
 

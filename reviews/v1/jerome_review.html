@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V1 → V2 Revision Plan — Jerome Amaudrut Review</title>
+  <style>
+    :root {
+      --bg-base: #F5F7F7;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #E3EBEB;
+      --bg-inverse: #123B3F;
+      --text-primary: #17323A;
+      --text-secondary: #4D6A74;
+      --text-inverse: #F2F7F6;
+      --accent-primary: #0D7372;
+      --accent-secondary: #7A5195;
+      --accent-tertiary: #C2A14D;
+      --border: #D3DFDF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.58;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      padding: 24px 28px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+
+    header .kicker {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-tertiary);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: #CFE0DF;
+      font-size: 14px;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .stat-card .value {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--bg-inverse);
+      margin-top: 2px;
+    }
+
+    .toc {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+
+    .toc h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--bg-inverse);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .toc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .toc-table th, .toc-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .toc-table th {
+      background: var(--bg-muted);
+      color: var(--bg-inverse);
+      font-weight: 600;
+    }
+
+    .toc-table a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .toc-table a:hover { text-decoration: underline; }
+
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid #1F7A4C;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      page-break-inside: avoid;
+    }
+
+    .item-card.pending {
+      border-left-color: var(--accent-secondary);
+    }
+
+    .item-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .item-id {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-inverse);
+      color: var(--text-inverse);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .item-card.pending .item-id {
+      background: var(--accent-secondary);
+    }
+
+    .item-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      flex: 1 1 280px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .ref-pill {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FBF4DF;
+      color: #6E520A;
+      border: 1px solid #E8DCBA;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-drafted { background: #DFF3E8; color: #165B38; }
+    .badge-pending { background: #EDE6F2; color: #53316B; }
+
+    .block {
+      margin: 10px 0;
+      padding: 11px 15px;
+      border-radius: 6px;
+    }
+
+    .block-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .block-comment {
+      background: #FDFBF4;
+      border: 1px solid #E8DCBA;
+    }
+    .block-comment .block-label { color: #75580B; }
+
+    .block-v1 {
+      background: #F8FAFA;
+      border: 1px solid var(--border);
+      font-size: 14.3px;
+    }
+    .block-v1 .block-label { color: var(--text-secondary); }
+
+    .para-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 6px;
+    }
+
+    mark {
+      background: #F8E8B0;
+      color: inherit;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .block-context {
+      background: #F2F7F7;
+      border: 1px solid #C9DCDC;
+    }
+    .block-context .block-label { color: var(--accent-primary); }
+
+    .block-proposal {
+      background: #F4FBF7;
+      border: 1px solid #C5E5D4;
+    }
+    .block-proposal .block-label { color: #165B38; }
+
+    .block p { margin: 0 0 8px; }
+    .block p:last-child { margin-bottom: 0; }
+    .block ul { margin: 4px 0 0 18px; padding: 0; }
+    .block li { margin-bottom: 4px; }
+
+    code {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: rgba(18, 59, 63, 0.07);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .highlights-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 24px;
+    }
+
+    .highlights-box h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--bg-inverse);
+    }
+
+    .highlights-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .highlights-box li {
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    @media print {
+      body { background: #FFFFFF; font-size: 12px; }
+      .container { max-width: 100%; padding: 0; }
+      header { background: #123B3F !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .item-card, .block, .badge, .item-id, .ref-pill, mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="kicker">Manuscript Revision Working Sheet · V1 → V2</div>
+      <h1>Proposed V2 Changes — Jerome Amaudrut Review</h1>
+      <p>Organized by <strong>concrete manuscript change</strong> in reading order (Title → Conclusions). Each card lists every related PDF/email remark from Jerome, the full V1 text (<mark>highlighted</mark> at the commented passage), verified literature context, and the concrete proposed V2 text.</p>
+    </header>
+
+    <div class="summary-bar">
+      <div class="stat-card">
+        <div class="label">Change Units</div>
+        <div class="value">8 (covering all 12 remarks)</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Drafted</div>
+        <div class="value">7 of 8</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Still To Draft</div>
+        <div class="value">1 (Change 3)</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Proposed V2 Title</div>
+        <div class="value" style="font-size: 13px; line-height: 1.3; margin-top: 4px;">AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality</div>
+      </div>
+    </div>
+
+    <section class="toc">
+      <h2>All Proposed Changes (In Manuscript Order)</h2>
+      <table class="toc-table">
+        <thead>
+          <tr>
+            <th style="width: 82px;">Change</th>
+            <th style="width: 155px;">Manuscript Location</th>
+            <th>Proposed Revision</th>
+            <th style="width: 130px;">Addresses</th>
+            <th style="width: 90px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="#C1">Change 1</a></td><td>Title (p. 1)</td><td>Clarify non-small-molecule scope ("Protein-Based Binders")</td><td><code>J01</code></td><td><span class="badge badge-drafted">Proposed</span></td></tr>
+          <tr><td><a href="#C2">Change 2</a></td><td>Introduction (p. 1)</td><td>Lead with therapeutic need &amp; state clear review purpose</td><td><code>J02, E01</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+          <tr><td><a href="#C3">Change 3</a></td><td>Sec 1 &amp; Sec 2 (pp. 1–6)</td><td>Add plain-language overviews, reduce jargon &amp; keep MSA vs. PLM nuance clear</td><td><code>E02, J03</code></td><td><span class="badge badge-pending">To draft</span></td></tr>
+          <tr><td><a href="#C4">Change 4</a></td><td>Sec 3.1 (pp. 7–8)</td><td>Explain Overath 0.1–1.0 small-sample outliers &amp; target-dependent overfitting</td><td><code>J04, J05</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+          <tr><td><a href="#C5">Change 5</a></td><td>Sec 3.1 (p. 8)</td><td>Clarify BoltzPPI general training &amp; distribution generalization caveat</td><td><code>J06</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+          <tr><td><a href="#C6">Change 6</a></td><td>Sec 3.2 (p. 9)</td><td>Explicitly clarify what counts as a "hit" in published campaigns</td><td><code>J07</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+          <tr><td><a href="#C7">Change 7</a></td><td>Sec 4.3 (p. 10)</td><td>Note that reviewed pipelines bypass upstream crystallization-mutant routes</td><td><code>J09</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+          <tr><td><a href="#C8">Change 8</a></td><td>Conclusions (p. 11)</td><td>Sharpen take-home conclusions, tie missing affinity to selection &amp; add multi-pipeline reality</td><td><code>J10, J08, E01</code></td><td><span class="badge badge-drafted">Drafted</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- CHANGE 1 -->
+    <article class="item-card" id="C1">
+      <div class="item-header">
+        <span class="item-id">Change 1</span>
+        <h3 class="item-title">Title: immediately clarify non-small-molecule scope</h3>
+        <span class="meta-pill">Title · PDF p. 1</span>
+        <span class="ref-pill">Addresses: J01</span>
+        <span class="badge badge-drafted">Proposed</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remark from Jerome</div>
+        <p><strong>J01 (PDF p. 1):</strong> Inserted <code>peptidic</code> before <code>Binder</code> — <em>"just to make immediately clear that we are not talking about small molecules."</em></p>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Current V1 Title</div>
+        <p>Generative Methods for <mark>De Novo Binder Design</mark>: Architectural Trade-offs and Experimental Reality</p>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Title</div>
+        <p><strong>AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality</strong></p>
+        <p><em>Rationale:</em> "Protein-Based Binders" immediately excludes small molecules, avoids the ambiguity of "protein binders" (small molecules that bind proteins), and encompasses peptides, macrocycles, minibinders, and antibodies. <em>De novo</em> is stated explicitly at the opening of the Abstract and Introduction.</p>
+      </div>
+    </article>
+
+    <!-- CHANGE 2 -->
+    <article class="item-card" id="C2">
+      <div class="item-header">
+        <span class="item-id">Change 2</span>
+        <h3 class="item-title">Introduction: reorder paragraphs (therapeutic need first) &amp; sharpen purpose</h3>
+        <span class="meta-pill">Introduction · PDF p. 1 &amp; Email</span>
+        <span class="ref-pill">Addresses: J02, E01</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remarks from Jerome</div>
+        <ul>
+          <li><strong>J02 (PDF p. 1):</strong> <em>"I would put this paragraph [Para 3] first in the introduction and follow this outline: (1) there is a therapeutic need for peptidic binders, (2) protein structure prediction made a leap with AlphaFold and continues to improve, (3) can these methods be applied effectively to the discovery of new binders and how?"</em></li>
+          <li><strong>E01 (Email):</strong> <em>"Je n'ai pas bien saisi quels sont les objectifs et quelles sont les conclusions."</em></li>
+        </ul>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Introduction (current order: Para 1 → Para 2 → Para 3 → Para 4)</div>
+        <p><span class="para-tag">Para 1 (AlphaFold leap):</span> Artificial intelligence transformed structural biology by bringing protein structure prediction to near-experimental accuracy. AlphaFold2 marked this turning point at CASP14, using coevolutionary signals in multiple sequence alignments (MSAs) to predict single-chain folds to a median Cα root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage [1]. AlphaFold3 subsequently extended this framework to complexes containing proteins, nucleic acids, small-molecule ligands, and ions, establishing biomolecular co-folding as a general modeling paradigm [2]. With reliable complex prediction in hand, the field has moved quickly to the inverse challenge: repurposing these neural architectures to generate de novo binders against specific targets.</p>
+        <p><span class="para-tag">Para 2 (Prediction vs. design):</span> Moving from complex prediction to binder generation draws on the same core architecture. Supplying the sequences of all interacting chains asks the network to predict the three-dimensional complex, whereas leaving the binder chain masked or initialized as noise asks the same model to generate a complementary partner [3, 4]. What differs sharply in practice is search and validation. Evaluating a structure predictor starts from a given natural sequence whose predicted geometry can be scored purely in silico against a held-out crystal or cryo-electron microscopy structure in the Protein Data Bank (PDB). In de novo design, the sequence itself is unknown and must be discovered from a combinatorial space of 20<sup><em>L</em></sup> possibilities for a chain of length <em>L</em> without evolutionary alignments or a pre-existing experimental reference. Confirming binding therefore requires synthesizing and assaying candidates in a wet laboratory.</p>
+        <p><span class="para-tag">Para 3 (Therapeutic need — moved FIRST):</span> <mark>Many therapeutically relevant protein targets present broad, flat surfaces that lack the deep pockets required by small-molecule drugs. Engaging these surfaces calls for peptides, compact de novo proteins (minibinders), or antibody formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and monoclonal antibodies (mAbs). Conventional discovery obtains these binders by screening vast random display libraries or immunizing animals, a process that must be repeated for each new target and offers limited control over the binding site. Generative and filtering pipelines instead propose candidate sequences against a chosen structure, reducing experimental testing from thousands or millions of variants in empirical screens and early computational campaigns [5, 6] to tens of synthesized designs per target [4, 5, 7, 8].</mark></p>
+        <p><span class="para-tag">Para 4 (Scope &amp; roadmap):</span> Written from a drug-discovery and protein-engineering perspective, this review examines de novo protein- and peptide-design methods, emphasizing underlying mechanisms and architectural trade-offs rather than ranking models. We first describe how structure-prediction trunks and coordinate-generation modules work, then trace how those components give rise to distinct binder-design workflows, evaluate computational filtering limits alongside wet-lab campaign evidence, and conclude with the translational and technical bottlenecks separating in vitro binding hits from viable drug leads. Small-molecule drug design, which operates on variable chemical graphs governed by valence rules, requires separate architectures and benchmarks, placing it outside the scope of this review.</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">What Changed Relative to Raw Reorder</div>
+        <ul>
+          <li><strong>Para 1 opening:</strong> Opens directly on protein-based binders as therapeutic modalities before contrasting small molecules in sentence 2 (zero citations in Para 1, so AlphaFold2 stays <code>[1]</code> and AlphaFold3 stays <code>[2]</code>).</li>
+          <li><strong>Chronology &amp; seam (Para 1 → Para 2):</strong> Moved the "millions to tens of designs" sentence to the end of Para 2 after AlphaFold3, and added a clean bridge into Para 2.</li>
+          <li><strong>Para 4 purpose:</strong> Replaced the prose table-of-contents with a crisp statement of the review's scope and aim matching the new title ("protein-based binders") and Change 8's Conclusions.</li>
+        </ul>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Introduction</div>
+        <p><span class="para-tag">New Para 1 (Therapeutic need):</span> <strong>Protein-based binders form a major class of modern therapeutics, spanning linear and macrocyclic peptides, compact de novo proteins (minibinders), and antibody formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and monoclonal antibodies (mAbs). By contacting extended molecular surfaces with high selectivity, these modalities address biological targets well beyond the reach of conventional small-molecule drugs.</strong> Conventional discovery obtains <strong>them</strong> by screening vast random display libraries or immunizing animals, a process that must be repeated for each new target and offers limited control over the binding site.</p>
+        <p><span class="para-tag">New Para 2 (AI structure-prediction leap → de novo binder design):</span> <strong>Recent breakthroughs in artificial intelligence have opened a computational alternative</strong> by bringing protein structure prediction to near-experimental accuracy. AlphaFold2 marked this turning point at CASP14, using coevolutionary signals in multiple sequence alignments (MSAs) to predict single-chain folds to a median Cα root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage [1]. AlphaFold3 subsequently extended this framework to complexes containing proteins, nucleic acids, small-molecule ligands, and ions, establishing biomolecular co-folding as a general modeling paradigm [2]. With reliable complex prediction in hand, the field has moved quickly to the inverse challenge: repurposing these neural architectures to generate de novo binders against specific targets. <strong>Generative and filtering pipelines now narrow experimental testing from thousands or millions of variants in empirical screens and early computational campaigns [5, 6] to tens of synthesized designs per target [4, 5, 7, 8].</strong></p>
+        <p><span class="para-tag">New Para 3 (Prediction vs. de novo generation — unchanged):</span> Moving from complex prediction to <strong>de novo</strong> binder generation draws on the same core architecture. Supplying the sequences of all interacting chains asks the network to predict the three-dimensional complex, whereas leaving the binder chain masked or initialized as noise asks the same model to generate a complementary partner [3, 4]. What differs sharply in practice is search and validation. Evaluating a structure predictor starts from a given natural sequence whose predicted geometry can be scored purely in silico against a held-out crystal or cryo-electron microscopy structure in the Protein Data Bank (PDB). In de novo design, the sequence itself is unknown and must be discovered from a combinatorial space of 20<sup><em>L</em></sup> possibilities for a chain of length <em>L</em> without evolutionary alignments or a pre-existing experimental reference. Confirming binding therefore requires synthesizing and assaying candidates in a wet laboratory.</p>
+        <p><span class="para-tag">New Para 4 (Purpose &amp; scope):</span> Written from a drug-discovery and protein-engineering perspective, this review examines <strong>how AI structure-prediction and generative models are turned into workflows for de novo design of protein-based binders, leaving small-molecule ligand generation outside its scope. Instead of ranking competing tools, it breaks down the architectural choices behind current models and how they shape distinct design workflows. It then addresses why computational filtering limits and experimental differences complicate published wet-lab hit rates, and closes on the technical and translational bottlenecks separating in vitro binding hits from viable drug leads.</strong></p>
+      </div>
+    </article>
+
+    <!-- CHANGE 3 -->
+    <article class="item-card pending" id="C3">
+      <div class="item-header">
+        <span class="item-id">Change 3</span>
+        <h3 class="item-title">Sections 1 &amp; 2: plain-language overviews, lower jargon &amp; MSA vs. PLM framing</h3>
+        <span class="meta-pill">Sec 1 &amp; Sec 2 · PDF pp. 1–6 &amp; Email</span>
+        <span class="ref-pill">Addresses: E02, J03</span>
+        <span class="badge badge-pending">To draft</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remarks from Jerome</div>
+        <ul>
+          <li><strong>E02 (Email):</strong> <em>"Les descriptions des différentes méthodes (parties 1 et 2) s'adressent à un lecteur déjà très initié (dont je ne fais pas partie). Il y a beaucoup de jargon et une description plus générale et basique de comment procèdent les méthodes mériterait de figurer avant d'aller plus dans les détails."</em></li>
+          <li><strong>J03 (PDF pp. 1–3 margin note):</strong> <em>"sequence and structure prediction methods are built on 2 different architecture/data: MSA (multiple sequence alignments), PLM (protein language model). PLM &gt; MSA for binder design."</em></li>
+        </ul>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Example V1 Openings Where Technical Jargon Hits Immediately</div>
+        <p><span class="para-tag">Sec 1 opening:</span> Modern protein structure prediction rests on the principle that correlated mutations between positions in an MSA reflect spatial proximity in the folded protein [1]. Most contemporary co-folding models build on this principle through a two-stage pipeline (Fig 1). In the first stage, a deep sequence-to-pairwise reasoning trunk transforms sequence and evolutionary inputs into single-residue and pairwise representations. Examples include the <mark>Evoformer</mark> in AlphaFold2 [1], the simplified <mark>Pairformer</mark> shared by AlphaFold3, Boltz, Chai-1, Protenix, and RoseTTAFold3 [2, 9–12], and the <mark>recurrent folding trunk</mark> in ESMFold and ESMFold2 [13, 14]. A <mark>linear projection on the pairwise representation predicts a distogram</mark>, giving a probability distribution over binned physical distances for every residue pair, typically 2 to 22 Å in 64 bins. For binder design, <mark>the entire trunk is differentiable and executes in a single forward pass</mark> for a given complex [9], so the distogram can serve both as a training loss and as a smooth surrogate objective during sequence optimization [1, 14, 15]. In the second stage, a dedicated coordinate module converts these learned representations into explicit atomic positions. This two-stage layout contrasts with notable alternative architectures. Early RoseTTAFold propagated parallel one-dimensional sequence, two-dimensional pairwise distance, and three-dimensional coordinate tracks throughout the network, allowing spatial motifs and target geometry to be supplied as input coordinates [16, 17]. ESM3 takes a different route, encoding sequence, structure, and function as discrete tokens within a multimodal masked language model so that any track can be prompted or generated jointly [18].</p>
+        <p><span class="para-tag">Sec 2 opening:</span> Structure predictors evaluate one candidate at a time, making blind exploration of sequence space impractical. Binder-design systems therefore repurpose these networks through three primary workflows (Fig 2). The first generates a three-dimensional binder geometry against the target, assigns a compatible sequence with a separate <mark>inverse-folding model</mark>, and refolds the complex to filter candidates. The second trains a single <mark>all-atom diffusion network</mark> to generate atomic coordinates and amino-acid identities simultaneously, eliminating the inverse-folding handoff before refolding-based filtering. The third keeps a trained structure predictor fixed and optimizes the binder sequence by <mark>gradient descent</mark> until the network produces a high-confidence complex. Table 1 summarizes representative open and commercial systems from these three families, comparing their trunk inputs, coordinate formalisms, supported modalities, and methodological openness.</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Discussion Note on J03 (MSA vs. PLM Nuance)</div>
+        <p>Jerome's margin note confirms the MSA vs. PLM contrast landed. When simplifying Section 1.2, keep the practical nuance clear: PLM trunks are <em>mechanistically better matched</em> to de novo binders (no homolog lookup, native single-sequence backpropagation), yet MSA-based models still power most current wet-lab binder pipelines by giving the target an MSA while running the binder chain single-sequence.</p>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Planned Direction (To Draft Next)</div>
+        <ul>
+          <li>Add a brief, jargon-free conceptual overview at the start of <strong>Section 1</strong> (what a co-folder takes in and outputs in plain structural-biology terms) before naming Evoformer, Pairformer, distogram, IPA, diffusion, or flow matching.</li>
+          <li>Add plain-language intuition for the three workflows at the start of <strong>Section 2</strong> before technical details and model names.</li>
+          <li>Gloss in plain English or trim unnecessary ML jargon (e.g., <em>straight-through</em>, <em>ODE/SDE</em>, <em>sliding-window atom-attention</em>, <em>SE(3)</em>, <em>DiT</em>, <em>stop-gradient</em>) while keeping mechanistic rigor intact.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- CHANGE 4 -->
+    <article class="item-card" id="C4">
+      <div class="item-header">
+        <span class="item-id">Change 4</span>
+        <h3 class="item-title">Section 3.1: Overath et al. small-sample outliers &amp; target-dependent overfitting</h3>
+        <span class="meta-pill">Sec 3.1 (Candidate selection) · PDF pp. 7–8</span>
+        <span class="ref-pill">Addresses: J04, J05</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remarks from Jerome</div>
+        <ul>
+          <li><strong>J04 (PDF p. 7):</strong> <em>"precision=1 means that all predicted actives were indeed true actives. what was the target and what are the details of that?"</em></li>
+          <li><strong>J05 (PDF p. 8):</strong> <em>"The fact that precision is very target dependent is a sign that model suffers from overfit."</em></li>
+        </ul>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Paragraph</div>
+        <p>Although confidence filters raise hit rates in large candidate pools [35], <mark>their accuracy in predicting wet-lab binding fluctuates sharply between targets</mark>. Overath et al. illustrated this variability by re-scoring 3,766 experimentally tested designs against 15 targets from six published campaigns through a uniform pipeline [46]. AlphaFold3 ipSAE emerged as the strongest overall predictor of binding, with its <mark>average precision spanning 0.1 to 1.0 depending on the target</mark>, partly reflecting heterogeneous source assays and older design models in the pooled dataset [46]. In the Germinal antibody campaign, many nonbinders cleared the same ipSAE threshold as validated binders [34]. <mark>Evaluating refolding filters on a shared experimental benchmark, PXDesign found that Protenix and AlphaFold2 selected largely different subsets of true binders and that no single cutoff maximized accuracy on all targets simultaneously [25].</mark></p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Verified Fact-Check &amp; Discussion Context (Overath et al., Fig 3B–D &amp; Table 1)</div>
+        <ul>
+          <li><strong>Precision vs. Average Precision (AP):</strong> At a single cutoff, <code>Precision = 1.0</code> means all predicted actives are true actives (zero false positives). <code>AP = 1.0</code> (what our text reports) is even stricter: every true binder ranks strictly above every nonbinder, so at the optimal cutoff both Precision = 1.0 and Recall = 1.0 hold simultaneously.</li>
+          <li><strong>The ~1.0 extreme (LTK):</strong> <strong>LTK</strong> (PDB <code>7NX0</code>, Bennett et al. 2023) had only <strong>3 confirmed binders</strong> and <strong>30 sub-sampled nonbinders</strong>. All 3 true binders ranked #1–#3, so at the F1-max cutoff all 3 predicted actives were indeed the 3 true actives (Precision = 1.0 and AP ≈ 1.0) — a tiny-sample outlier.</li>
+          <li><strong>The ~0.1 extreme (IL10Ra &amp; pMHC_SILSY1):</strong> <strong>IL10Ra</strong> (2 binders / 20 nonbinders) and <strong>pMHC_SILSY1</strong> (2 binders / 94 nonbinders) had only 2 true binders each, landing deep in the ranking.</li>
+          <li><strong>Realistic middle (median AP = 0.54):</strong> Better-powered targets with dozens or hundreds of binders sat in the middle — EGFR (28 binders, AP ≈ 0.30), FGFR2 (193 binders, AP ≈ 0.35), IL7Ra (38 binders, AP ≈ 0.50), and MDM2 (55 binders, AP ≈ 0.62). Overath et al. explicitly note that targets with 2–3 true binders were statistical outliers.</li>
+          <li><strong>J05 (overfitting vs. other causes):</strong> Sharp target-to-target swings can indeed signal predictor overfitting to training-set biases, alongside intrinsic biophysical differences between target surfaces and unequal sample sizes or assay cutoffs across source campaigns.</li>
+        </ul>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Replacement Paragraph</div>
+        <p>Although confidence filters raise hit rates in large candidate pools [35], their accuracy in predicting wet-lab binding fluctuates sharply between targets. Overath et al. quantified this spread by re-scoring 3,766 experimentally tested designs against 15 proteins from six published campaigns through a uniform pipeline [46]. AlphaFold3 ipSAE emerged as the strongest single metric, <strong>reaching a median average precision of 0.54. Per-target values still stretched from near 0.1 (on IL10Ra and a peptide-MHC target, each with only two true binders) to near 1.0 (on LTK, where all three true binders ranked at the top), illustrating how small positive counts amplify statistical variance</strong> alongside heterogeneous source assays and earlier design models [46]. In the Germinal antibody campaign, many nonbinders cleared the same ipSAE threshold as validated binders [34]. On a shared experimental benchmark, PXDesign found that Protenix and AlphaFold2 selected largely different subsets of true binders, with no single cutoff maximizing accuracy for every protein [25]. <strong>Such pronounced target dependence suggests a mix of overfitting to training-set biases, intrinsic biophysical differences between binding surfaces, and unequal sample sizes or assay cutoffs.</strong></p>
+      </div>
+    </article>
+
+    <!-- CHANGE 5 -->
+    <article class="item-card" id="C5">
+      <div class="item-header">
+        <span class="item-id">Change 5</span>
+        <h3 class="item-title">Section 3.1: BoltzPPI general training &amp; distribution generalization caveat</h3>
+        <span class="meta-pill">Sec 3.1 (Candidate selection) · PDF p. 8</span>
+        <span class="ref-pill">Addresses: J06</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remark from Jerome</div>
+        <p><strong>J06 (PDF p. 8):</strong> <em>"Building these classifiers requires data therefore known experimental binders. One could argue that this is no longer 'de novo' design."</em></p>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Paragraph</div>
+        <p>Replacing structure-prediction confidence with dedicated <mark>protein–protein binding classifiers</mark> can also substantially improve hit rates on identical candidate pools. In a controlled comparison on 10 low-homology targets, BoltzProt-1 kept the BoltzGen generator and a fixed budget of 15 designs per target, swapping BoltzGen's confidence scores for <mark>BoltzPPI, a binding classifier trained on solved complex structures and synthetic negatives [31]</mark>. This change alone more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150), expanding confirmed hits from 2 to 3 of the 10 targets [31]. Candidate ranking therefore shapes experimental yield independently of the generative architecture.</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Verified Fact-Check &amp; Discussion Nuance (BoltzProt-1, Sec 1 &amp; 2.2)</div>
+        <ul>
+          <li><strong>Layer 1 (target-specific vs. general training):</strong> BoltzPPI does not require known binders for the query target. It is trained once on general PDB and patent-derived protein–protein complexes plus synthetically generated negative pairs, and evaluated on 10 targets with low sequence similarity to bound training complexes.</li>
+          <li><strong>Layer 2 (distribution bias / "truly target-agnostic"?):</strong> Even a nominally target-agnostic classifier inherits the limited structural diversity of PDB and patent complexes (and learns against synthetic negatives rather than real experimental nonbinders). Low sequence homology does not guarantee truly out-of-distribution binding interfaces, so a supervised classifier may still favor interfaces resembling known complexes rather than generalizing freely.</li>
+        </ul>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Replacement Paragraph</div>
+        <p>Replacing structure-prediction confidence with a dedicated protein–protein binding classifier can substantially raise wet-lab hit rates on the same candidate pool. In a controlled comparison on 10 low-homology targets with a fixed budget of 15 designs per target, BoltzProt-1 kept the BoltzGen generator intact and swapped its confidence scores for BoltzPPI [31]. <strong>BoltzPPI requires no known binders to the query target, learning instead from general PDB and patent-derived complexes paired with synthetic negatives [31].</strong> This scoring change more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150), expanding confirmed hits from 2 to 3 of the 10 targets [31]. Candidate ranking therefore shapes experimental yield independently of the generative architecture, <strong>though classifiers supervised on solved complexes may still favor familiar interface geometries over truly novel sites</strong>.</p>
+      </div>
+    </article>
+
+    <!-- CHANGE 6 -->
+    <article class="item-card" id="C6">
+      <div class="item-header">
+        <span class="item-id">Change 6</span>
+        <h3 class="item-title">Section 3.2: clarify what counts as a "hit" in published campaigns</h3>
+        <span class="meta-pill">Sec 3.2 (Reading wet-lab campaigns) · PDF p. 9</span>
+        <span class="ref-pill">Addresses: J07</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remark from Jerome</div>
+        <p><strong>J07 (PDF p. 9):</strong> <em>"the same is observed when comparing hit rates for small molecules and definition of what is truly a hit. primary hit? confirmed hit? hit that allowed reaching a lead?"</em></p>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Paragraph</div>
+        <p>Three experimental factors explain much of the apparent spread in published hit rates and affinities. <mark>Hit definitions and assay rigor vary widely: some studies call binders from a permissive primary screen alone, such as a qualitative surface plasmon resonance (SPR) signal without a numeric cutoff [7, 20, 38] or a small single-point biolayer interferometry (BLI) shift of 0.05 to 0.1 nm above background [5, 8, 25]. Other campaigns add orthogonal confirmation in a second, independent assay, which reduces the final validated hit count relative to single-screen calls.</mark> For example, BoltzProt-1 separates initial screening hits from validated binders confirmed by reversing sensor orientation and external vendor re-testing [31], and Germinal similarly verified antigen-binding fragment (Fab) hits with both SPR and BLI [34]. Multivalent avidity also overstates apparent affinities when binders are tested as dimeric Fc fusions or under dense sensor-immobilization setups that allow simultaneous multi-site engagement, a caveat flagged on reported picomolar and sub-nanomolar hits in Protenix-v2, BindCraft, and Chai-2 [5, 8, 20]. Finally, excluding constructs that fail chemical synthesis or protein expression shrinks the hit-rate denominator and inflates reported success rates. In practice, cyclic-peptide campaigns such as RFpeptides and Latent-X1 often assayed only about half of the sequences selected for synthesis [7, 38], and PXDesign showed on PD-L1 that omitting six poorly expressing designs raised its hit rate from 47.1% of ordered constructs to 72.7% of those tested [25].</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Discussion Point: What "Hit" Actually Means in Published Studies</div>
+        <p>Jerome is asking which tier of "hit" the campaign hit rates in Section 3.2 and Table 2 actually represent (just as small-molecule screens distinguish primary hits, confirmed hits, and lead-generating hits):</p>
+        <ul>
+          <li><strong>Primary screening hit:</strong> A raw signal in a single initial assay (e.g., single-point BLI/SPR or display enrichment). <em>This is what most published de novo binder hit rates count.</em></li>
+          <li><strong>Orthogonally confirmed in vitro binder:</strong> Binding verified in a second assay or flipped sensor orientation with clean kinetics (e.g., BoltzProt-1, Germinal Fab). <em>Reported by only a minority of campaigns, with lower counts.</em></li>
+          <li><strong>Hit enabling a drug lead:</strong> Confirmed binding paired with functional activity and drug-like developability. <em>Not measured by published hit rates (addressed in Section 4).</em></li>
+        </ul>
+        <p>Rather than adding a detour about small molecules, the proposed revision answers his question directly in one opening sentence.</p>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Replacement Paragraph</div>
+        <p>Three experimental factors explain much of the apparent spread in published hit rates and affinities. <strong>Most campaigns count primary screening hits or, less commonly, orthogonally confirmed in vitro binders, not progression to a drug lead. Many rely on</strong> a permissive primary screen alone, such as a qualitative surface plasmon resonance (SPR) signal without a numeric cutoff [7, 20, 38] or a small single-point biolayer interferometry (BLI) shift of 0.05 to 0.1 nm above background [5, 8, 25]. <strong>Requiring a second, independent assay lowers the validated count:</strong> BoltzProt-1 separates initial screening hits from <strong>binders verified</strong> by reversing sensor orientation and external vendor re-testing [31], and Germinal <strong>checked</strong> antigen-binding fragment (Fab) hits with both SPR and BLI [34]. Multivalent avidity also overstates apparent affinities when binders are tested as dimeric Fc fusions or under dense sensor-immobilization setups that allow simultaneous multi-site engagement, a caveat flagged on reported picomolar and sub-nanomolar hits in Protenix-v2, BindCraft, and Chai-2 [5, 8, 20]. Finally, excluding constructs that fail chemical synthesis or protein expression shrinks the hit-rate denominator and inflates reported success rates. In practice, cyclic-peptide campaigns such as RFpeptides and Latent-X1 often assayed only about half of the sequences selected for synthesis [7, 38], and PXDesign showed on PD-L1 that omitting six poorly expressing designs raised its hit rate from 47.1% of ordered constructs to 72.7% of those tested [25].</p>
+      </div>
+    </article>
+
+    <!-- CHANGE 7 -->
+    <article class="item-card" id="C7">
+      <div class="item-header">
+        <span class="item-id">Change 7</span>
+        <h3 class="item-title">Section 4.3: note upstream crystallization routes bypassed by reviewed pipelines</h3>
+        <span class="meta-pill">Sec 4.3 (Targets without structures) · PDF p. 10</span>
+        <span class="ref-pill">Addresses: J09</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remark from Jerome</div>
+        <p><strong>J09 (PDF p. 10):</strong> <em>"When no experimental structure is available, the best use one can make of protein prediction methods would be to help designing a mutant where the structure is stabilized and more amenable to co-crystallization and X-Ray resolution."</em></p>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Paragraph</div>
+        <p>Current design workflows depend heavily on static, experimentally solved target structures and struggle with flexible, uncharacterized, or intrinsically disordered proteins. Nearly all successful wet-lab campaigns so far have started from an experimental crystal or cryo-electron microscopy structure of the target protein, or from a well-folded predicted domain [3, 7, 20, 38]. <mark>When no experimental structure is available, how reliably binder design works from predicted target coordinates is largely untested, a caveat Germinal raised after designing against AlphaFold3 models [34].</mark> Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution, whereas PDB-trained co-folders produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training [2]. Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors (GPCRs) [8] and disordered regions of proteins such as NPM1. On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region [4]. Overall, reliable design against dynamic or structurally uncharacterized proteins remains an open problem.</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Verified Fact-Check &amp; Discussion Rationale</div>
+        <ul>
+          <li><strong>Verified in corpus:</strong> None of the reviewed de novo binder-design campaigns use computational protein design upstream to stabilize a target for crystallization before running binder design; they either start from an existing PDB crystal/cryo-EM structure or feed predicted models directly into binder generation.</li>
+          <li><strong>Review-appropriate framing:</strong> Without prescribing a crystallization workaround outside our scope, stating descriptively that reviewed pipelines bypass upstream stabilization routes avoids sounding overly definitive.</li>
+        </ul>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Replacement Paragraph</div>
+        <p>Current design workflows depend heavily on static, experimentally solved target structures and struggle with flexible, uncharacterized, or intrinsically disordered proteins. Nearly all successful wet-lab campaigns so far have started from an experimental crystal or cryo-electron microscopy structure of the target protein, or from a well-folded predicted domain [3, 7, 20, 38]. <strong>Where no experimental structure exists, reviewed pipelines design directly against predicted target models instead of pursuing upstream routes such as stabilizing mutants for crystallization. How reliably that approach works</strong> is largely untested, a caveat Germinal raised after designing against AlphaFold3 predictions [34]. Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution, whereas PDB-trained co-folders produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training [2]. Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors (GPCRs) [8] and disordered regions of proteins such as NPM1. On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region [4]. Overall, reliable design against dynamic or structurally uncharacterized proteins remains an open problem.</p>
+      </div>
+    </article>
+
+    <!-- CHANGE 8 -->
+    <article class="item-card" id="C8">
+      <div class="item-header">
+        <span class="item-id">Change 8</span>
+        <h3 class="item-title">Conclusions: crisp take-home messages, affinity gap &amp; multi-pipeline reality</h3>
+        <span class="meta-pill">Conclusions · PDF pp. 9, 11 &amp; Email</span>
+        <span class="ref-pill">Addresses: J10, J08, E01</span>
+        <span class="badge badge-drafted">Drafted</span>
+      </div>
+      <div class="block block-comment">
+        <div class="block-label">Related Remarks from Jerome</div>
+        <ul>
+          <li><strong>E01 (Email):</strong> <em>"Je n'ai pas bien saisi quels sont les objectifs et quelles sont les conclusions."</em></li>
+          <li><strong>J10 (PDF p. 11, on "identifying which candidates to test experimentally"):</strong> <em>"no reliable way to calculate the binding affinity."</em></li>
+          <li><strong>J08 (PDF p. 9, end of Sec 3.2):</strong> <em>"A thought about the whole process: high risk of overfit, very target dependent, difficult reproducibility. Starting a new campaign, it would be hard to select the pipeline/method with the best chance of success and several methods (if not all) could be applied. This is a highly competitive field where showing a success is far more important than establishing the science behind it. Claims have to be reviewed with even more care. Demonstration to be fully valid will have to made twice on 2 different targets."</em></li>
+        </ul>
+      </div>
+      <div class="block block-v1">
+        <div class="block-label">Full V1 Conclusions (both paragraphs)</div>
+        <p><span class="para-tag">V1 Para 1:</span> Within a few years, protein structure prediction and biomolecular co-folding have matured into reliable tools for modeling macromolecular complexes. Design pipelines built on these predictors have begun shifting binder discovery away from massive empirical library screening toward targeted computational generation. On well-characterized targets, such workflows can already deliver nanomolar binders in peptide, minibinder, and antibody formats from only tens of synthesized candidates. This progress does not rest on a single strategy: tracing current systems from their underlying components reveals distinct architectural approaches to exploring sequence space, each striking a different balance between differentiability, sampling speed, and all-atom chemical generality.</p>
+        <p><span class="para-tag">V1 Para 2:</span> Generating plausible binders is no longer the limiting step; the primary bottleneck is <mark>identifying which candidates to test experimentally</mark>. Most pipelines still filter designs using structural confidence scores from co-folding models trained to minimize three-dimensional coordinate error on bound complexes, not to distinguish binders from nonbinders. Those metrics vary widely in predictive accuracy between targets and can be outperformed by dedicated binding classifiers trained on known complexes. Published campaigns also resist direct comparison, as differences in assay rigor, multivalent avidity, construct attrition, and target curation strongly shape reported hit rates. Beyond initial hit discovery, quantitative protein–protein affinity prediction and design against flexible or structurally uncharacterized targets are unresolved modeling challenges. Translating in vitro binding hits into developable, functionally active drug leads will depend on overcoming these limitations and evaluating progress through transparent methods and shared, blinded prospective benchmarks.</p>
+      </div>
+      <div class="block block-context">
+        <div class="block-label">Discussion Rationale</div>
+        <p>Section 3.2 (closing on cross-lab shifts and commercial opacity) and Section 4.4 (calling for independent, multi-target blinded benchmarks) already ground most of <code>J08</code> without editorializing about industry hype. Restructuring Conclusions into three crisp, focused paragraphs answers <code>E01</code> directly, connects missing binding-affinity calculation right into candidate selection (<code>J10</code>), and states the practical multi-pipeline campaign takeaway from <code>J08</code>.</p>
+      </div>
+      <div class="block block-proposal">
+        <div class="block-label">Concrete Proposed V2 Conclusions (3 Paragraphs)</div>
+        <p><span class="para-tag">Para 1 (What works today):</span> <strong>AI-driven design of protein-based binders has moved beyond proof of concept.</strong> On well-characterized targets with experimental structures, current workflows can already deliver nanomolar peptides, minibinders, and antibodies from tens of synthesized candidates instead of massive empirical display libraries. No single architecture dominates this progress: <strong>decoupled generation with inverse folding, unified all-atom co-design, and gradient-based sequence optimization each trade off differentiability, sampling speed, and chemical generality differently.</strong></p>
+        <p><span class="para-tag">Para 2 (The real bottleneck &amp; practical reality):</span> Generating plausible binder structures is no longer the limiting step; selecting which candidates to test experimentally is. Most pipelines still filter designs with structural confidence scores from co-folding models trained to minimize coordinate error on bound complexes, <strong>leaving no reliable way to separate true binders from nonbinders or to calculate binding affinity.</strong> Predictive accuracy fluctuates sharply by target, <strong>dedicated binding classifiers improve yield only within the limits of known structural complexes,</strong> and published hit rates cannot be compared directly given wide disparities in assay rigor, avidity, construct attrition, and target curation. <strong>For teams starting a new campaign today, no single pipeline can be selected reliably upfront, and combining complementary generators or refolding filters is often more practical than betting on one headline method.</strong></p>
+        <p><span class="para-tag">Para 3 (From hits to drug leads):</span> <strong>Bridging the gap from in vitro binding hits to viable therapeutics depends on four unresolved challenges: quantitative protein–protein affinity prediction, reliable design against flexible or structurally uncharacterized targets, joint optimization of binding alongside developability and immunogenicity, and independent verification. Until open methods and blinded, multi-target prospective benchmarks allow fair head-to-head comparison, computational binder design is best viewed as a powerful hypothesis generator for hit discovery, not a turnkey replacement for experimental drug development.</strong></p>
+      </div>
+    </article>
+
+    <section class="highlights-box">
+      <h3>Standalone Emphasis Highlights (No Note — Passages That Resonated)</h3>
+      <ul>
+        <li><strong>p. 7 (Sec 3.1):</strong> <em>"structure-prediction confidence heads are trained on solved bound complexes to estimate coordinate error, not to distinguish binders from nonbinders or predict affinity."</em></li>
+        <li><strong>p. 7 (Sec 3.1):</strong> <em>"even on known complexes those heads routinely fail to rank the most accurate pose first."</em></li>
+        <li><strong>p. 10 (Sec 4.2):</strong> <em>"quantitative affinity (K<sub>D</sub>) prediction for protein–protein complexes remains unsolved."</em></li>
+        <li><strong>p. 10 (Sec 4.2):</strong> <em>"only 1 of 26 participating groups outperformed random selection when ranking closely related antibody clones."</em></li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
