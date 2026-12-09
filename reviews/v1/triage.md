@@ -4,6 +4,11 @@ Baseline frozen at git tag `v1.0` (`manuscript/v1/`). Active V2 working files
 live in `draft/manuscript.md` (with compiled deliverables in `manuscript/` and
 `site/`).
 
+> **Post-call V2 editorial spine (Dec 9, 2026):** See
+> `reviews/v1/v2_editorial_spine.md` for the overarching narrative spine
+> distilled after the follow-up call with Jerome (synthesizing `J01`, `E01`,
+> `J07`, `J08`, and `J10`) and the minimal-change integration plan for V2.
+
 ## Reviewers
 
 - **Jerome Amaudrut** (`reviews/v1/V1 review jerome.pdf`, 22 PDF annotations: 1
