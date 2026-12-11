@@ -1348,6 +1348,30 @@ ______________________________________________________________________
   - *Scope caveat:* Secondary Perspective whose primary evidence base is
     small-molecule and clinical pipeline data; biologic developability relies on
     a single benchmark preprint (FLAb2) [@bender_perspective].
+- **Meyniel-Schicklin et al., *Vinland*** [@vinland]
+  (`10.1073/pnas.2308776121`): *PNAS* study (2024) curating roughly 100,000
+  virus–human protein–protein interactions spanning 10,700 human proteins and
+  3,300 viral proteins from 350 taxa into the Vinland database, with interaction
+  domain annotations identifying 728 minimal viral peptide interfaces of 5 to 20
+  amino acids (31.9% containing known eukaryotic Short Linear Motifs, the
+  remainder representing *ex nihilo* viral interfaces) [@vinland].
+  - *Evolutionarily pre-selected functional interfaces:* Viral proteins
+    preferentially target central hubs and bottlenecks of the human interactome
+    (63.2% of disease-associated human proteins) at sites enriched in
+    disease-associated mutations, including targets largely untapped by existing
+    drugs (71.8% of the 149 human targets represented by a 154-peptide sample
+    library had no experimental or FDA-approved drugs) [@vinland]. Nearly 20% of
+    the 154 cell-penetrating viral peptides (29/154) reduced influenza A
+    replication by at least twofold in cells, illustrating that interfaces
+    shaped by virus–host coevolution often carry built-in functional modulation
+    of host pathways [@vinland].
+  - *Translation and peptide caveats:* As proof of concept, the 10-residue viral
+    peptide CPEP31 (from KSHV vFLIP) was translated via 3D shape and
+    pharmacophore mimicry into an orally bioavailable small-molecule lead
+    (dEF3122, IC50 3 nM antiviral, targeting NEET proteins) active in a NASH and
+    kidney-fibrosis mouse model [@vinland]. The authors also note that advancing
+    linear peptides directly as drugs still requires addressing proteolytic
+    instability, delivery, immunogenicity, and manufacturing cost [@vinland].
 
 ## Open technical and methodological limitations
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Generative Methods for De Novo Binder Design: Architectural Trade-offs and Experimental Reality — Sentence Review</title>
+  <title>AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality — Sentence Review</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -397,17 +397,15 @@
     <aside class="sidebar">
       <div class="sidebar-title">Review Map</div>
       <div class="stats">
-        <span class="stat-pill progress">0 / 37 done</span>
-        <span class="stat-pill">202 sentences</span>
-        <span class="stat-pill">~5132 words</span>
+        <span class="stat-pill progress">0 / 40 done</span>
+        <span class="stat-pill">214 sentences</span>
+        <span class="stat-pill">~5467 words</span>
       </div>
       <nav>
         <ul class="toc-list">
-        <li class="toc-sec"><a href="#abstract"><span>Abstract</span><span class="toc-range">P01</span></a>
+        <li class="toc-sec"><a href="#introduction"><span>Introduction</span><span class="toc-range">P01&ndash;P04</span></a>
         </li>
-        <li class="toc-sec"><a href="#introduction"><span>Introduction</span><span class="toc-range">P02&ndash;P05</span></a>
-        </li>
-        <li class="toc-sec"><a href="#1-co-folding-architectures-and-mechanistic-trade-offs"><span>1. Co-folding Architectures and Mechanistic Trade-offs</span><span class="toc-range">P06&ndash;P13</span></a>
+        <li class="toc-sec"><a href="#1-co-folding-architectures-and-mechanistic-trade-offs"><span>1. Co-folding Architectures and Mechanistic Trade-offs</span><span class="toc-range">P05&ndash;P13</span></a>
           <ul class="toc-sub-list">
             <li class="toc-sub"><a href="#1-co-folding-architectures-and-mechanistic-trade-offs-the-two-stage-co-folding-pipeline"><span>The two-stage co-folding pipeline</span><span class="toc-range">P06</span></a></li>
             <li class="toc-sub"><a href="#1-co-folding-architectures-and-mechanistic-trade-offs-evolutionary-inputs-multiple-sequence-alignments-versus-protein-language-models"><span>Evolutionary inputs: multiple sequence alignments versus protein language models</span><span class="toc-range">P07&ndash;P09</span></a></li>
@@ -421,21 +419,21 @@
             <li class="toc-sub"><a href="#2-design-workflows-turning-predictors-into-binder-generators-gradient-based-sequence-optimization"><span>Gradient-based sequence optimization</span><span class="toc-range">P19&ndash;P22</span></a></li>
           </ul>
         </li>
-        <li class="toc-sec"><a href="#3-candidate-selection-and-experimental-evidence"><span>3. Candidate Selection and Experimental Evidence</span><span class="toc-range">P23&ndash;P30</span></a>
+        <li class="toc-sec"><a href="#3-candidate-selection-and-experimental-evidence"><span>3. Candidate Selection and Experimental Evidence</span><span class="toc-range">P23&ndash;P31</span></a>
           <ul class="toc-sub-list">
             <li class="toc-sub"><a href="#3-candidate-selection-and-experimental-evidence-candidate-selection-and-filtering-limits"><span>Candidate selection and filtering limits</span><span class="toc-range">P23&ndash;P26</span></a></li>
-            <li class="toc-sub"><a href="#3-candidate-selection-and-experimental-evidence-reading-wet-lab-campaigns-critically"><span>Reading wet-lab campaigns critically</span><span class="toc-range">P27&ndash;P30</span></a></li>
+            <li class="toc-sub"><a href="#3-candidate-selection-and-experimental-evidence-reading-wet-lab-campaigns-critically"><span>Reading wet-lab campaigns critically</span><span class="toc-range">P27&ndash;P31</span></a></li>
           </ul>
         </li>
-        <li class="toc-sec"><a href="#4-from-in-vitro-binding-hits-to-drug-leads"><span>4. From In Vitro Binding Hits to Drug Leads</span><span class="toc-range">P31&ndash;P35</span></a>
+        <li class="toc-sec"><a href="#4-from-in-vitro-binding-hits-to-drug-leads"><span>4. From In Vitro Binding Hits to Drug Leads</span><span class="toc-range">P32&ndash;P37</span></a>
           <ul class="toc-sub-list">
-            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-the-translational-gap"><span>The translational gap</span><span class="toc-range">P31&ndash;P32</span></a></li>
-            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-quantitative-protein-protein-affinity-prediction"><span>Quantitative protein–protein affinity prediction</span><span class="toc-range">P33</span></a></li>
-            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-targets-without-experimental-structures-and-conformational-dynamics"><span>Targets without experimental structures and conformational dynamics</span><span class="toc-range">P34</span></a></li>
-            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-blinded-prospective-benchmarks-for-de-novo-design"><span>Blinded prospective benchmarks for de novo design</span><span class="toc-range">P35</span></a></li>
+            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-the-translational-gap"><span>The translational gap</span><span class="toc-range">P32&ndash;P34</span></a></li>
+            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-quantitative-protein-protein-affinity-prediction"><span>Quantitative protein–protein affinity prediction</span><span class="toc-range">P35</span></a></li>
+            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-targets-without-experimental-structures-and-conformational-dynamics"><span>Targets without experimental structures and conformational dynamics</span><span class="toc-range">P36</span></a></li>
+            <li class="toc-sub"><a href="#4-from-in-vitro-binding-hits-to-drug-leads-blinded-prospective-benchmarks-for-de-novo-design"><span>Blinded prospective benchmarks for de novo design</span><span class="toc-range">P37</span></a></li>
           </ul>
         </li>
-        <li class="toc-sec"><a href="#conclusions"><span>Conclusions</span><span class="toc-range">P36&ndash;P37</span></a>
+        <li class="toc-sec"><a href="#conclusions"><span>Conclusions</span><span class="toc-range">P38&ndash;P40</span></a>
         </li>
         </ul>
       </nav>
@@ -443,14 +441,14 @@
 
     <main class="main">
       <header class="doc-header">
-        <h1>Generative Methods for De Novo Binder Design: Architectural Trade-offs and Experimental Reality</h1>
+        <h1>AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality</h1>
         <p class="doc-note">
           Source: <code>draft/manuscript.md</code> &middot; Figures and tables omitted &middot; Click any paragraph (<code>P01</code>) or sentence (<code>P01.1</code>) badge to copy its code.
         </p>
       </header>
 
-  <section class="manuscript-section" id="abstract">
-    <h2>Abstract</h2>
+  <section class="manuscript-section" id="introduction">
+    <h2>Introduction</h2>
     <article class="paragraph-block" id="P01">
       <header class="paragraph-header">
         <div class="para-left">
@@ -458,39 +456,23 @@
           <button class="code para-code" data-copy="P01" title="Copy P01">P01</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~145 words</span>
+        <span class="para-meta">3 sentences &middot; ~84 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P01.1">
         <button class="code sentence-code" data-copy="P01.1" title="Copy P01.1">P01.1</button>
-        <div class="sentence-text">Advances in protein structure prediction and biomolecular co-folding have enabled computational de novo binder design against specific protein targets.</div>
+        <div class="sentence-text">Protein-based binders form a major class of modern therapeutics, spanning linear and macrocyclic peptides, compact de novo proteins (minibinders), and antibody formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and monoclonal antibodies (mAbs).</div>
       </div>
       <div class="sentence-row" id="P01.2">
         <button class="code sentence-code" data-copy="P01.2" title="Copy P01.2">P01.2</button>
-        <div class="sentence-text">Generative models conditioned on target structures now narrow experimental testing from massive empirical libraries to tens of candidates for peptides, minibinders, and antibodies.</div>
+        <div class="sentence-text">By contacting extended molecular surfaces with high selectivity, these modalities address biological targets beyond the reach of small-molecule drugs.</div>
       </div>
       <div class="sentence-row" id="P01.3">
         <button class="code sentence-code" data-copy="P01.3" title="Copy P01.3">P01.3</button>
-        <div class="sentence-text">This review examines how multi-chain structure predictors are turned into binder-design workflows, focusing on two core mechanistic trade-offs: supplying evolutionary information through multiple sequence alignments or protein language models, and generating atomic coordinates through regression, diffusion, or flow matching.</div>
-      </div>
-      <div class="sentence-row" id="P01.4">
-        <button class="code sentence-code" data-copy="P01.4" title="Copy P01.4">P01.4</button>
-        <div class="sentence-text">We trace how these architectural choices give rise to generate-and-filter pipelines, unified all-atom diffusion models, and gradient-based sequence optimization.</div>
-      </div>
-      <div class="sentence-row" id="P01.5">
-        <button class="code sentence-code" data-copy="P01.5" title="Copy P01.5">P01.5</button>
-        <div class="sentence-text">We then assess why structural confidence filters remain an imperfect guide to candidate selection and why experimental differences prevent treating published wet-lab hit rates as direct comparisons.</div>
-      </div>
-      <div class="sentence-row" id="P01.6">
-        <button class="code sentence-code" data-copy="P01.6" title="Copy P01.6">P01.6</button>
-        <div class="sentence-text">Finally, we outline the main technical and translational bottlenecks separating in vitro binding hits from developable drug leads.</div>
+        <div class="sentence-text">Conventional discovery obtains them by screening vast random display libraries or immunizing animals, a process that must be repeated for each new target and offers limited control over the binding site.</div>
       </div>
       </div>
     </article>
-  </section>
-
-  <section class="manuscript-section" id="introduction">
-    <h2>Introduction</h2>
     <article class="paragraph-block" id="P02">
       <header class="paragraph-header">
         <div class="para-left">
@@ -498,12 +480,12 @@
           <button class="code para-code" data-copy="P02" title="Copy P02">P02</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~98 words</span>
+        <span class="para-meta">5 sentences &middot; ~132 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P02.1">
         <button class="code sentence-code" data-copy="P02.1" title="Copy P02.1">P02.1</button>
-        <div class="sentence-text">Artificial intelligence transformed structural biology by bringing protein structure prediction to near-experimental accuracy.</div>
+        <div class="sentence-text">Recent breakthroughs in artificial intelligence have opened a computational alternative by bringing protein structure prediction to near-experimental accuracy.</div>
       </div>
       <div class="sentence-row" id="P02.2">
         <button class="code sentence-code" data-copy="P02.2" title="Copy P02.2">P02.2</button>
@@ -517,6 +499,10 @@
         <button class="code sentence-code" data-copy="P02.4" title="Copy P02.4">P02.4</button>
         <div class="sentence-text">With reliable complex prediction in hand, the field has moved quickly to the inverse challenge: repurposing these neural architectures to generate de novo binders against specific targets.</div>
       </div>
+      <div class="sentence-row" id="P02.5">
+        <button class="code sentence-code" data-copy="P02.5" title="Copy P02.5">P02.5</button>
+        <div class="sentence-text">Generative and filtering pipelines now narrow experimental testing from thousands or millions of variants in empirical screens and early computational campaigns <span class="cite">[@chai2; @rfantibody]</span> to tens of synthesized designs per target <span class="cite">[@chai2; @rfpeptides; @boltzgen; @protenix_v2]</span>.</div>
+      </div>
       </div>
     </article>
     <article class="paragraph-block" id="P03">
@@ -526,12 +512,12 @@
           <button class="code para-code" data-copy="P03" title="Copy P03">P03</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~136 words</span>
+        <span class="para-meta">6 sentences &middot; ~138 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P03.1">
         <button class="code sentence-code" data-copy="P03.1" title="Copy P03.1">P03.1</button>
-        <div class="sentence-text">Moving from complex prediction to binder generation draws on the same core architecture.</div>
+        <div class="sentence-text">Moving from complex prediction to de novo binder generation draws on the same core architecture.</div>
       </div>
       <div class="sentence-row" id="P03.2">
         <button class="code sentence-code" data-copy="P03.2" title="Copy P03.2">P03.2</button>
@@ -562,48 +548,20 @@
           <button class="code para-code" data-copy="P04" title="Copy P04">P04</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~112 words</span>
+        <span class="para-meta">3 sentences &middot; ~85 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P04.1">
         <button class="code sentence-code" data-copy="P04.1" title="Copy P04.1">P04.1</button>
-        <div class="sentence-text">Many therapeutically relevant protein targets present broad, flat surfaces that lack the deep pockets required by small-molecule drugs.</div>
+        <div class="sentence-text">Written from a drug-discovery and protein-engineering perspective, this review maps how AI structure-prediction and generative models are adapted into workflows for de novo design of protein-based binders.</div>
       </div>
       <div class="sentence-row" id="P04.2">
         <button class="code sentence-code" data-copy="P04.2" title="Copy P04.2">P04.2</button>
-        <div class="sentence-text">Engaging these surfaces calls for peptides, compact de novo proteins (minibinders), or antibody formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and monoclonal antibodies (mAbs).</div>
+        <div class="sentence-text">Instead of ranking competing tools, it traces how architectural choices produce distinct pipelines and assesses why computational filters and published hit rates offer an incomplete guide to selecting candidates or methods.</div>
       </div>
       <div class="sentence-row" id="P04.3">
         <button class="code sentence-code" data-copy="P04.3" title="Copy P04.3">P04.3</button>
-        <div class="sentence-text">Conventional discovery obtains these binders by screening vast random display libraries or immunizing animals, a process that must be repeated for each new target and offers limited control over the binding site.</div>
-      </div>
-      <div class="sentence-row" id="P04.4">
-        <button class="code sentence-code" data-copy="P04.4" title="Copy P04.4">P04.4</button>
-        <div class="sentence-text">Generative and filtering pipelines instead propose candidate sequences against a chosen structure, reducing experimental testing from thousands or millions of variants in empirical screens and early computational campaigns <span class="cite">[@chai2; @rfantibody]</span> to tens of synthesized designs per target <span class="cite">[@chai2; @rfpeptides; @boltzgen; @protenix_v2]</span>.</div>
-      </div>
-      </div>
-    </article>
-    <article class="paragraph-block" id="P05">
-      <header class="paragraph-header">
-        <div class="para-left">
-          <input type="checkbox" class="para-checkbox" aria-label="Review status for P05" disabled />
-          <button class="code para-code" data-copy="P05" title="Copy P05">P05</button>
-          
-        </div>
-        <span class="para-meta">3 sentences &middot; ~98 words</span>
-      </header>
-      <div class="sentences">
-      <div class="sentence-row" id="P05.1">
-        <button class="code sentence-code" data-copy="P05.1" title="Copy P05.1">P05.1</button>
-        <div class="sentence-text">Written from a drug-discovery and protein-engineering perspective, this review examines de novo protein- and peptide-design methods, emphasizing underlying mechanisms and architectural trade-offs rather than ranking models.</div>
-      </div>
-      <div class="sentence-row" id="P05.2">
-        <button class="code sentence-code" data-copy="P05.2" title="Copy P05.2">P05.2</button>
-        <div class="sentence-text">We first describe how structure-prediction trunks and coordinate-generation modules work, then trace how those components give rise to distinct binder-design workflows, evaluate computational filtering limits alongside wet-lab campaign evidence, and conclude with the translational and technical bottlenecks separating in vitro binding hits from viable drug leads.</div>
-      </div>
-      <div class="sentence-row" id="P05.3">
-        <button class="code sentence-code" data-copy="P05.3" title="Copy P05.3">P05.3</button>
-        <div class="sentence-text">Small-molecule drug design, which operates on variable chemical graphs governed by valence rules, requires separate architectures and benchmarks, placing it outside the scope of this review.</div>
+        <div class="sentence-text">The final section examines the challenges separating in vitro binding hits from viable drug leads, from quantitative binding-affinity prediction and dynamic targets to developability and prospective validation.</div>
       </div>
       </div>
     </article>
@@ -611,6 +569,34 @@
 
   <section class="manuscript-section" id="1-co-folding-architectures-and-mechanistic-trade-offs">
     <h2>1. Co-folding Architectures and Mechanistic Trade-offs</h2>
+    <article class="paragraph-block" id="P05">
+      <header class="paragraph-header">
+        <div class="para-left">
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P05" disabled />
+          <button class="code para-code" data-copy="P05" title="Copy P05">P05</button>
+          
+        </div>
+        <span class="para-meta">4 sentences &middot; ~116 words</span>
+      </header>
+      <div class="sentences">
+      <div class="sentence-row" id="P05.1">
+        <button class="code sentence-code" data-copy="P05.1" title="Copy P05.1">P05.1</button>
+        <div class="sentence-text">Co-folding models predict how interacting protein chains fold and assemble into a three-dimensional complex, splitting that task into two stages (Fig 1).</div>
+      </div>
+      <div class="sentence-row" id="P05.2">
+        <button class="code sentence-code" data-copy="P05.2" title="Copy P05.2">P05.2</button>
+        <div class="sentence-text">In Stage 1, a reasoning trunk infers which residues sit close together in space from evolutionary information supplied either as a multiple sequence alignment (MSA) or through a protein language model (PLM), outputting a map of predicted residue–residue distances.</div>
+      </div>
+      <div class="sentence-row" id="P05.3">
+        <button class="code sentence-code" data-copy="P05.3" title="Copy P05.3">P05.3</button>
+        <div class="sentence-text">In Stage 2, a coordinate module turns those predicted spatial relationships into explicit atomic positions, either placing rigid amino-acid backbones in a single pass or sculpting all atoms step by step out of random noise.</div>
+      </div>
+      <div class="sentence-row" id="P05.4">
+        <button class="code sentence-code" data-copy="P05.4" title="Copy P05.4">P05.4</button>
+        <div class="sentence-text">These two architectural choices govern inference speed, chemical scope, and how readily a predictor can be adapted for binder design.</div>
+      </div>
+      </div>
+    </article>
     <div class="manuscript-subsection" id="1-co-folding-architectures-and-mechanistic-trade-offs-the-two-stage-co-folding-pipeline">
       <h3>The two-stage co-folding pipeline</h3>
     <article class="paragraph-block" id="P06">
@@ -907,32 +893,32 @@
           <button class="code para-code" data-copy="P14" title="Copy P14">P14</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~122 words</span>
+        <span class="para-meta">6 sentences &middot; ~127 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P14.1">
         <button class="code sentence-code" data-copy="P14.1" title="Copy P14.1">P14.1</button>
-        <div class="sentence-text">Structure predictors evaluate one candidate at a time, making blind exploration of sequence space impractical.</div>
+        <div class="sentence-text">A structure predictor evaluates only one candidate sequence at a time, making blind search over sequence space impossible.</div>
       </div>
       <div class="sentence-row" id="P14.2">
         <button class="code sentence-code" data-copy="P14.2" title="Copy P14.2">P14.2</button>
-        <div class="sentence-text">Binder-design systems therefore repurpose these networks through three primary workflows (Fig 2).</div>
+        <div class="sentence-text">Current design pipelines therefore repurpose co-folding models through three main routes conditioned on a target structure (Fig 2).</div>
       </div>
       <div class="sentence-row" id="P14.3">
         <button class="code sentence-code" data-copy="P14.3" title="Copy P14.3">P14.3</button>
-        <div class="sentence-text">The first generates a three-dimensional binder geometry against the target, assigns a compatible sequence with a separate inverse-folding model, and refolds the complex to filter candidates.</div>
+        <div class="sentence-text">The first sketches a complementary three-dimensional binder shape against the target and then uses a separate sequence-design model to pick amino acids that fold into that shape (inverse folding).</div>
       </div>
       <div class="sentence-row" id="P14.4">
         <button class="code sentence-code" data-copy="P14.4" title="Copy P14.4">P14.4</button>
-        <div class="sentence-text">The second trains a single all-atom diffusion network to generate atomic coordinates and amino-acid identities simultaneously, eliminating the inverse-folding handoff before refolding-based filtering.</div>
+        <div class="sentence-text">The second trains one unified network to generate atomic coordinates and amino-acid identities simultaneously.</div>
       </div>
       <div class="sentence-row" id="P14.5">
         <button class="code sentence-code" data-copy="P14.5" title="Copy P14.5">P14.5</button>
-        <div class="sentence-text">The third keeps a trained structure predictor fixed and optimizes the binder sequence by gradient descent until the network produces a high-confidence complex.</div>
+        <div class="sentence-text">The third keeps a trained structure predictor frozen and iteratively adjusts an initially random binder sequence until the predicted complex scores as tightly folded and bound (gradient-based optimization).</div>
       </div>
       <div class="sentence-row" id="P14.6">
         <button class="code sentence-code" data-copy="P14.6" title="Copy P14.6">P14.6</button>
-        <div class="sentence-text">Table 1 summarizes representative open and commercial systems from these three families, comparing their trunk inputs, coordinate formalisms, supported modalities, and methodological openness.</div>
+        <div class="sentence-text">All three routes feed into refolding-based filtering to score and select candidates for wet-lab testing, as summarized in Table 1.</div>
       </div>
       </div>
     </article>
@@ -1318,28 +1304,40 @@
           <button class="code para-code" data-copy="P25" title="Copy P25">P25</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~130 words</span>
+        <span class="para-meta">8 sentences &middot; ~197 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P25.1">
         <button class="code sentence-code" data-copy="P25.1" title="Copy P25.1">P25.1</button>
-        <div class="sentence-text">Although confidence filters raise hit rates in large candidate pools <span class="cite">[@mber]</span>, their accuracy in predicting wet-lab binding fluctuates sharply between targets.</div>
+        <div class="sentence-text">On unseen de novo designs, confidence filters enrich candidate pools <span class="cite">[@mber]</span>, but their accuracy in predicting wet-lab binding fluctuates sharply from one target to another.</div>
       </div>
       <div class="sentence-row" id="P25.2">
         <button class="code sentence-code" data-copy="P25.2" title="Copy P25.2">P25.2</button>
-        <div class="sentence-text">Overath et al. illustrated this variability by re-scoring 3,766 experimentally tested designs against 15 targets from six published campaigns through a uniform pipeline <span class="cite">[@overath_meta]</span>.</div>
+        <div class="sentence-text">Overath et al. quantified this spread by re-scoring 3,766 experimentally tested designs against 15 targets from six published campaigns through a uniform pipeline <span class="cite">[@overath_meta]</span>.</div>
       </div>
       <div class="sentence-row" id="P25.3">
         <button class="code sentence-code" data-copy="P25.3" title="Copy P25.3">P25.3</button>
-        <div class="sentence-text">AlphaFold3 ipSAE emerged as the strongest overall predictor of binding, with its average precision spanning 0.1 to 1.0 depending on the target, partly reflecting heterogeneous source assays and older design models in the pooled dataset <span class="cite">[@overath_meta]</span>.</div>
+        <div class="sentence-text">Judged by average precision, a 0-to-1 ranking score where 1.0 means every true binder outranks every nonbinder, AlphaFold3 ipSAE proved the strongest individual metric with a median of 0.54 <span class="cite">[@overath_meta]</span>.</div>
       </div>
       <div class="sentence-row" id="P25.4">
         <button class="code sentence-code" data-copy="P25.4" title="Copy P25.4">P25.4</button>
-        <div class="sentence-text">In the Germinal antibody campaign, many nonbinders cleared the same ipSAE threshold as validated binders <span class="cite">[@germinal]</span>.</div>
+        <div class="sentence-text">Per-target values still stretched from near 0.1 on IL10Ra and a peptide-MHC complex to 1.0 on LTK, where all three true binders ranked at the top.</div>
       </div>
       <div class="sentence-row" id="P25.5">
         <button class="code sentence-code" data-copy="P25.5" title="Copy P25.5">P25.5</button>
-        <div class="sentence-text">Evaluating refolding filters on a shared experimental benchmark, PXDesign found that Protenix and AlphaFold2 selected largely different subsets of true binders and that no single cutoff maximized accuracy on all targets simultaneously <span class="cite">[@pxdesign]</span>.</div>
+        <div class="sentence-text">Both extremes occurred on targets with only two or three positives, amplifying statistical variance alongside heterogeneous source assays and older design models <span class="cite">[@overath_meta]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P25.6">
+        <button class="code sentence-code" data-copy="P25.6" title="Copy P25.6">P25.6</button>
+        <div class="sentence-text">In the Germinal antibody campaign, many nonbinders still cleared the same ipSAE threshold as validated binders <span class="cite">[@germinal]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P25.7">
+        <button class="code sentence-code" data-copy="P25.7" title="Copy P25.7">P25.7</button>
+        <div class="sentence-text">On a shared experimental benchmark, PXDesign further showed that Protenix and AlphaFold2 selected largely different subsets of true binders, with no single cutoff maximizing accuracy for every target <span class="cite">[@pxdesign]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P25.8">
+        <button class="code sentence-code" data-copy="P25.8" title="Copy P25.8">P25.8</button>
+        <div class="sentence-text">Such sharp target dependence points to both overfitting to interface motifs common in structural training sets and genuine biophysical differences between protein surfaces.</div>
       </div>
       </div>
     </article>
@@ -1350,24 +1348,28 @@
           <button class="code para-code" data-copy="P26" title="Copy P26">P26</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~95 words</span>
+        <span class="para-meta">5 sentences &middot; ~147 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P26.1">
         <button class="code sentence-code" data-copy="P26.1" title="Copy P26.1">P26.1</button>
-        <div class="sentence-text">Replacing structure-prediction confidence with dedicated protein–protein binding classifiers can also substantially improve hit rates on identical candidate pools.</div>
+        <div class="sentence-text">Replacing structure-prediction confidence with a binary classifier trained to predict whether two proteins bind can substantially raise wet-lab hit rates on the same candidate pool.</div>
       </div>
       <div class="sentence-row" id="P26.2">
         <button class="code sentence-code" data-copy="P26.2" title="Copy P26.2">P26.2</button>
-        <div class="sentence-text">In a controlled comparison on 10 low-homology targets, BoltzProt-1 kept the BoltzGen generator and a fixed budget of 15 designs per target, swapping BoltzGen&#x27;s confidence scores for BoltzPPI, a binding classifier trained on solved complex structures and synthetic negatives <span class="cite">[@boltzprot1]</span>.</div>
+        <div class="sentence-text">In a controlled comparison on 10 low-homology targets with a budget of 15 nanobody designs per target, BoltzProt-1 drew from the same BoltzGen candidate pools and replaced BoltzGen&#x27;s confidence scores with BoltzPPI <span class="cite">[@boltzprot1]</span>.</div>
       </div>
       <div class="sentence-row" id="P26.3">
         <button class="code sentence-code" data-copy="P26.3" title="Copy P26.3">P26.3</button>
-        <div class="sentence-text">This change alone more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150), expanding confirmed hits from 2 to 3 of the 10 targets <span class="cite">[@boltzprot1]</span>.</div>
+        <div class="sentence-text">Supervised on general PDB and patent-derived complexes as positives and synthetic protein pairs as negatives, BoltzPPI requires no known binders against the query target, preserving de novo design on unseen proteins <span class="cite">[@boltzprot1]</span>.</div>
       </div>
       <div class="sentence-row" id="P26.4">
         <button class="code sentence-code" data-copy="P26.4" title="Copy P26.4">P26.4</button>
-        <div class="sentence-text">Candidate ranking therefore shapes experimental yield independently of the generative architecture.</div>
+        <div class="sentence-text">Changing only this ranking step more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150), expanding target coverage from 2 to 3 of the 10 targets <span class="cite">[@boltzprot1]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P26.5">
+        <button class="code sentence-code" data-copy="P26.5" title="Copy P26.5">P26.5</button>
+        <div class="sentence-text">Candidate ranking therefore shapes experimental yield independently of the generative architecture, though a classifier trained on solved complexes may still favor familiar interface geometries over genuinely novel binding sites.</div>
       </div>
       </div>
     </article>
@@ -1405,7 +1407,7 @@
           <button class="code para-code" data-copy="P28" title="Copy P28">P28</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~221 words</span>
+        <span class="para-meta">7 sentences &middot; ~219 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P28.1">
@@ -1414,15 +1416,15 @@
       </div>
       <div class="sentence-row" id="P28.2">
         <button class="code sentence-code" data-copy="P28.2" title="Copy P28.2">P28.2</button>
-        <div class="sentence-text">Hit definitions and assay rigor vary widely: some studies call binders from a permissive primary screen alone, such as a qualitative surface plasmon resonance (SPR) signal without a numeric cutoff <span class="cite">[@bindcraft; @rfpeptides; @latentx1]</span> or a small single-point biolayer interferometry (BLI) shift of 0.05 to 0.1 nm above background <span class="cite">[@protenix_v2; @pxdesign; @chai2]</span>.</div>
+        <div class="sentence-text">Hit definitions and assay rigor vary widely, and reported hits reflect primary or confirmed in vitro binding, not lead-stage viability.</div>
       </div>
       <div class="sentence-row" id="P28.3">
         <button class="code sentence-code" data-copy="P28.3" title="Copy P28.3">P28.3</button>
-        <div class="sentence-text">Other campaigns add orthogonal confirmation in a second, independent assay, which reduces the final validated hit count relative to single-screen calls.</div>
+        <div class="sentence-text">Some studies call binders from a permissive primary screen alone, such as a qualitative surface plasmon resonance (SPR) signal without a numeric cutoff <span class="cite">[@bindcraft; @rfpeptides; @latentx1]</span> or a small single-point biolayer interferometry (BLI) shift of 0.05 to 0.1 nm above background <span class="cite">[@protenix_v2; @pxdesign; @chai2]</span>.</div>
       </div>
       <div class="sentence-row" id="P28.4">
         <button class="code sentence-code" data-copy="P28.4" title="Copy P28.4">P28.4</button>
-        <div class="sentence-text">For example, BoltzProt-1 separates initial screening hits from validated binders confirmed by reversing sensor orientation and external vendor re-testing <span class="cite">[@boltzprot1]</span>, and Germinal similarly verified antigen-binding fragment (Fab) hits with both SPR and BLI <span class="cite">[@germinal]</span>.</div>
+        <div class="sentence-text">Requiring confirmation in an independent assay lowers the validated count: BoltzProt-1 separates initial screening hits from binders verified by reversing sensor orientation and external vendor re-testing <span class="cite">[@boltzprot1]</span>, and Germinal checked antigen-binding fragment (Fab) hits with both SPR and BLI <span class="cite">[@germinal]</span>.</div>
       </div>
       <div class="sentence-row" id="P28.5">
         <button class="code sentence-code" data-copy="P28.5" title="Copy P28.5">P28.5</button>
@@ -1498,13 +1500,6 @@
       </div>
       </div>
     </article>
-    </div>
-  </section>
-
-  <section class="manuscript-section" id="4-from-in-vitro-binding-hits-to-drug-leads">
-    <h2>4. From In Vitro Binding Hits to Drug Leads</h2>
-    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-the-translational-gap">
-      <h3>The translational gap</h3>
     <article class="paragraph-block" id="P31">
       <header class="paragraph-header">
         <div class="para-left">
@@ -1512,27 +1507,34 @@
           <button class="code para-code" data-copy="P31" title="Copy P31">P31</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~128 words</span>
+        <span class="para-meta">4 sentences &middot; ~98 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P31.1">
         <button class="code sentence-code" data-copy="P31.1" title="Copy P31.1">P31.1</button>
-        <div class="sentence-text">Nearly every de novo binder-design study frames its work around therapeutic discovery, whether accelerating drug development, engineering species cross-reactivity, or blocking clinically relevant interactions <span class="cite">[@boltzgen; @chai2; @bindcraft; @latentx2; @mber]</span>.</div>
+        <div class="sentence-text">Even if assay protocols and target panels were fully standardized, primary hit rate would still be an incomplete criterion for judging design workflows in drug discovery.</div>
       </div>
       <div class="sentence-row" id="P31.2">
         <button class="code sentence-code" data-copy="P31.2" title="Copy P31.2">P31.2</button>
-        <div class="sentence-text">Reviewing a decade of artificial intelligence in pharmaceutical research, Bender et al. draw a useful distinction between model validation and process validation <span class="cite">[@bender_perspective]</span>.</div>
+        <div class="sentence-text">Once a pipeline delivers confirmed binders at manageable scale, raising average hit rates brings diminishing returns.</div>
       </div>
       <div class="sentence-row" id="P31.3">
         <button class="code sentence-code" data-copy="P31.3" title="Copy P31.3">P31.3</button>
-        <div class="sentence-text">Model validation measures performance on an isolated task, such as accurately predicting complex structures or identifying nanomolar in vitro hits, whereas process validation asks the harder translational question of whether those outputs improve downstream drug-discovery decisions and reduce clinical failure <span class="cite">[@bender_perspective]</span>.</div>
+        <div class="sentence-text">Campaign success instead depends on identifying at least one candidate with the affinity, function, and physicochemical properties needed to enter lead optimization.</div>
       </div>
       <div class="sentence-row" id="P31.4">
         <button class="code sentence-code" data-copy="P31.4" title="Copy P31.4">P31.4</button>
-        <div class="sentence-text">Public databases already contain more than <span class="math">10<sup>6</sup></span> bioactive small molecules compared with roughly <span class="math">10<sup>3</sup></span> marketed drugs, a reminder that confirming target binding in a biophysical assay is only the first step toward a viable peptide or protein therapeutic <span class="cite">[@bender_perspective]</span>.</div>
+        <div class="sentence-text">Given that distinct architectures and refolding filters recover largely non-overlapping sets of true binders <span class="cite">[@pxdesign]</span>, combining complementary workflows is often more practical than relying on a single method chosen by its headline hit rate.</div>
       </div>
       </div>
     </article>
+    </div>
+  </section>
+
+  <section class="manuscript-section" id="4-from-in-vitro-binding-hits-to-drug-leads">
+    <h2>4. From In Vitro Binding Hits to Drug Leads</h2>
+    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-the-translational-gap">
+      <h3>The translational gap</h3>
     <article class="paragraph-block" id="P32">
       <header class="paragraph-header">
         <div class="para-left">
@@ -1540,38 +1542,27 @@
           <button class="code para-code" data-copy="P32" title="Copy P32">P32</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~158 words</span>
+        <span class="para-meta">4 sentences &middot; ~123 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P32.1">
         <button class="code sentence-code" data-copy="P32.1" title="Copy P32.1">P32.1</button>
-        <div class="sentence-text">Clinical viability simultaneously demands high expression, solubility, thermal stability, low self-association, minimal immunogenicity, suitable pharmacokinetics, and the intended functional modulation beyond passive binding <span class="cite">[@bender_perspective; @latentx2]</span>.</div>
+        <div class="sentence-text">Nearly every de novo binder-design study frames its work around therapeutic discovery, aiming to accelerate drug development, engineer species cross-reactivity, or block clinically relevant interactions <span class="cite">[@boltzgen; @chai2; @bindcraft; @latentx2; @mber]</span>.</div>
       </div>
       <div class="sentence-row" id="P32.2">
         <button class="code sentence-code" data-copy="P32.2" title="Copy P32.2">P32.2</button>
-        <div class="sentence-text">The blinded AIntibody challenge offered a concrete illustration of this trade-off: on its out-of-library engineering task, 30.4% of computational designs did not bind, and the highest-affinity binder in the competition (2.9 pM) failed to elute from a hydrophobic interaction chromatography (HIC) column, indicating poor developability <span class="cite">[@aintibody]</span>.</div>
+        <div class="sentence-text">Reviewing a decade of artificial intelligence in pharmaceutical research, Bender et al. draw a useful distinction between model validation and process validation <span class="cite">[@bender_perspective]</span>.</div>
       </div>
       <div class="sentence-row" id="P32.3">
         <button class="code sentence-code" data-copy="P32.3" title="Copy P32.3">P32.3</button>
-        <div class="sentence-text">Despite these requirements, nearly all open generative frameworks optimize and filter exclusively for predicted binding geometry, leaving developability and immunogenicity to downstream screening.</div>
+        <div class="sentence-text">Model validation measures performance on an isolated task, such as accurately predicting complex structures or raising in vitro hit rates, whereas process validation asks whether those outputs yield viable leads and reduce clinical failure <span class="cite">[@bender_perspective]</span>.</div>
       </div>
       <div class="sentence-row" id="P32.4">
         <button class="code sentence-code" data-copy="P32.4" title="Copy P32.4">P32.4</button>
-        <div class="sentence-text">Early results from closed platforms suggest that joint optimization of binding and drug-like properties is achievable.</div>
-      </div>
-      <div class="sentence-row" id="P32.5">
-        <button class="code sentence-code" data-copy="P32.5" title="Copy P32.5">P32.5</button>
-        <div class="sentence-text">For example, Latent-X2 reports de novo macrocycles and antibodies whose developability and low-immunogenicity profiles match or exceed approved therapeutics, including binders on 9 of 18 antibody targets down to 26.2 pM <span class="cite">[@latentx2]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P32.6">
-        <button class="code sentence-code" data-copy="P32.6" title="Copy P32.6">P32.6</button>
-        <div class="sentence-text">Yet because its architecture is withheld, independent researchers cannot examine how those competing objectives are balanced <span class="cite">[@latentx2]</span>.</div>
+        <div class="sentence-text">Public databases already contain more than <span class="math">10<sup>6</sup></span> bioactive small molecules compared with roughly <span class="math">10<sup>3</sup></span> marketed drugs, a reminder that confirming target binding in a biophysical assay is only the first step toward a viable peptide or protein therapeutic <span class="cite">[@bender_perspective]</span>.</div>
       </div>
       </div>
     </article>
-    </div>
-    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-quantitative-protein-protein-affinity-prediction">
-      <h3>Quantitative protein–protein affinity prediction</h3>
     <article class="paragraph-block" id="P33">
       <header class="paragraph-header">
         <div class="para-left">
@@ -1579,38 +1570,35 @@
           <button class="code para-code" data-copy="P33" title="Copy P33">P33</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~162 words</span>
+        <span class="para-meta">6 sentences &middot; ~158 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P33.1">
         <button class="code sentence-code" data-copy="P33.1" title="Copy P33.1">P33.1</button>
-        <div class="sentence-text">Once a campaign identifies an initial binder, optimizing its potency lacks reliable computational guidance because quantitative affinity (<span class="math">K<sub>D</sub></span>) prediction for protein–protein complexes remains unsolved.</div>
+        <div class="sentence-text">Clinical viability simultaneously demands high expression, solubility, thermal stability, low self-association, minimal immunogenicity, suitable pharmacokinetics, and the intended functional modulation beyond passive binding <span class="cite">[@bender_perspective; @latentx2]</span>.</div>
       </div>
       <div class="sentence-row" id="P33.2">
         <button class="code sentence-code" data-copy="P33.2" title="Copy P33.2">P33.2</button>
-        <div class="sentence-text">Current co-folding confidence scores behave mainly as binary indicators of whether a complex forms rather than calibrated free-energy estimators, so they cannot distinguish weak micromolar hits from nanomolar leads or guide affinity-maturing mutations.</div>
+        <div class="sentence-text">The blinded AIntibody challenge offered a concrete illustration of this trade-off: on its out-of-library engineering task, 30.4% of computational designs did not bind, and the highest-affinity binder in the competition (2.9 pM) failed to elute from a hydrophobic interaction chromatography (HIC) column, indicating poor developability <span class="cite">[@aintibody]</span>.</div>
       </div>
       <div class="sentence-row" id="P33.3">
         <button class="code sentence-code" data-copy="P33.3" title="Copy P33.3">P33.3</button>
-        <div class="sentence-text">BindCraft notes that AlphaFold2 ipTM separates binders from nonbinders without predicting how tightly they bind <span class="cite">[@bindcraft]</span>.</div>
+        <div class="sentence-text">Despite these requirements, nearly all open generative frameworks optimize and filter exclusively for predicted binding geometry, leaving developability and immunogenicity to downstream screening.</div>
       </div>
       <div class="sentence-row" id="P33.4">
         <button class="code sentence-code" data-copy="P33.4" title="Copy P33.4">P33.4</button>
-        <div class="sentence-text">The same bottleneck appeared among computational methods in the blinded AIntibody challenge, where only 1 of 26 participating groups outperformed random selection when ranking closely related antibody clones sharing the same CDR-H3 loop by binding strength <span class="cite">[@aintibody]</span>.</div>
+        <div class="sentence-text">Early results from closed platforms suggest that joint optimization of binding and drug-like properties is achievable.</div>
       </div>
       <div class="sentence-row" id="P33.5">
         <button class="code sentence-code" data-copy="P33.5" title="Copy P33.5">P33.5</button>
-        <div class="sentence-text">Dedicated affinity-prediction modules added onto co-folding models, such as Boltz-2&#x27;s affinity head, have so far succeeded on small-molecule free-energy benchmarks, but they are trained exclusively on single-protein ligand assays and do not apply to multimeric protein–protein interactions <span class="cite">[@boltz2]</span>.</div>
+        <div class="sentence-text">For example, Latent-X2 reports de novo macrocycles and antibodies whose developability and low-immunogenicity profiles match or exceed approved therapeutics, including binders on 9 of 18 antibody targets down to 26.2 pM <span class="cite">[@latentx2]</span>.</div>
       </div>
       <div class="sentence-row" id="P33.6">
         <button class="code sentence-code" data-copy="P33.6" title="Copy P33.6">P33.6</button>
-        <div class="sentence-text">Consequently, potency ranking and affinity maturation continue to depend on experimental kinetics after design.</div>
+        <div class="sentence-text">Yet because its architecture is withheld, independent researchers cannot examine how those competing objectives are balanced <span class="cite">[@latentx2]</span>.</div>
       </div>
       </div>
     </article>
-    </div>
-    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-targets-without-experimental-structures-and-conformational-dynamics">
-      <h3>Targets without experimental structures and conformational dynamics</h3>
     <article class="paragraph-block" id="P34">
       <header class="paragraph-header">
         <div class="para-left">
@@ -1618,42 +1606,26 @@
           <button class="code para-code" data-copy="P34" title="Copy P34">P34</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~173 words</span>
+        <span class="para-meta">3 sentences &middot; ~60 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P34.1">
         <button class="code sentence-code" data-copy="P34.1" title="Copy P34.1">P34.1</button>
-        <div class="sentence-text">Current design workflows depend heavily on static, experimentally solved target structures and struggle with flexible, uncharacterized, or intrinsically disordered proteins.</div>
+        <div class="sentence-text">Beyond co-optimizing these properties inside de novo generators, binder discovery does not have to start solely from a blank slate.</div>
       </div>
       <div class="sentence-row" id="P34.2">
         <button class="code sentence-code" data-copy="P34.2" title="Copy P34.2">P34.2</button>
-        <div class="sentence-text">Nearly all successful wet-lab campaigns so far have started from an experimental crystal or cryo-electron microscopy structure of the target protein, or from a well-folded predicted domain <span class="cite">[@rfdiffusion; @bindcraft; @rfpeptides; @latentx1]</span>.</div>
+        <div class="sentence-text">Studying natural peptides offers a complementary source of starting points, because evolution has already selected them to modulate biological pathways inside living cells.</div>
       </div>
       <div class="sentence-row" id="P34.3">
         <button class="code sentence-code" data-copy="P34.3" title="Copy P34.3">P34.3</button>
-        <div class="sentence-text">When no experimental structure is available, how reliably binder design works from predicted target coordinates is largely untested, a caveat Germinal raised after designing against AlphaFold3 models <span class="cite">[@germinal]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P34.4">
-        <button class="code sentence-code" data-copy="P34.4" title="Copy P34.4">P34.4</button>
-        <div class="sentence-text">Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution, whereas PDB-trained co-folders produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training <span class="cite">[@alphafold3]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P34.5">
-        <button class="code sentence-code" data-copy="P34.5" title="Copy P34.5">P34.5</button>
-        <div class="sentence-text">Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors (GPCRs) <span class="cite">[@protenix_v2]</span> and disordered regions of proteins such as NPM1.</div>
-      </div>
-      <div class="sentence-row" id="P34.6">
-        <button class="code sentence-code" data-copy="P34.6" title="Copy P34.6">P34.6</button>
-        <div class="sentence-text">On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region <span class="cite">[@boltzgen]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P34.7">
-        <button class="code sentence-code" data-copy="P34.7" title="Copy P34.7">P34.7</button>
-        <div class="sentence-text">Overall, reliable design against dynamic or structurally uncharacterized proteins remains an open problem.</div>
+        <div class="sentence-text">For example, the majority of the viral peptide–host protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.</div>
       </div>
       </div>
     </article>
     </div>
-    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-blinded-prospective-benchmarks-for-de-novo-design">
-      <h3>Blinded prospective benchmarks for de novo design</h3>
+    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-quantitative-protein-protein-affinity-prediction">
+      <h3>Quantitative protein–protein affinity prediction</h3>
     <article class="paragraph-block" id="P35">
       <header class="paragraph-header">
         <div class="para-left">
@@ -1661,36 +1633,122 @@
           <button class="code para-code" data-copy="P35" title="Copy P35">P35</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~203 words</span>
+        <span class="para-meta">6 sentences &middot; ~163 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P35.1">
         <button class="code sentence-code" data-copy="P35.1" title="Copy P35.1">P35.1</button>
-        <div class="sentence-text">Beyond these technical challenges, the field still lacks a standardized, blinded prospective wet-lab benchmark for target-conditioned de novo binder design.</div>
+        <div class="sentence-text">Both initial candidate prioritization and subsequent potency optimization are held back by the same core modeling gap: quantitative binding-affinity (<span class="math">K<sub>D</sub></span>) prediction for protein–protein complexes is still unsolved.</div>
       </div>
       <div class="sentence-row" id="P35.2">
         <button class="code sentence-code" data-copy="P35.2" title="Copy P35.2">P35.2</button>
-        <div class="sentence-text">Structure prediction matured rapidly around shared blind assessments such as CASP and unified benchmark suites like FoldBench <span class="cite">[@foldbench]</span>, where models are scored under common protocols on held-out experimental structures.</div>
+        <div class="sentence-text">Current co-folding confidence scores behave mainly as binary indicators of complex formation instead of calibrated free-energy estimators, so they cannot separate weak micromolar hits from nanomolar leads or guide affinity-maturing mutations.</div>
       </div>
       <div class="sentence-row" id="P35.3">
         <button class="code sentence-code" data-copy="P35.3" title="Copy P35.3">P35.3</button>
-        <div class="sentence-text">De novo binder evaluation is harder to standardize because every proposed sequence must be synthesized, expressed, and assayed physically, leaving the field dependent on disconnected, self-selected campaigns.</div>
+        <div class="sentence-text">BindCraft notes that AlphaFold2 ipTM separates binders from nonbinders without predicting how tightly they bind <span class="cite">[@bindcraft]</span>.</div>
       </div>
       <div class="sentence-row" id="P35.4">
         <button class="code sentence-code" data-copy="P35.4" title="Copy P35.4">P35.4</button>
-        <div class="sentence-text">Independent replication of entire campaigns is rare, with AlphaProteo&#x27;s re-testing of RFdiffusion&#x27;s full panels as a notable exception <span class="cite">[@alphaproteo; @rfdiffusion]</span>, and retrospective meta-analyses such as Overath et al. standardize computational scoring without removing assay heterogeneity among source studies <span class="cite">[@overath_meta]</span>.</div>
+        <div class="sentence-text">The same bottleneck appeared among computational methods in the blinded AIntibody challenge, where only 1 of 26 participating groups outperformed random selection when ranking closely related antibody clones sharing the same CDR-H3 loop by binding strength <span class="cite">[@aintibody]</span>.</div>
       </div>
       <div class="sentence-row" id="P35.5">
         <button class="code sentence-code" data-copy="P35.5" title="Copy P35.5">P35.5</button>
-        <div class="sentence-text">The blinded AIntibody challenge proved that unified wet-lab benchmarking involving 29 organizations is feasible, combining uniform affinity kinetics with a five-assay developability panel <span class="cite">[@aintibody]</span>.</div>
+        <div class="sentence-text">Dedicated affinity-prediction modules added onto co-folding models, such as Boltz-2&#x27;s affinity head, have so far succeeded on small-molecule free-energy benchmarks, but they are trained exclusively on single-protein ligand assays and do not apply to multimeric protein–protein interactions <span class="cite">[@boltz2]</span>.</div>
       </div>
       <div class="sentence-row" id="P35.6">
         <button class="code sentence-code" data-copy="P35.6" title="Copy P35.6">P35.6</button>
+        <div class="sentence-text">Consequently, potency ranking and affinity maturation continue to depend on experimental kinetics after design.</div>
+      </div>
+      </div>
+    </article>
+    </div>
+    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-targets-without-experimental-structures-and-conformational-dynamics">
+      <h3>Targets without experimental structures and conformational dynamics</h3>
+    <article class="paragraph-block" id="P36">
+      <header class="paragraph-header">
+        <div class="para-left">
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P36" disabled />
+          <button class="code para-code" data-copy="P36" title="Copy P36">P36</button>
+          
+        </div>
+        <span class="para-meta">8 sentences &middot; ~187 words</span>
+      </header>
+      <div class="sentences">
+      <div class="sentence-row" id="P36.1">
+        <button class="code sentence-code" data-copy="P36.1" title="Copy P36.1">P36.1</button>
+        <div class="sentence-text">Current design workflows depend heavily on static, experimentally solved target structures and struggle with flexible, uncharacterized, or intrinsically disordered proteins.</div>
+      </div>
+      <div class="sentence-row" id="P36.2">
+        <button class="code sentence-code" data-copy="P36.2" title="Copy P36.2">P36.2</button>
+        <div class="sentence-text">Nearly all successful wet-lab campaigns so far have started from an experimental crystal or cryo-electron microscopy structure of the target protein, or from a well-folded predicted domain <span class="cite">[@rfdiffusion; @bindcraft; @rfpeptides; @latentx1]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P36.3">
+        <button class="code sentence-code" data-copy="P36.3" title="Copy P36.3">P36.3</button>
+        <div class="sentence-text">Where no experimental structure exists, reviewed pipelines design directly against predicted target models instead of pursuing upstream routes such as stabilizing mutants for crystallization.</div>
+      </div>
+      <div class="sentence-row" id="P36.4">
+        <button class="code sentence-code" data-copy="P36.4" title="Copy P36.4">P36.4</button>
+        <div class="sentence-text">How reliably that approach works is largely untested, a caveat Germinal raised after designing against AlphaFold3 predictions <span class="cite">[@germinal]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P36.5">
+        <button class="code sentence-code" data-copy="P36.5" title="Copy P36.5">P36.5</button>
+        <div class="sentence-text">Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution, whereas PDB-trained co-folders produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training <span class="cite">[@alphafold3]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P36.6">
+        <button class="code sentence-code" data-copy="P36.6" title="Copy P36.6">P36.6</button>
+        <div class="sentence-text">Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors (GPCRs) <span class="cite">[@protenix_v2]</span> and disordered regions of proteins such as NPM1.</div>
+      </div>
+      <div class="sentence-row" id="P36.7">
+        <button class="code sentence-code" data-copy="P36.7" title="Copy P36.7">P36.7</button>
+        <div class="sentence-text">On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region <span class="cite">[@boltzgen]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P36.8">
+        <button class="code sentence-code" data-copy="P36.8" title="Copy P36.8">P36.8</button>
+        <div class="sentence-text">Overall, reliable design against dynamic or structurally uncharacterized proteins remains an open problem.</div>
+      </div>
+      </div>
+    </article>
+    </div>
+    <div class="manuscript-subsection" id="4-from-in-vitro-binding-hits-to-drug-leads-blinded-prospective-benchmarks-for-de-novo-design">
+      <h3>Blinded prospective benchmarks for de novo design</h3>
+    <article class="paragraph-block" id="P37">
+      <header class="paragraph-header">
+        <div class="para-left">
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P37" disabled />
+          <button class="code para-code" data-copy="P37" title="Copy P37">P37</button>
+          
+        </div>
+        <span class="para-meta">7 sentences &middot; ~210 words</span>
+      </header>
+      <div class="sentences">
+      <div class="sentence-row" id="P37.1">
+        <button class="code sentence-code" data-copy="P37.1" title="Copy P37.1">P37.1</button>
+        <div class="sentence-text">Beyond these technical challenges, the field still lacks a standardized, blinded prospective wet-lab benchmark for target-conditioned de novo binder design.</div>
+      </div>
+      <div class="sentence-row" id="P37.2">
+        <button class="code sentence-code" data-copy="P37.2" title="Copy P37.2">P37.2</button>
+        <div class="sentence-text">Structure prediction matured rapidly around shared blind assessments such as CASP and unified benchmark suites like FoldBench <span class="cite">[@foldbench]</span>, where models are scored under common protocols on held-out experimental structures.</div>
+      </div>
+      <div class="sentence-row" id="P37.3">
+        <button class="code sentence-code" data-copy="P37.3" title="Copy P37.3">P37.3</button>
+        <div class="sentence-text">De novo binder evaluation is harder to standardize because every proposed sequence must be synthesized, expressed, and assayed physically, leaving the field dependent on disconnected, self-selected campaigns.</div>
+      </div>
+      <div class="sentence-row" id="P37.4">
+        <button class="code sentence-code" data-copy="P37.4" title="Copy P37.4">P37.4</button>
+        <div class="sentence-text">Independent replication of entire campaigns is rare, with AlphaProteo&#x27;s re-testing of RFdiffusion&#x27;s full panels as a notable exception <span class="cite">[@alphaproteo; @rfdiffusion]</span>, and retrospective meta-analyses such as Overath et al. standardize computational scoring without removing assay heterogeneity among source studies <span class="cite">[@overath_meta]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P37.5">
+        <button class="code sentence-code" data-copy="P37.5" title="Copy P37.5">P37.5</button>
+        <div class="sentence-text">The blinded AIntibody challenge proved that unified wet-lab benchmarking involving 29 organizations is feasible, combining uniform affinity kinetics with a five-assay developability panel <span class="cite">[@aintibody]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P37.6">
+        <button class="code sentence-code" data-copy="P37.6" title="Copy P37.6">P37.6</button>
         <div class="sentence-text">However, that benchmark was narrow in scope, testing library-conditioned antibody optimization against the well-characterized SARS-CoV-2 receptor-binding domain rather than target-conditioned de novo design spanning diverse modalities <span class="cite">[@aintibody]</span>.</div>
       </div>
-      <div class="sentence-row" id="P35.7">
-        <button class="code sentence-code" data-copy="P35.7" title="Copy P35.7">P35.7</button>
-        <div class="sentence-text">Extending multi-group blinded prospective evaluation to novel targets and uncurated epitopes for peptides, minibinders, and antibodies, with full reporting of ordered constructs, independent binding confirmation, and developability profiling, will be essential for fair head-to-head comparison of design methods.</div>
+      <div class="sentence-row" id="P37.7">
+        <button class="code sentence-code" data-copy="P37.7" title="Copy P37.7">P37.7</button>
+        <div class="sentence-text">Extending multi-group blinded prospective evaluation to novel targets and uncurated epitopes for peptides, minibinders, and antibodies, with full reporting of ordered constructs, independent binding confirmation, measured affinities, and developability profiling, will shift evaluation from raw screening hit rates toward outcomes that matter for lead discovery.</div>
       </div>
       </div>
     </article>
@@ -1699,67 +1757,87 @@
 
   <section class="manuscript-section" id="conclusions">
     <h2>Conclusions</h2>
-    <article class="paragraph-block" id="P36">
+    <article class="paragraph-block" id="P38">
       <header class="paragraph-header">
         <div class="para-left">
-          <input type="checkbox" class="para-checkbox" aria-label="Review status for P36" disabled />
-          <button class="code para-code" data-copy="P36" title="Copy P36">P36</button>
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P38" disabled />
+          <button class="code para-code" data-copy="P38" title="Copy P38">P38</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~99 words</span>
+        <span class="para-meta">4 sentences &middot; ~97 words</span>
       </header>
       <div class="sentences">
-      <div class="sentence-row" id="P36.1">
-        <button class="code sentence-code" data-copy="P36.1" title="Copy P36.1">P36.1</button>
-        <div class="sentence-text">Within a few years, protein structure prediction and biomolecular co-folding have matured into reliable tools for modeling macromolecular complexes.</div>
+      <div class="sentence-row" id="P38.1">
+        <button class="code sentence-code" data-copy="P38.1" title="Copy P38.1">P38.1</button>
+        <div class="sentence-text">AI has turned structure-based design of protein-based binders from a theoretical goal into a working capability for peptides, minibinders, and antibodies.</div>
       </div>
-      <div class="sentence-row" id="P36.2">
-        <button class="code sentence-code" data-copy="P36.2" title="Copy P36.2">P36.2</button>
-        <div class="sentence-text">Design pipelines built on these predictors have begun shifting binder discovery away from massive empirical library screening toward targeted computational generation.</div>
+      <div class="sentence-row" id="P38.2">
+        <button class="code sentence-code" data-copy="P38.2" title="Copy P38.2">P38.2</button>
+        <div class="sentence-text">Even so, the rapid pace of new model releases can obscure how early the field still is.</div>
       </div>
-      <div class="sentence-row" id="P36.3">
-        <button class="code sentence-code" data-copy="P36.3" title="Copy P36.3">P36.3</button>
-        <div class="sentence-text">On well-characterized targets, such workflows can already deliver nanomolar binders in peptide, minibinder, and antibody formats from only tens of synthesized candidates.</div>
+      <div class="sentence-row" id="P38.3">
+        <button class="code sentence-code" data-copy="P38.3" title="Copy P38.3">P38.3</button>
+        <div class="sentence-text">Several distinct model families, differing in how they draw on evolutionary information and construct three-dimensional structures, can now produce nanomolar in vitro binders against well-characterized targets with experimental structures.</div>
       </div>
-      <div class="sentence-row" id="P36.4">
-        <button class="code sentence-code" data-copy="P36.4" title="Copy P36.4">P36.4</button>
-        <div class="sentence-text">This progress does not rest on a single strategy: tracing current systems from their underlying components reveals distinct architectural approaches to exploring sequence space, each striking a different balance between differentiability, sampling speed, and all-atom chemical generality.</div>
+      <div class="sentence-row" id="P38.4">
+        <button class="code sentence-code" data-copy="P38.4" title="Copy P38.4">P38.4</button>
+        <div class="sentence-text">Generating a plausible bound complex is only the opening step, and none of these architectures has resolved the harder problem of turning a computational hit into a viable drug candidate.</div>
       </div>
       </div>
     </article>
-    <article class="paragraph-block" id="P37">
+    <article class="paragraph-block" id="P39">
       <header class="paragraph-header">
         <div class="para-left">
-          <input type="checkbox" class="para-checkbox" aria-label="Review status for P37" disabled />
-          <button class="code para-code" data-copy="P37" title="Copy P37">P37</button>
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P39" disabled />
+          <button class="code para-code" data-copy="P39" title="Copy P39">P39</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~138 words</span>
+        <span class="para-meta">4 sentences &middot; ~104 words</span>
       </header>
       <div class="sentences">
-      <div class="sentence-row" id="P37.1">
-        <button class="code sentence-code" data-copy="P37.1" title="Copy P37.1">P37.1</button>
-        <div class="sentence-text">Generating plausible binders is no longer the limiting step; the primary bottleneck is identifying which candidates to test experimentally.</div>
+      <div class="sentence-row" id="P39.1">
+        <button class="code sentence-code" data-copy="P39.1" title="Copy P39.1">P39.1</button>
+        <div class="sentence-text">For drug discovery, the decisive question is no longer which model posts the highest primary hit rate.</div>
       </div>
-      <div class="sentence-row" id="P37.2">
-        <button class="code sentence-code" data-copy="P37.2" title="Copy P37.2">P37.2</button>
-        <div class="sentence-text">Most pipelines still filter designs using structural confidence scores from co-folding models trained to minimize three-dimensional coordinate error on bound complexes, not to distinguish binders from nonbinders.</div>
+      <div class="sentence-row" id="P39.2">
+        <button class="code sentence-code" data-copy="P39.2" title="Copy P39.2">P39.2</button>
+        <div class="sentence-text">Published hit rates depend heavily on assay format, avidity, and target curation, so they rarely identify a single best tool, and finding one candidate suited for lead optimization matters far more than raising an average screening yield.</div>
       </div>
-      <div class="sentence-row" id="P37.3">
-        <button class="code sentence-code" data-copy="P37.3" title="Copy P37.3">P37.3</button>
-        <div class="sentence-text">Those metrics vary widely in predictive accuracy between targets and can be outperformed by dedicated binding classifiers trained on known complexes.</div>
+      <div class="sentence-row" id="P39.3">
+        <button class="code sentence-code" data-copy="P39.3" title="Copy P39.3">P39.3</button>
+        <div class="sentence-text">What limits practical impact today is quantitative selection: current confidence filters cannot calculate protein–protein binding affinity (<span class="math">K<sub>D</sub></span>) reliably, and their accuracy fluctuates sharply from one target to another.</div>
       </div>
-      <div class="sentence-row" id="P37.4">
-        <button class="code sentence-code" data-copy="P37.4" title="Copy P37.4">P37.4</button>
-        <div class="sentence-text">Published campaigns also resist direct comparison, as differences in assay rigor, multivalent avidity, construct attrition, and target curation strongly shape reported hit rates.</div>
+      <div class="sentence-row" id="P39.4">
+        <button class="code sentence-code" data-copy="P39.4" title="Copy P39.4">P39.4</button>
+        <div class="sentence-text">Until scoring catches up with structure generation, discovery teams gain more from combining complementary workflows than from relying on any single method.</div>
       </div>
-      <div class="sentence-row" id="P37.5">
-        <button class="code sentence-code" data-copy="P37.5" title="Copy P37.5">P37.5</button>
-        <div class="sentence-text">Beyond initial hit discovery, quantitative protein–protein affinity prediction and design against flexible or structurally uncharacterized targets are unresolved modeling challenges.</div>
       </div>
-      <div class="sentence-row" id="P37.6">
-        <button class="code sentence-code" data-copy="P37.6" title="Copy P37.6">P37.6</button>
-        <div class="sentence-text">Translating in vitro binding hits into developable, functionally active drug leads will depend on overcoming these limitations and evaluating progress through transparent methods and shared, blinded prospective benchmarks.</div>
+    </article>
+    <article class="paragraph-block" id="P40">
+      <header class="paragraph-header">
+        <div class="para-left">
+          <input type="checkbox" class="para-checkbox" aria-label="Review status for P40" disabled />
+          <button class="code para-code" data-copy="P40" title="Copy P40">P40</button>
+          
+        </div>
+        <span class="para-meta">4 sentences &middot; ~108 words</span>
+      </header>
+      <div class="sentences">
+      <div class="sentence-row" id="P40.1">
+        <button class="code sentence-code" data-copy="P40.1" title="Copy P40.1">P40.1</button>
+        <div class="sentence-text">Looking ahead, the distance between an in vitro binder and a therapeutic points to clear priorities for the field.</div>
+      </div>
+      <div class="sentence-row" id="P40.2">
+        <button class="code sentence-code" data-copy="P40.2" title="Copy P40.2">P40.2</button>
+        <div class="sentence-text">Models will need to move beyond static experimental structures to handle flexible or uncharacterized targets, and design objectives will need to account for biological function, developability, and immunogenicity alongside binding.</div>
+      </div>
+      <div class="sentence-row" id="P40.3">
+        <button class="code sentence-code" data-copy="P40.3" title="Copy P40.3">P40.3</button>
+        <div class="sentence-text">At the same time, open architectures and blinded, multi-target prospective studies that measure these lead-relevant properties directly will give the community a clearer picture of which methods genuinely generalize.</div>
+      </div>
+      <div class="sentence-row" id="P40.4">
+        <button class="code sentence-code" data-copy="P40.4" title="Copy P40.4">P40.4</button>
+        <div class="sentence-text">In its current state, computational de novo design is best seen as an evolving complement to experimental protein engineering and drug development, with much of its translational promise still ahead.</div>
       </div>
       </div>
     </article>

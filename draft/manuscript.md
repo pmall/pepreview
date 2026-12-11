@@ -1,80 +1,83 @@
-# Generative Methods for De Novo Binder Design: Architectural Trade-offs and Experimental Reality
+# AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality
 
 *Draft Review Manuscript prepared for PLOS Computational Biology. Authors,
 affiliations, and required journal statements to be finalized prior to
 submission.*
 
-## Abstract
-
-Advances in protein structure prediction and biomolecular co-folding have
-enabled computational de novo binder design against specific protein targets.
-Generative models conditioned on target structures now narrow experimental
-testing from massive empirical libraries to tens of candidates for peptides,
-minibinders, and antibodies. This review examines how multi-chain structure
-predictors are turned into binder-design workflows, focusing on two core
-mechanistic trade-offs: supplying evolutionary information through multiple
-sequence alignments or protein language models, and generating atomic
-coordinates through regression, diffusion, or flow matching. We trace how these
-architectural choices give rise to generate-and-filter pipelines, unified
-all-atom diffusion models, and gradient-based sequence optimization. We then
-assess why structural confidence filters remain an imperfect guide to candidate
-selection and why experimental differences prevent treating published wet-lab
-hit rates as direct comparisons. Finally, we outline the main technical and
-translational bottlenecks separating in vitro binding hits from developable drug
-leads.
-
 ## Introduction
 
-Artificial intelligence transformed structural biology by bringing protein
-structure prediction to near-experimental accuracy. AlphaFold2 marked this
-turning point at CASP14, using coevolutionary signals in multiple sequence
-alignments (MSAs) to predict single-chain folds to a median Cα root-mean-square
-deviation (RMSD) of 0.96 Å at 95% residue coverage [@alphafold2]. AlphaFold3
-subsequently extended this framework to complexes containing proteins, nucleic
-acids, small-molecule ligands, and ions, establishing biomolecular co-folding as
-a general modeling paradigm [@alphafold3]. With reliable complex prediction in
-hand, the field has moved quickly to the inverse challenge: repurposing these
-neural architectures to generate de novo binders against specific targets.
+Protein-based binders form a major class of modern therapeutics, spanning linear
+and macrocyclic peptides, compact de novo proteins (minibinders), and antibody
+formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and
+monoclonal antibodies (mAbs). By contacting extended molecular surfaces with
+high selectivity, these modalities address biological targets beyond the reach
+of small-molecule drugs. Conventional discovery obtains them by screening vast
+random display libraries or immunizing animals, a process that must be repeated
+for each new target and offers limited control over the binding site.
 
-Moving from complex prediction to binder generation draws on the same core
-architecture. Supplying the sequences of all interacting chains asks the network
-to predict the three-dimensional complex, whereas leaving the binder chain
-masked or initialized as noise asks the same model to generate a complementary
-partner [@rfdiffusion; @boltzgen]. What differs sharply in practice is search
-and validation. Evaluating a structure predictor starts from a given natural
-sequence whose predicted geometry can be scored purely in silico against a
-held-out crystal or cryo-electron microscopy structure in the Protein Data Bank
-(PDB). In de novo design, the sequence itself is unknown and must be discovered
-from a combinatorial space of $20^L$ possibilities for a chain of length *L*
-without evolutionary alignments or a pre-existing experimental reference.
-Confirming binding therefore requires synthesizing and assaying candidates in a
-wet laboratory.
+Recent breakthroughs in artificial intelligence have opened a computational
+alternative by bringing protein structure prediction to near-experimental
+accuracy. AlphaFold2 marked this turning point at CASP14, using coevolutionary
+signals in multiple sequence alignments (MSAs) to predict single-chain folds to
+a median Cα root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage
+[@alphafold2]. AlphaFold3 subsequently extended this framework to complexes
+containing proteins, nucleic acids, small-molecule ligands, and ions,
+establishing biomolecular co-folding as a general modeling paradigm
+[@alphafold3]. With reliable complex prediction in hand, the field has moved
+quickly to the inverse challenge: repurposing these neural architectures to
+generate de novo binders against specific targets. Generative and filtering
+pipelines now narrow experimental testing from thousands or millions of variants
+in empirical screens and early computational campaigns [@chai2; @rfantibody] to
+tens of synthesized designs per target \[@chai2; @rfpeptides; @boltzgen;
+@protenix_v2\].
 
-Many therapeutically relevant protein targets present broad, flat surfaces that
-lack the deep pockets required by small-molecule drugs. Engaging these surfaces
-calls for peptides, compact de novo proteins (minibinders), or antibody formats
-such as nanobodies (VHHs), single-chain variable fragments (scFvs), and
-monoclonal antibodies (mAbs). Conventional discovery obtains these binders by
-screening vast random display libraries or immunizing animals, a process that
-must be repeated for each new target and offers limited control over the binding
-site. Generative and filtering pipelines instead propose candidate sequences
-against a chosen structure, reducing experimental testing from thousands or
-millions of variants in empirical screens and early computational campaigns
-[@chai2; @rfantibody] to tens of synthesized designs per target \[@chai2;
-@rfpeptides; @boltzgen; @protenix_v2\].
+Moving from complex prediction to de novo binder generation draws on the same
+core architecture. Supplying the sequences of all interacting chains asks the
+network to predict the three-dimensional complex, whereas leaving the binder
+chain masked or initialized as noise asks the same model to generate a
+complementary partner [@rfdiffusion; @boltzgen]. What differs sharply in
+practice is search and validation. Evaluating a structure predictor starts from
+a given natural sequence whose predicted geometry can be scored purely in silico
+against a held-out crystal or cryo-electron microscopy structure in the Protein
+Data Bank (PDB). In de novo design, the sequence itself is unknown and must be
+discovered from a combinatorial space of $20^L$ possibilities for a chain of
+length *L* without evolutionary alignments or a pre-existing experimental
+reference. Confirming binding therefore requires synthesizing and assaying
+candidates in a wet laboratory.
 
 Written from a drug-discovery and protein-engineering perspective, this review
-examines de novo protein- and peptide-design methods, emphasizing underlying
-mechanisms and architectural trade-offs rather than ranking models. We first
-describe how structure-prediction trunks and coordinate-generation modules work,
-then trace how those components give rise to distinct binder-design workflows,
-evaluate computational filtering limits alongside wet-lab campaign evidence, and
-conclude with the translational and technical bottlenecks separating in vitro
-binding hits from viable drug leads. Small-molecule drug design, which operates
-on variable chemical graphs governed by valence rules, requires separate
-architectures and benchmarks, placing it outside the scope of this review.
+maps how AI structure-prediction and generative models are adapted into
+workflows for de novo design of protein-based binders. Instead of ranking
+competing tools, it traces how architectural choices produce distinct pipelines
+and assesses why computational filters and published hit rates offer an
+incomplete guide to selecting candidates or methods. The final section examines
+the challenges separating in vitro binding hits from viable drug leads, from
+quantitative binding-affinity prediction and dynamic targets to developability
+and prospective validation.
 
 ## 1. Co-folding Architectures and Mechanistic Trade-offs
+
+Co-folding models predict how interacting protein chains fold and assemble into
+a three-dimensional complex, splitting that task into two stages (Fig 1). In
+Stage 1, a reasoning trunk infers which residues sit close together in space
+from evolutionary information supplied either as a multiple sequence alignment
+(MSA) or through a protein language model (PLM), outputting a map of predicted
+residue–residue distances. In Stage 2, a coordinate module turns those predicted
+spatial relationships into explicit atomic positions, either placing rigid
+amino-acid backbones in a single pass or sculpting all atoms step by step out of
+random noise. These two architectural choices govern inference speed, chemical
+scope, and how readily a predictor can be adapted for binder design.
+
+![Fig 1. Two-stage co-folding architecture.](fig1_cofolding_architecture.svg)
+
+**Fig 1. Two-stage co-folding architecture.** Modern co-folding models split
+structure prediction into a single-pass reasoning trunk (Stage 1) and a
+coordinate-generation module (Stage 2). Evolutionary inputs enter either through
+database multiple sequence alignment (MSA) retrieval or through a protein
+language model (PLM) operating on single sequences. The trunk builds per-residue
+(1D) and pairwise (2D) representations alongside a binned pairwise distogram,
+feeding either single-pass rigid-frame regression (IPA) or iterative all-atom
+diffusion.
 
 ### The two-stage co-folding pipeline
 
@@ -103,17 +106,6 @@ coordinates [@rosettafold; @rosettafold2]. ESM3 takes a different route,
 encoding sequence, structure, and function as discrete tokens within a
 multimodal masked language model so that any track can be prompted or generated
 jointly [@esm3].
-
-![Fig 1. Two-stage co-folding architecture.](fig1_cofolding_architecture.svg)
-
-**Fig 1. Two-stage co-folding architecture.** Modern co-folding models split
-structure prediction into a single-pass reasoning trunk (Stage 1) and a
-coordinate-generation module (Stage 2). Evolutionary inputs enter either through
-database multiple sequence alignment (MSA) retrieval or through a protein
-language model (PLM) operating on single sequences. The trunk builds per-residue
-(1D) and pairwise (2D) representations alongside a binned pairwise distogram,
-feeding either single-pass rigid-frame regression (IPA) or iterative all-atom
-diffusion.
 
 ### Evolutionary inputs: multiple sequence alignments versus protein language models
 
@@ -216,19 +208,30 @@ with 1.88 Å for AlphaFold3 and 2.24 Å for Boltz-1x [@rosettafold3].
 
 ## 2. Design Workflows: Turning Predictors into Binder Generators
 
-Structure predictors evaluate one candidate at a time, making blind exploration
-of sequence space impractical. Binder-design systems therefore repurpose these
-networks through three primary workflows (Fig 2). The first generates a
-three-dimensional binder geometry against the target, assigns a compatible
-sequence with a separate inverse-folding model, and refolds the complex to
-filter candidates. The second trains a single all-atom diffusion network to
-generate atomic coordinates and amino-acid identities simultaneously,
-eliminating the inverse-folding handoff before refolding-based filtering. The
-third keeps a trained structure predictor fixed and optimizes the binder
-sequence by gradient descent until the network produces a high-confidence
-complex. Table 1 summarizes representative open and commercial systems from
-these three families, comparing their trunk inputs, coordinate formalisms,
-supported modalities, and methodological openness.
+A structure predictor evaluates only one candidate sequence at a time, making
+blind search over sequence space impossible. Current design pipelines therefore
+repurpose co-folding models through three main routes conditioned on a target
+structure (Fig 2). The first sketches a complementary three-dimensional binder
+shape against the target and then uses a separate sequence-design model to pick
+amino acids that fold into that shape (inverse folding). The second trains one
+unified network to generate atomic coordinates and amino-acid identities
+simultaneously. The third keeps a trained structure predictor frozen and
+iteratively adjusts an initially random binder sequence until the predicted
+complex scores as tightly folded and bound (gradient-based optimization). All
+three routes feed into refolding-based filtering to score and select candidates
+for wet-lab testing, as summarized in Table 1.
+
+![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
+
+**Fig 2. Three de novo binder-design workflows.** Conditioned on a target
+structure, current design pipelines generate a bound binder structure and
+sequence through three routes: (1) generate-and-filter pipelines denoise an
+unlabeled three-dimensional binder before assigning its sequence via inverse
+folding; (2) unified all-atom co-design models generate atomic coordinates and
+amino-acid sequence together in one network; and (3) gradient-based optimization
+updates a relaxed *L* × 20 sequence matrix by backpropagating a design loss
+through a frozen structure predictor. All three workflows feed into candidate
+filtering and wet-lab assays.
 
 **Table 1. Representative Co-folding and Binder-Design Systems.**
 
@@ -391,18 +394,6 @@ predictor-specific overfitting, it interleaves Boltz refolding with LigandMPNN
 resampling while holding out AlphaFold3 as an independent check
 [@rfoptimization].
 
-![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
-
-**Fig 2. Three de novo binder-design workflows.** Conditioned on a target
-structure, current design pipelines generate a bound binder structure and
-sequence through three routes: (1) generate-and-filter pipelines denoise an
-unlabeled three-dimensional binder before assigning its sequence via inverse
-folding; (2) unified all-atom co-design models generate atomic coordinates and
-amino-acid sequence together in one network; and (3) gradient-based optimization
-updates a relaxed *L* × 20 sequence matrix by backpropagating a design loss
-through a frozen structure predictor. All three workflows feed into candidate
-filtering and wet-lab assays.
-
 ## 3. Candidate Selection and Experimental Evidence
 
 ### Candidate selection and filtering limits
@@ -438,30 +429,40 @@ model the key CDR-H3 binding loop accurately while docking the antibody at the
 wrong site, and per-sample confidence scores do not reliably distinguish
 near-native poses from misdocked decoys [@foldbench].
 
-Although confidence filters raise hit rates in large candidate pools [@mber],
-their accuracy in predicting wet-lab binding fluctuates sharply between targets.
-Overath et al. illustrated this variability by re-scoring 3,766 experimentally
-tested designs against 15 targets from six published campaigns through a uniform
-pipeline [@overath_meta]. AlphaFold3 ipSAE emerged as the strongest overall
-predictor of binding, with its average precision spanning 0.1 to 1.0 depending
-on the target, partly reflecting heterogeneous source assays and older design
-models in the pooled dataset [@overath_meta]. In the Germinal antibody campaign,
-many nonbinders cleared the same ipSAE threshold as validated binders
-[@germinal]. Evaluating refolding filters on a shared experimental benchmark,
-PXDesign found that Protenix and AlphaFold2 selected largely different subsets
-of true binders and that no single cutoff maximized accuracy on all targets
-simultaneously [@pxdesign].
+On unseen de novo designs, confidence filters enrich candidate pools [@mber],
+but their accuracy in predicting wet-lab binding fluctuates sharply from one
+target to another. Overath et al. quantified this spread by re-scoring 3,766
+experimentally tested designs against 15 targets from six published campaigns
+through a uniform pipeline [@overath_meta]. Judged by average precision, a
+0-to-1 ranking score where 1.0 means every true binder outranks every nonbinder,
+AlphaFold3 ipSAE proved the strongest individual metric with a median of 0.54
+[@overath_meta]. Per-target values still stretched from near 0.1 on IL10Ra and a
+peptide-MHC complex to 1.0 on LTK, where all three true binders ranked at the
+top. Both extremes occurred on targets with only two or three positives,
+amplifying statistical variance alongside heterogeneous source assays and older
+design models [@overath_meta]. In the Germinal antibody campaign, many
+nonbinders still cleared the same ipSAE threshold as validated binders
+[@germinal]. On a shared experimental benchmark, PXDesign further showed that
+Protenix and AlphaFold2 selected largely different subsets of true binders, with
+no single cutoff maximizing accuracy for every target [@pxdesign]. Such sharp
+target dependence points to both overfitting to interface motifs common in
+structural training sets and genuine biophysical differences between protein
+surfaces.
 
-Replacing structure-prediction confidence with dedicated protein–protein binding
-classifiers can also substantially improve hit rates on identical candidate
-pools. In a controlled comparison on 10 low-homology targets, BoltzProt-1 kept
-the BoltzGen generator and a fixed budget of 15 designs per target, swapping
-BoltzGen's confidence scores for BoltzPPI, a binding classifier trained on
-solved complex structures and synthetic negatives [@boltzprot1]. This change
-alone more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150),
-expanding confirmed hits from 2 to 3 of the 10 targets [@boltzprot1]. Candidate
-ranking therefore shapes experimental yield independently of the generative
-architecture.
+Replacing structure-prediction confidence with a binary classifier trained to
+predict whether two proteins bind can substantially raise wet-lab hit rates on
+the same candidate pool. In a controlled comparison on 10 low-homology targets
+with a budget of 15 nanobody designs per target, BoltzProt-1 drew from the same
+BoltzGen candidate pools and replaced BoltzGen's confidence scores with BoltzPPI
+[@boltzprot1]. Supervised on general PDB and patent-derived complexes as
+positives and synthetic protein pairs as negatives, BoltzPPI requires no known
+binders against the query target, preserving de novo design on unseen proteins
+[@boltzprot1]. Changing only this ranking step more than doubled confirmed
+binders from 3.3% (5/150) to 8.0% (12/150), expanding target coverage from 2 to
+3 of the 10 targets [@boltzprot1]. Candidate ranking therefore shapes
+experimental yield independently of the generative architecture, though a
+classifier trained on solved complexes may still favor familiar interface
+geometries over genuinely novel binding sites.
 
 ### Reading wet-lab campaigns critically
 
@@ -495,18 +496,18 @@ context-dependent demonstrations rather than head-to-head rankings.
 | Latent-X1 / Latent-X2 (macrocycles) [@latentx1; @latentx2] | 3 targets, 2 RFpeptides-matched (X1); 2 targets (X2)                                  | 11–17 of 30 submitted (X1); 10/target (X2)         | SPR measurable signal (X1: 91–100%, best 5.35 µM); BLI > 0.1 nm and kinetics (X2: 9/10 PHD2, 8/10 K-Ras G12D, best 1.54 nM)                            | Undisclosed architecture; synthesis attrition in X1; single assay format                                                  |
 
 Three experimental factors explain much of the apparent spread in published hit
-rates and affinities. Hit definitions and assay rigor vary widely: some studies
-call binders from a permissive primary screen alone, such as a qualitative
-surface plasmon resonance (SPR) signal without a numeric cutoff \[@bindcraft;
-@rfpeptides; @latentx1\] or a small single-point biolayer interferometry (BLI)
-shift of 0.05 to 0.1 nm above background [@protenix_v2; @pxdesign; @chai2].
-Other campaigns add orthogonal confirmation in a second, independent assay,
-which reduces the final validated hit count relative to single-screen calls. For
-example, BoltzProt-1 separates initial screening hits from validated binders
-confirmed by reversing sensor orientation and external vendor re-testing
-[@boltzprot1], and Germinal similarly verified antigen-binding fragment (Fab)
-hits with both SPR and BLI [@germinal]. Multivalent avidity also overstates
-apparent affinities when binders are tested as dimeric Fc fusions or under dense
+rates and affinities. Hit definitions and assay rigor vary widely, and reported
+hits reflect primary or confirmed in vitro binding, not lead-stage viability.
+Some studies call binders from a permissive primary screen alone, such as a
+qualitative surface plasmon resonance (SPR) signal without a numeric cutoff
+[@bindcraft; @rfpeptides; @latentx1] or a small single-point biolayer
+interferometry (BLI) shift of 0.05 to 0.1 nm above background \[@protenix_v2;
+@pxdesign; @chai2\]. Requiring confirmation in an independent assay lowers the
+validated count: BoltzProt-1 separates initial screening hits from binders
+verified by reversing sensor orientation and external vendor re-testing
+[@boltzprot1], and Germinal checked antigen-binding fragment (Fab) hits with
+both SPR and BLI [@germinal]. Multivalent avidity also overstates apparent
+affinities when binders are tested as dimeric Fc fusions or under dense
 sensor-immobilization setups that allow simultaneous multi-site engagement, a
 caveat flagged on reported picomolar and sub-nanomolar hits in Protenix-v2,
 BindCraft, and Chai-2 [@protenix_v2; @bindcraft; @chai2]. Finally, excluding
@@ -545,20 +546,29 @@ and Latent-X2, and API-only BoltzProt-1 \[@alphaproteo; @chai2; @latentx1;
 @latentx2; @boltzprot1\], as well as unpublished models such as IsoDDE, which is
 known from third-party scaling plots alone [@opendde].
 
+Even if assay protocols and target panels were fully standardized, primary hit
+rate would still be an incomplete criterion for judging design workflows in drug
+discovery. Once a pipeline delivers confirmed binders at manageable scale,
+raising average hit rates brings diminishing returns. Campaign success instead
+depends on identifying at least one candidate with the affinity, function, and
+physicochemical properties needed to enter lead optimization. Given that
+distinct architectures and refolding filters recover largely non-overlapping
+sets of true binders [@pxdesign], combining complementary workflows is often
+more practical than relying on a single method chosen by its headline hit rate.
+
 ## 4. From In Vitro Binding Hits to Drug Leads
 
 ### The translational gap
 
 Nearly every de novo binder-design study frames its work around therapeutic
-discovery, whether accelerating drug development, engineering species
-cross-reactivity, or blocking clinically relevant interactions \[@boltzgen;
-@chai2; @bindcraft; @latentx2; @mber\]. Reviewing a decade of artificial
-intelligence in pharmaceutical research, Bender et al. draw a useful distinction
-between model validation and process validation [@bender_perspective]. Model
-validation measures performance on an isolated task, such as accurately
-predicting complex structures or identifying nanomolar in vitro hits, whereas
-process validation asks the harder translational question of whether those
-outputs improve downstream drug-discovery decisions and reduce clinical failure
+discovery, aiming to accelerate drug development, engineer species
+cross-reactivity, or block clinically relevant interactions \[@boltzgen; @chai2;
+@bindcraft; @latentx2; @mber\]. Reviewing a decade of artificial intelligence in
+pharmaceutical research, Bender et al. draw a useful distinction between model
+validation and process validation [@bender_perspective]. Model validation
+measures performance on an isolated task, such as accurately predicting complex
+structures or raising in vitro hit rates, whereas process validation asks
+whether those outputs yield viable leads and reduce clinical failure
 [@bender_perspective]. Public databases already contain more than $10^6$
 bioactive small molecules compared with roughly $10^3$ marketed drugs, a
 reminder that confirming target binding in a biophysical assay is only the first
@@ -582,25 +592,32 @@ therapeutics, including binders on 9 of 18 antibody targets down to 26.2 pM
 [@latentx2]. Yet because its architecture is withheld, independent researchers
 cannot examine how those competing objectives are balanced [@latentx2].
 
+Beyond co-optimizing these properties inside de novo generators, binder
+discovery does not have to start solely from a blank slate. Studying natural
+peptides offers a complementary source of starting points, because evolution has
+already selected them to modulate biological pathways inside living cells. For
+example, the majority of the viral peptide–host protein interfaces involve
+targets of known disease relevance [@vinland].
+
 ### Quantitative protein–protein affinity prediction
 
-Once a campaign identifies an initial binder, optimizing its potency lacks
-reliable computational guidance because quantitative affinity ($K_D$) prediction
-for protein–protein complexes remains unsolved. Current co-folding confidence
-scores behave mainly as binary indicators of whether a complex forms rather than
-calibrated free-energy estimators, so they cannot distinguish weak micromolar
-hits from nanomolar leads or guide affinity-maturing mutations. BindCraft notes
-that AlphaFold2 ipTM separates binders from nonbinders without predicting how
-tightly they bind [@bindcraft]. The same bottleneck appeared among computational
-methods in the blinded AIntibody challenge, where only 1 of 26 participating
-groups outperformed random selection when ranking closely related antibody
-clones sharing the same CDR-H3 loop by binding strength [@aintibody]. Dedicated
-affinity-prediction modules added onto co-folding models, such as Boltz-2's
-affinity head, have so far succeeded on small-molecule free-energy benchmarks,
-but they are trained exclusively on single-protein ligand assays and do not
-apply to multimeric protein–protein interactions [@boltz2]. Consequently,
-potency ranking and affinity maturation continue to depend on experimental
-kinetics after design.
+Both initial candidate prioritization and subsequent potency optimization are
+held back by the same core modeling gap: quantitative binding-affinity ($K_D$)
+prediction for protein–protein complexes is still unsolved. Current co-folding
+confidence scores behave mainly as binary indicators of complex formation
+instead of calibrated free-energy estimators, so they cannot separate weak
+micromolar hits from nanomolar leads or guide affinity-maturing mutations.
+BindCraft notes that AlphaFold2 ipTM separates binders from nonbinders without
+predicting how tightly they bind [@bindcraft]. The same bottleneck appeared
+among computational methods in the blinded AIntibody challenge, where only 1 of
+26 participating groups outperformed random selection when ranking closely
+related antibody clones sharing the same CDR-H3 loop by binding strength
+[@aintibody]. Dedicated affinity-prediction modules added onto co-folding
+models, such as Boltz-2's affinity head, have so far succeeded on small-molecule
+free-energy benchmarks, but they are trained exclusively on single-protein
+ligand assays and do not apply to multimeric protein–protein interactions
+[@boltz2]. Consequently, potency ranking and affinity maturation continue to
+depend on experimental kinetics after design.
 
 ### Targets without experimental structures and conformational dynamics
 
@@ -609,19 +626,21 @@ structures and struggle with flexible, uncharacterized, or intrinsically
 disordered proteins. Nearly all successful wet-lab campaigns so far have started
 from an experimental crystal or cryo-electron microscopy structure of the target
 protein, or from a well-folded predicted domain \[@rfdiffusion; @bindcraft;
-@rfpeptides; @latentx1\]. When no experimental structure is available, how
-reliably binder design works from predicted target coordinates is largely
-untested, a caveat Germinal raised after designing against AlphaFold3 models
-[@germinal]. Flexible loops and intrinsically disordered regions pose a deeper
-challenge because they lack a single fixed conformation in solution, whereas
-PDB-trained co-folders produce static snapshots and can hallucinate artificial
-secondary structure in unstructured stretches unless mitigated during training
-[@alphafold3]. Recent campaigns have begun targeting flexible extracellular
-loops on G protein-coupled receptors (GPCRs) [@protenix_v2] and disordered
-regions of proteins such as NPM1. On NPM1, BoltzGen observed live-cell nucleolar
-co-localization for 1 of 5 designed peptides, which does not confirm direct
-binding to the disordered region [@boltzgen]. Overall, reliable design against
-dynamic or structurally uncharacterized proteins remains an open problem.
+@rfpeptides; @latentx1\]. Where no experimental structure exists, reviewed
+pipelines design directly against predicted target models instead of pursuing
+upstream routes such as stabilizing mutants for crystallization. How reliably
+that approach works is largely untested, a caveat Germinal raised after
+designing against AlphaFold3 predictions [@germinal]. Flexible loops and
+intrinsically disordered regions pose a deeper challenge because they lack a
+single fixed conformation in solution, whereas PDB-trained co-folders produce
+static snapshots and can hallucinate artificial secondary structure in
+unstructured stretches unless mitigated during training [@alphafold3]. Recent
+campaigns have begun targeting flexible extracellular loops on G protein-coupled
+receptors (GPCRs) [@protenix_v2] and disordered regions of proteins such as
+NPM1. On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5
+designed peptides, which does not confirm direct binding to the disordered
+region [@boltzgen]. Overall, reliable design against dynamic or structurally
+uncharacterized proteins remains an open problem.
 
 ### Blinded prospective benchmarks for de novo design
 
@@ -645,38 +664,43 @@ SARS-CoV-2 receptor-binding domain rather than target-conditioned de novo design
 spanning diverse modalities [@aintibody]. Extending multi-group blinded
 prospective evaluation to novel targets and uncurated epitopes for peptides,
 minibinders, and antibodies, with full reporting of ordered constructs,
-independent binding confirmation, and developability profiling, will be
-essential for fair head-to-head comparison of design methods.
+independent binding confirmation, measured affinities, and developability
+profiling, will shift evaluation from raw screening hit rates toward outcomes
+that matter for lead discovery.
 
 ## Conclusions
 
-Within a few years, protein structure prediction and biomolecular co-folding
-have matured into reliable tools for modeling macromolecular complexes. Design
-pipelines built on these predictors have begun shifting binder discovery away
-from massive empirical library screening toward targeted computational
-generation. On well-characterized targets, such workflows can already deliver
-nanomolar binders in peptide, minibinder, and antibody formats from only tens of
-synthesized candidates. This progress does not rest on a single strategy:
-tracing current systems from their underlying components reveals distinct
-architectural approaches to exploring sequence space, each striking a different
-balance between differentiability, sampling speed, and all-atom chemical
-generality.
+AI has turned structure-based design of protein-based binders from a theoretical
+goal into a working capability for peptides, minibinders, and antibodies. Even
+so, the rapid pace of new model releases can obscure how early the field still
+is. Several distinct model families, differing in how they draw on evolutionary
+information and construct three-dimensional structures, can now produce
+nanomolar in vitro binders against well-characterized targets with experimental
+structures. Generating a plausible bound complex is only the opening step, and
+none of these architectures has resolved the harder problem of turning a
+computational hit into a viable drug candidate.
 
-Generating plausible binders is no longer the limiting step; the primary
-bottleneck is identifying which candidates to test experimentally. Most
-pipelines still filter designs using structural confidence scores from
-co-folding models trained to minimize three-dimensional coordinate error on
-bound complexes, not to distinguish binders from nonbinders. Those metrics vary
-widely in predictive accuracy between targets and can be outperformed by
-dedicated binding classifiers trained on known complexes. Published campaigns
-also resist direct comparison, as differences in assay rigor, multivalent
-avidity, construct attrition, and target curation strongly shape reported hit
-rates. Beyond initial hit discovery, quantitative protein–protein affinity
-prediction and design against flexible or structurally uncharacterized targets
-are unresolved modeling challenges. Translating in vitro binding hits into
-developable, functionally active drug leads will depend on overcoming these
-limitations and evaluating progress through transparent methods and shared,
-blinded prospective benchmarks.
+For drug discovery, the decisive question is no longer which model posts the
+highest primary hit rate. Published hit rates depend heavily on assay format,
+avidity, and target curation, so they rarely identify a single best tool, and
+finding one candidate suited for lead optimization matters far more than raising
+an average screening yield. What limits practical impact today is quantitative
+selection: current confidence filters cannot calculate protein–protein binding
+affinity ($K_D$) reliably, and their accuracy fluctuates sharply from one target
+to another. Until scoring catches up with structure generation, discovery teams
+gain more from combining complementary workflows than from relying on any single
+method.
+
+Looking ahead, the distance between an in vitro binder and a therapeutic points
+to clear priorities for the field. Models will need to move beyond static
+experimental structures to handle flexible or uncharacterized targets, and
+design objectives will need to account for biological function, developability,
+and immunogenicity alongside binding. At the same time, open architectures and
+blinded, multi-target prospective studies that measure these lead-relevant
+properties directly will give the community a clearer picture of which methods
+genuinely generalize. In its current state, computational de novo design is best
+seen as an evolving complement to experimental protein engineering and drug
+development, with much of its translational promise still ahead.
 
 ## References
 
