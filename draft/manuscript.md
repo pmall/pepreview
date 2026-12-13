@@ -393,82 +393,77 @@ resampling while holding out AlphaFold3 as an independent check
 
 ### Candidate selection and filtering limits
 
-Evaluating a structure predictor against an experimentally solved reference uses
-external accuracy metrics, such as DockQ interface scores [@dockq] and atomic
-RMSD [@kabsch]. As de novo binders lack an experimental structure, every design
-workflow relies on internal self-consistency checks and model-estimated
-confidence scores to select the small subset of candidates ordered for wet-lab
-testing. Standard filters combine self-consistency RMSD between generated and
-refolded coordinates with pLDDT [@alphafold2], ipTM, and iPAE
-[@alphafold_multimer]. Recent pipelines increasingly adopt ipSAE, which
-restricts ipTM to interchain residue pairs below a fixed PAE threshold so that
-disordered tails or arbitrary chain trimming do not dilute interface scores
-[@ipsae]. Yet structure-prediction confidence heads are trained on solved bound
+Evaluating a structure predictor against an experimentally solved reference
+relies on external geometric metrics such as DockQ interface scores [@dockq] and
+atomic RMSD [@kabsch]. De novo binders have no experimental structure before
+synthesis, so every design workflow depends on internal self-consistency checks
+and model-estimated confidence scores to select candidates for wet-lab testing.
+Standard filters pair self-consistency RMSD between generated and refolded
+coordinates with pLDDT [@alphafold2], ipTM, and iPAE [@alphafold_multimer].
+Recent pipelines also adopt ipSAE, which restricts ipTM to interchain residue
+pairs below a PAE threshold so disordered tails or chain trimming do not dilute
+interface scores [@ipsae]. These confidence heads are trained on solved bound
 complexes to estimate coordinate error, not to distinguish binders from
-nonbinders or predict affinity. High structural confidence therefore does not
-guarantee wet-lab binding on unseen designs. Three lines of evidence show why
-these scores fall short for candidate selection.
+nonbinders or predict affinity, and three lines of evidence show why they fall
+short for candidate selection.
 
-As described in Section 1, co-folding predictors sample a pool of candidate
-structures for each input and rely on internal confidence scores to pick a top
-prediction, but even on known complexes those heads routinely fail to rank the
-most accurate pose first. Evaluating seven predictors on FoldBench, a benchmark
-of experimentally solved complexes [@foldbench], AtlasFold compared each model's
+First, internal confidence scores routinely fail to rank the most accurate pose
+at the top even on experimentally solved complexes. Evaluating seven predictors
+on the FoldBench benchmark [@foldbench], AtlasFold compared each model's
 top-ranked prediction against the best structure generated in the same run and
-found a consistent selection gap [@atlasfold]. Specifically, confidence ranking
-missed an acceptable pose (DockQ > 0.23) already present among the generated
-samples on 11 to 21% of antibody–antigen complexes (4.5% for Boltz-1) and 3 to
-8% of general protein–protein interfaces [@atlasfold]. The FoldBench study
-itself documented a closely related failure mode for antibodies: a predictor can
-model the key CDR-H3 binding loop accurately while docking the antibody at the
-wrong site, and per-sample confidence scores do not reliably distinguish
-near-native poses from misdocked decoys [@foldbench].
+found a consistent selection gap [@atlasfold]. Confidence ranking missed an
+acceptable pose (DockQ > 0.23) already present in the sampled pool on 11 to 21%
+of antibody–antigen complexes (4.5% for Boltz-1) and 3 to 8% of general
+protein–protein interfaces [@atlasfold]. The FoldBench study documented a
+related failure mode for antibodies: a predictor can model the CDR-H3 binding
+loop accurately and still dock the antibody at the wrong site, with per-sample
+confidence scores failing to separate near-native poses from misdocked decoys
+[@foldbench].
 
-On unseen de novo designs, confidence filters enrich candidate pools [@mber],
-but their accuracy in predicting wet-lab binding fluctuates sharply from one
-target to another. Overath et al. quantified this spread by re-scoring 3,766
-experimentally tested designs against 15 targets from six published campaigns
-through a uniform pipeline [@overath_meta]. Judged by average precision, a
-0-to-1 ranking score where 1.0 means every true binder outranks every nonbinder,
-AlphaFold3 ipSAE proved the strongest individual metric with a median of 0.54
-[@overath_meta]. Per-target values still stretched from near 0.1 on IL10Ra and a
-peptide-MHC complex to 1.0 on LTK, where all three true binders ranked at the
-top. Both extremes occurred on targets with only two or three positives,
-amplifying statistical variance alongside heterogeneous source assays and older
-design models [@overath_meta]. In the Germinal antibody campaign, many
-nonbinders still cleared the same ipSAE threshold as validated binders
-[@germinal]. On a shared experimental benchmark, PXDesign further showed that
-Protenix and AlphaFold2 selected largely different subsets of true binders, with
-no single cutoff maximizing accuracy for every target [@pxdesign]. Such sharp
-target dependence points to both overfitting to interface motifs common in
-structural training sets and genuine biophysical differences between protein
-surfaces.
+Second, confidence filters enrich active pools on unseen de novo designs
+[@mber], but their accuracy in predicting wet-lab binding varies sharply from
+target to target. Overath et al. quantified this spread by re-scoring 3,766
+experimentally tested designs against 15 targets from six campaigns through a
+uniform pipeline [@overath_meta]. They evaluated each filter using average
+precision, a ranking metric from 0 to 1 that summarizes precision over all score
+cutoffs and reaches 1.0 only when every true binder outranks every nonbinder
+[@overath_meta]. AlphaFold3 ipSAE performed best overall with a median average
+precision of 0.54, yet per-target values ranged from roughly 0.1 on IL10Ra and a
+peptide-MHC complex to 1.0 on LTK [@overath_meta]. Both extremes occurred on
+targets with only two or three true binders, where moving a single molecule
+shifts the score dramatically, alongside differences in source assays and older
+design models [@overath_meta]. Consistent with this target dependence, many
+experimental nonbinders in the Germinal antibody campaign cleared the same ipSAE
+cutoff as validated binders [@germinal], and PXDesign found that Protenix and
+AlphaFold2 filters selected largely different subsets of true positives with no
+universal threshold [@pxdesign]. This spread reflects both overfitting to common
+interface motifs in structural training sets and genuine biophysical differences
+between protein surfaces.
 
-Replacing structure-prediction confidence with a binary classifier trained to
-predict whether two proteins bind can substantially raise wet-lab hit rates on
-the same candidate pool. In a controlled comparison on 10 low-homology targets
-with a budget of 15 nanobody designs per target, BoltzProt-1 drew from the same
-BoltzGen candidate pools and replaced BoltzGen's confidence scores with BoltzPPI
-[@boltzprot1]. Supervised on general PDB and patent-derived complexes as
-positives and synthetic protein pairs as negatives, BoltzPPI requires no known
-binders against the query target, preserving de novo design on unseen proteins
-[@boltzprot1]. Changing only this ranking step more than doubled confirmed
-binders from 3.3% (5/150) to 8.0% (12/150), expanding target coverage from 2 to
-3 of the 10 targets [@boltzprot1]. Candidate ranking therefore shapes
-experimental yield independently of the generative architecture, though a
-classifier trained on solved complexes may still favor familiar interface
-geometries over genuinely novel binding sites.
+Third, replacing structure-prediction confidence with a binary classifier that
+predicts protein–protein binding directly can substantially raise wet-lab yield
+on an identical candidate pool. In a controlled comparison on 10 low-homology
+targets (15 nanobody designs per target), BoltzProt-1 drew from the same
+BoltzGen pools and substituted BoltzPPI for BoltzGen's confidence scores
+[@boltzprot1]. Trained on general PDB and patent-derived complexes as positives
+and synthetic protein pairs as negatives, BoltzPPI requires no known binders to
+the query protein and can therefore score candidates against unseen targets
+[@boltzprot1]. Changing only the ranking step more than doubled confirmed
+binders from 3.3% (5/150) to 8.0% (12/150) and expanded target coverage from 2
+to 3 of the 10 targets, showing that candidate selection shapes experimental
+yield independently of the generative model [@boltzprot1]. Still, learning from
+known complexes may bias selection toward familiar sequence or interface motifs
+instead of genuinely novel de novo solutions.
 
 ### Reading wet-lab campaigns critically
 
-Recent experimental campaigns spanning compact minibinders, nanobodies,
-antibodies, and cyclic peptides have shown that computational de novo design can
-routinely produce nanomolar and occasionally picomolar binders from modest
-synthesis budgets. Table 2 compiles representative studies grouped by modality
-alongside their target scope, number of designs tested, binding criteria, and
-key caveats. Because no two de novo campaigns share a common target panel, assay
-format, or positivity threshold, headline hit rates should be read as
-context-dependent demonstrations rather than head-to-head rankings.
+Recent experimental campaigns spanning minibinders, nanobodies, antibodies, and
+macrocyclic peptides have shown that computational de novo design can recover
+nanomolar and occasionally picomolar binders from modest synthesis budgets.
+Table 2 summarizes representative studies by modality alongside their target
+scope, testing budgets, hit criteria, and main caveats. No two campaigns share a
+target panel, assay format, or positivity threshold, so headline hit rates act
+as context-dependent demonstrations instead of direct head-to-head rankings.
 
 **Table 2. Representative Wet-Lab De Novo Binder Campaigns and Assay Context.**
 
@@ -490,66 +485,51 @@ context-dependent demonstrations rather than head-to-head rankings.
 | RFpeptides [@rfpeptides]                                   | 4 author-selected targets                                                             | 6–14 tested (of 11–27 selected)                    | SPR single-cycle kinetics at 100 µM (no numeric cutoff); 2–4 hits/target, best 6 nM (GABARAP), crystal structures                                      | Synthesis attrition (14/27 MCL-1, 11/26 RbtA tested); single assay format                                                 |
 | Latent-X1 / Latent-X2 (macrocycles) [@latentx1; @latentx2] | 3 targets, 2 RFpeptides-matched (X1); 2 targets (X2)                                  | 11–17 of 30 submitted (X1); 10/target (X2)         | SPR measurable signal (X1: 91–100%, best 5.35 µM); BLI > 0.1 nm and kinetics (X2: 9/10 PHD2, 8/10 K-Ras G12D, best 1.54 nM)                            | Undisclosed architecture; synthesis attrition in X1; single assay format                                                  |
 
-Three experimental factors explain much of the apparent spread in published hit
-rates and affinities. Hit definitions and assay rigor vary widely, and reported
-hits reflect primary or confirmed in vitro binding, not lead-stage viability.
-Some studies call binders from a permissive primary screen alone, such as a
-qualitative surface plasmon resonance (SPR) signal without a numeric cutoff
-[@bindcraft; @rfpeptides; @latentx1] or a small single-point biolayer
-interferometry (BLI) shift of 0.05 to 0.1 nm above background \[@protenix_v2;
-@pxdesign; @chai2\]. Requiring confirmation in an independent assay lowers the
-validated count: BoltzProt-1 separates initial screening hits from binders
-verified by reversing sensor orientation and external vendor re-testing
-[@boltzprot1], and Germinal checked antigen-binding fragment (Fab) hits with
-both SPR and BLI [@germinal]. Multivalent avidity also overstates apparent
-affinities when binders are tested as dimeric Fc fusions or under dense
-sensor-immobilization setups that allow simultaneous multi-site engagement, a
-caveat flagged on reported picomolar and sub-nanomolar hits in Protenix-v2,
-BindCraft, and Chai-2 [@protenix_v2; @bindcraft; @chai2]. Finally, excluding
-constructs that fail chemical synthesis or protein expression shrinks the
-hit-rate denominator and inflates reported success rates. In practice,
-cyclic-peptide campaigns such as RFpeptides and Latent-X1 often assayed only
-about half of the sequences selected for synthesis [@rfpeptides; @latentx1], and
-PXDesign showed on PD-L1 that omitting six poorly expressing designs raised its
-hit rate from 47.1% of ordered constructs to 72.7% of those tested [@pxdesign].
+Experimental protocols explain much of the apparent spread in published hit
+rates and affinities (Table 2). Hit definitions vary widely, and quoted yields
+reflect primary or confirmed in vitro binding, not lead-stage viability. Several
+studies call binders from a single permissive screen, such as qualitative
+surface plasmon resonance (SPR) signals without a numeric cutoff \[@bindcraft;
+@rfpeptides; @latentx1\] or small biolayer interferometry (BLI) shifts near
+background [@protenix_v2; @pxdesign; @chai2]. Requiring orthogonal confirmation
+in a second assay lowers validated counts substantially. For example,
+BoltzProt-1 separates initial screening hits from binders verified by reversing
+sensor orientation and re-testing at an external vendor [@boltzprot1], and
+Germinal checked its antigen-binding fragment (Fab) hits with both SPR and BLI
+[@germinal]. Apparent affinities are also inflated by multivalent avidity when
+binders are assayed as dimeric Fc fusions or on dense sensor surfaces, a caveat
+flagged on picomolar and sub-nanomolar hits in Protenix-v2, BindCraft, and
+Chai-2 [@protenix_v2; @bindcraft; @chai2]. Denominator choices matter just as
+much: excluding constructs that fail chemical synthesis or protein expression
+raises reported yields sharply in cyclic-peptide campaigns \[@rfpeptides;
+@latentx1\] and protein screens alike [@pxdesign]. Even identical molecules
+shift when re-tested under different laboratory protocols. AlphaProteo's
+yeast-display re-test of RFdiffusion's full published panels at 10- to 20-fold
+lower target concentrations cut hit rates roughly in half on IL-7Rα and to zero
+on TrkA [@alphaproteo; @rfdiffusion], and Latent-X1 measured RFpeptides' two top
+macrocycles 4.4- to 5-fold weaker in its own SPR assay [@latentx1; @rfpeptides].
 
-Target and epitope selection biases are equally consequential. Most published
-campaigns test a handful of targets and epitopes selected by the authors, yet
-binding difficulty varies sharply between sites on a single protein: two
-epitopes on the same antigen (AMBP) in Protenix-v2 produced 4% and 48% hit rates
-[@protenix_v2]. The scale of this selection effect was quantified by mBER, which
-designed more than 1.15 million unique VHHs against 436 human cell-surface
-proteins (145 assayed by phage display without affinity measurement), aiming at
-randomly sampled exposed hotspots [@mber]. On uncurated hotspots, mBER's median
-per-design hit rate was roughly 0.4%, two orders of magnitude below curated
-small-panel reports, while its best individual sites reached 7.5% overall and
-38% (8/21) within an ipTM-filtered bin [@mber].
-
-Even when identical molecules are re-tested in different laboratories, assay
-conditions shift measured performance. In one example, AlphaProteo resynthesized
-RFdiffusion's full published panels (including nonbinders) for yeast display at
-10- to 20-fold lower target concentrations, and hit rates fell from 33% to 16%
-on IL-7Rα and from 6% to 0% on TrkA [@alphaproteo; @rfdiffusion]. Similarly,
-when Latent-X1 resynthesized RFpeptides' two best macrocycles and re-tested them
-in its own SPR assay, the same peptides measured 4.4- to 5-fold weaker than
-originally reported, shifting from 1.90 to 8.38 µM on MDM2 and from 2.0 to 10.0
-µM on MCL-1 [@latentx1; @rfpeptides]. Alongside these experimental confounders,
-several commercial systems keep their architectures, weights, and selection
-pipelines undisclosed, placing their wet-lab claims outside independent
-verification [@bender_perspective]. These include AlphaProteo, Chai-2, Latent-X1
-and Latent-X2, and API-only BoltzProt-1 \[@alphaproteo; @chai2; @latentx1;
-@latentx2; @boltzprot1\], as well as unpublished models such as IsoDDE, which is
-known from third-party scaling plots alone [@opendde].
-
-Even if assay protocols and target panels were fully standardized, primary hit
-rate would still be an incomplete criterion for judging design workflows in drug
-discovery. Once a pipeline delivers confirmed binders at manageable scale,
-raising average hit rates brings diminishing returns. Campaign success instead
-depends on identifying at least one candidate with the affinity, function, and
-physicochemical properties needed to enter lead optimization. Given that
-distinct architectures and refolding filters recover largely non-overlapping
-sets of true binders [@pxdesign], combining complementary workflows is often
-more practical than relying on a single method chosen by its headline hit rate.
+Target and epitope curation introduce an equally large swing. Most campaigns
+test small panels of author-selected targets and epitopes, yet binding
+difficulty varies sharply even on a single protein: two epitopes on AMBP in
+Protenix-v2 yielded 4% and 48% hit rates [@protenix_v2]. On randomly sampled
+exposed hotspots in mBER's million-scale VHH screen, median per-design hit rates
+dropped to roughly 0.4%, two orders of magnitude below curated small-panel
+reports, even though its best individual sites reached 38% after ipTM filtering
+[@mber]. With assay choices and target selection shaping outcomes so strongly,
+wet-lab claims from commercial platforms whose architectures, weights, and
+filtering pipelines are withheld cannot be independently audited
+[@bender_perspective]. This applies to AlphaProteo, Chai-2, Latent-X1 and
+Latent-X2, and API-only BoltzProt-1 \[@alphaproteo; @chai2; @latentx1;
+@latentx2; @boltzprot1\], as well as unpublished models such as IsoDDE known
+only from third-party scaling plots [@opendde]. Even under standardized assays
+and open benchmarks, primary hit rate would still be an incomplete criterion in
+drug discovery. Once a workflow delivers confirmed binders within manageable
+testing budgets, raising average hit rates brings diminishing returns. Campaign
+success turns on finding at least one candidate suited for lead optimization,
+making it more practical to combine complementary pipelines that recover
+distinct sets of true binders [@pxdesign] than to rely on a single headline
+rate.
 
 ## 4. From In Vitro Binding Hits to Drug Leads
 
@@ -599,20 +579,20 @@ interfaces involve targets of known disease relevance [@vinland].
 Both initial candidate prioritization and subsequent potency optimization are
 held back by the same core modeling gap: quantitative binding-affinity ($K_D$)
 prediction for protein–protein complexes is still unsolved. Current co-folding
-confidence scores behave mainly as binary indicators of complex formation
+confidence scores act at best as rough binary filters for complex formation
 instead of calibrated free-energy estimators, so they cannot separate weak
 micromolar hits from nanomolar leads or guide affinity-maturing mutations.
-BindCraft notes that AlphaFold2 ipTM separates binders from nonbinders without
-predicting how tightly they bind [@bindcraft]. The same bottleneck appeared
-among computational methods in the AIntibody challenge, where only 1 of 26
-participating groups outperformed random selection when ranking closely related
-antibody clones sharing the same CDR-H3 loop by binding strength [@aintibody].
-Dedicated affinity-prediction modules added onto co-folding models, such as
-Boltz-2's affinity head, have so far succeeded on small-molecule free-energy
-benchmarks, but they are trained exclusively on single-protein ligand assays and
-do not apply to multimeric protein–protein interactions [@boltz2]. Consequently,
-potency ranking and affinity maturation continue to depend on experimental
-kinetics after design.
+BindCraft likewise notes that even where AlphaFold2 ipTM helps distinguish
+binders from nonbinders, it does not predict how tightly they bind [@bindcraft].
+The same bottleneck appeared among computational methods in the AIntibody
+challenge, where only 1 of 26 participating groups outperformed random selection
+when ranking closely related antibody clones sharing the same CDR-H3 loop by
+binding strength [@aintibody]. Dedicated affinity-prediction modules added onto
+co-folding models, such as Boltz-2's affinity head, have so far succeeded on
+small-molecule free-energy benchmarks, but they are trained exclusively on
+single-protein ligand assays and do not apply to multimeric protein–protein
+interactions [@boltz2]. Consequently, potency ranking and affinity maturation
+continue to depend on experimental kinetics after design.
 
 ### Targets without experimental structures and conformational dynamics
 
