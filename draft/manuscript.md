@@ -9,51 +9,46 @@ submission.*
 Protein-based binders form a major class of modern therapeutics, spanning linear
 and macrocyclic peptides, compact de novo proteins (minibinders), and antibody
 formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and
-monoclonal antibodies (mAbs). By contacting extended molecular surfaces with
-high selectivity, these modalities address biological targets beyond the reach
-of small-molecule drugs. Conventional discovery obtains them by screening vast
-random display libraries or immunizing animals, a process that must be repeated
-for each new target and offers limited control over the binding site.
+monoclonal antibodies (mAbs). By engaging broad, often shallow surfaces with
+high selectivity, they address biological targets that lack the deep binding
+pockets typically required by small-molecule drugs, including many
+protein–protein interactions and cell-surface receptors. Expanding this
+therapeutic repertoire to new targets and smaller, more modular formats requires
+direct, generalizable routes to binder discovery. Conventional workflows rely on
+screening vast random display libraries or animal immunization, empirical
+processes that must be repeated from scratch for each target and are constrained
+by selection bias, experimental throughput, and immunogenicity.
 
 Recent breakthroughs in artificial intelligence have opened a computational
 alternative by bringing protein structure prediction to near-experimental
 accuracy. AlphaFold2 marked this turning point at CASP14, using coevolutionary
 signals in multiple sequence alignments (MSAs) to predict single-chain folds to
 a median Cα root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage
-[@alphafold2]. AlphaFold3 subsequently extended this framework to complexes
-containing proteins, nucleic acids, small-molecule ligands, and ions,
-establishing biomolecular co-folding as a general modeling paradigm
-[@alphafold3]. With reliable complex prediction in hand, the field has moved
-quickly to the inverse challenge: repurposing these neural architectures to
-generate de novo binders against specific targets. Generative and filtering
-pipelines now narrow experimental testing from thousands or millions of variants
-in empirical screens and early computational campaigns [@chai2; @rfantibody] to
-tens of synthesized designs per target \[@chai2; @rfpeptides; @boltzgen;
-@protenix_v2\].
+[@alphafold2]. AlphaFold3 and open MSA-based co-folding models such as
+RoseTTAFold3, Boltz, and Protenix extended structure prediction to multi-chain
+protein complexes as well as nucleic acids and small molecules \[@alphafold3;
+@rosettafold3; @boltz1; @protenix_v1\]. A parallel lineage rooted in protein
+language models (PLMs), including ESMFold, ESMFold2, and the hybrid architecture
+Chai-1, has further broadened the folding landscape [@esm2; @esmc; @chai1].
 
-Moving from complex prediction to de novo binder generation draws on the same
-core architecture. Supplying the sequences of all interacting chains asks the
-network to predict the three-dimensional complex, whereas leaving the binder
-chain masked or initialized as noise asks the same model to generate a
-complementary partner [@rfdiffusion; @boltzgen]. What differs sharply in
-practice is search and validation. Evaluating a structure predictor starts from
-a given natural sequence whose predicted geometry can be scored purely in silico
-against a held-out crystal or cryo-electron microscopy structure in the Protein
-Data Bank (PDB). In de novo design, the sequence itself is unknown and must be
-discovered from a combinatorial space of $20^L$ possibilities for a chain of
-length *L* without evolutionary alignments or a pre-existing experimental
-reference. Confirming binding therefore requires synthesizing and assaying
-candidates in a wet laboratory.
+Adapting these architectures to de novo binder design reverses the task, turning
+structure predictors into generative workflows that explore the combinatorial
+space of $20^L$ possible sequences for a chain of length *L* to propose
+complementary partners against a target protein [@rfdiffusion; @boltzgen].
+Paired with computational filtering prior to wet-lab validation, these pipelines
+now narrow experimental testing from thousands or millions of variants \[@chai2;
+@rfantibody\] to tens of synthesized designs per target \[@chai2; @rfpeptides;
+@boltzgen; @protenix_v2\].
 
-Written from a drug-discovery and protein-engineering perspective, this review
-maps how AI structure-prediction and generative models are adapted into
-workflows for de novo design of protein-based binders. Instead of ranking
-competing tools, it traces how architectural choices produce distinct pipelines
-and assesses why computational filters and published hit rates offer an
-incomplete guide to selecting candidates or methods. The final section examines
-the challenges separating in vitro binding hits from viable drug leads, from
-quantitative binding-affinity prediction and dynamic targets to developability
-and prospective validation.
+This review surveys the mechanistic landscape of de novo binder design from a
+drug-discovery and protein-engineering perspective. We first examine the main
+architectural approaches inside co-folding models and trace how they shape
+distinct binder-design workflows. We then assess why structural confidence
+filters and published wet-lab hit rates offer an incomplete guide to selecting
+candidates or comparing methods. The final section addresses the technical and
+translational challenges that still separate an in vitro binding hit from a
+viable drug lead, including quantitative affinity prediction, flexible or
+uncharacterized targets, developability, and prospective validation.
 
 ## 1. Co-folding Architectures and Mechanistic Trade-offs
 
@@ -670,15 +665,15 @@ that matter for lead discovery.
 
 ## Conclusions
 
-AI has turned structure-based design of protein-based binders from a theoretical
-goal into a working capability for peptides, minibinders, and antibodies. Even
-so, the rapid pace of new model releases can obscure how early the field still
-is. Several distinct model families, differing in how they draw on evolutionary
-information and construct three-dimensional structures, can now produce
-nanomolar in vitro binders against well-characterized targets with experimental
-structures. Generating a plausible bound complex is only the opening step, and
-none of these architectures has resolved the harder problem of turning a
-computational hit into a viable drug candidate.
+AI-based methods now make it practical to generate workable de novo peptides,
+minibinders, and antibodies computationally. This rapidly evolving landscape
+spans several distinct architectural families, each built on different choices
+for evolutionary inputs and three-dimensional structure generation. On
+well-characterized targets with experimental structures, multiple approaches
+routinely yield nanomolar in vitro binders from modest synthesis budgets.
+Securing target engagement, however, is only the opening step; none of these
+architectures solves the harder problem of advancing a hit into a viable drug
+candidate.
 
 For drug discovery, the decisive question is no longer which model posts the
 highest primary hit rate. Published hit rates depend heavily on assay format,
@@ -691,16 +686,18 @@ to another. Until scoring catches up with structure generation, discovery teams
 gain more from combining complementary workflows than from relying on any single
 method.
 
-Looking ahead, the distance between an in vitro binder and a therapeutic points
-to clear priorities for the field. Models will need to move beyond static
-experimental structures to handle flexible or uncharacterized targets, and
-design objectives will need to account for biological function, developability,
-and immunogenicity alongside binding. At the same time, open architectures and
-blinded, multi-target prospective studies that measure these lead-relevant
-properties directly will give the community a clearer picture of which methods
-genuinely generalize. In its current state, computational de novo design is best
-seen as an evolving complement to experimental protein engineering and drug
-development, with much of its translational promise still ahead.
+Beyond candidate scoring, the gap between an in vitro binder and a therapeutic
+stems from how narrowly current design problems are framed. Most successful
+campaigns start from static experimental structures and optimize for binding
+geometry alone, leaving flexible or uncharacterized targets out of reach and
+deferring biological function, developability, and immunogenicity to downstream
+screening. Progress toward viable leads will depend on bringing conformational
+dynamics and drug-like properties into design, paired with openly shared
+architectures and blinded, multi-target prospective benchmarks to establish
+which methods genuinely generalize. In its current state, computational de novo
+design is best seen as an evolving complement to experimental protein
+engineering and drug development, with much of its translational promise still
+ahead.
 
 ## References
 

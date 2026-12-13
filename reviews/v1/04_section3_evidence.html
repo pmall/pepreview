@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V1 → V2 Review (4/5) — 3. Candidate Selection and Experimental Evidence</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --bg-muted:       #E3EBEB;
+  --bg-inverse:     #123B3F;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --text-inverse:   #F2F7F6;
+  --accent-primary: #0D7372;
+  --accent-secondary: #7A5195;
+  --accent-tertiary: #C2A14D;
+  --border-subtle:  #D3DFDF;
+  --border-strong:  #17323A;
+  --tint-bg:        #FDF3CF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg-base); }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.72;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top review navigation bar (screen only) */
+.review-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(245, 247, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review-nav-inner {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: var(--bg-muted);
+  color: var(--bg-inverse);
+}
+
+.nav-links a.active {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.legend-pill {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.legend-pill strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.tint-toggle {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tint-toggle:hover {
+  background: #E8F3F2;
+}
+
+.tint-toggle[aria-pressed="true"] {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+/* Main article container */
+.page {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4.5rem;
+}
+
+/* Banner header */
+.page-banner {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  border-radius: 10px;
+  padding: 1.65rem 1.9rem;
+  margin-bottom: 2rem;
+}
+
+.banner-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-tertiary);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.page-banner h1 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: #D9E8E7;
+}
+
+.page-banner h1 .v2-change {
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-decoration-color: rgba(194, 161, 77, 0.7);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.page-banner h1.section-title {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.banner-sub {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: #C3D9D8;
+}
+
+.banner-sub code, .banner-sub em {
+  color: #EAF3F2;
+}
+
+.banner-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.banner-pill {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #E7F2F1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.banner-pill.pill-accent {
+  background: rgba(194, 161, 77, 0.2);
+  border-color: rgba(194, 161, 77, 0.45);
+  color: #F7E8BA;
+}
+
+/* PLOS manuscript length counter strip */
+.length-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.length-strip.status-warn { border-left-color: var(--accent-tertiary); }
+.length-strip.status-over { border-left-color: #B42318; }
+
+.length-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.length-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg-inverse);
+}
+
+.length-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  background: #E4F4EE;
+  color: #145A38;
+  border: 1px solid #B7E2CF;
+}
+
+.length-strip.status-warn .length-badge {
+  background: #FBF4DF;
+  color: #6B4F08;
+  border-color: #E5D4A4;
+}
+
+.length-strip.status-over .length-badge {
+  background: #FEECEB;
+  color: #912018;
+  border-color: #F5C2BE;
+}
+
+.length-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.length-metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.length-label {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.length-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.length-delta {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.length-delta.delta-up { color: #7A5195; }
+.length-delta.delta-down { color: #145A38; }
+
+.meter-wrap {
+  position: relative;
+  height: 10px;
+  background: var(--bg-muted);
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.meter-target-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: 0;
+  background: rgba(13, 115, 114, 0.13);
+  border-left: 1.5px dashed rgba(13, 115, 114, 0.5);
+  border-radius: 0 999px 999px 0;
+}
+
+.meter-fill {
+  position: relative;
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+}
+
+.length-strip.status-warn .meter-fill { background: var(--accent-tertiary); }
+.length-strip.status-over .meter-fill { background: #B42318; }
+
+.meter-v1-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--bg-inverse);
+  border-radius: 1px;
+}
+
+.meter-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  margin-top: 0.32rem;
+}
+
+/* Manuscript sheet surface */
+.sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.4rem, 4vw, 2.75rem);
+}
+
+.section-block + .section-block {
+  margin-top: 2.25rem;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.45rem;
+  margin: 0 0 1.15rem;
+  border-bottom: 2px solid var(--accent-primary);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.38rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--bg-inverse);
+}
+
+.section-note {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--accent-primary);
+  background: #E9F4F3;
+  border: 1px solid #C6DFDE;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.sheet h3 {
+  font-size: 1.12rem;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin: 1.9rem 0 0.65rem;
+  letter-spacing: -0.01em;
+}
+
+.sheet p {
+  margin: 0 0 1.05rem;
+  color: var(--text-primary);
+}
+
+.sheet p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bold V2 changes — unmistakable on screen and print */
+.sheet .v2-change {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+body.tint-on .sheet .v2-change {
+  background: var(--tint-bg);
+  border-radius: 3px;
+  padding: 0.04em 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Echo bridge divider between Intro and Conclusions */
+.echo-bridge {
+  margin: 2.25rem 0;
+  padding: 0.85rem 1.15rem;
+  background: var(--bg-base);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.echo-bridge-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.echo-bridge-links a {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.echo-bridge-links a:hover {
+  background: var(--bg-muted);
+  border-color: var(--accent-primary);
+}
+
+/* Citations & math */
+.cite {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.cite-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.cite-link:hover {
+  color: var(--accent-secondary);
+  text-decoration: underline;
+}
+
+.math { white-space: nowrap; }
+
+/* Illustrations (embedded SVGs) */
+.article-figure {
+  margin: 1.7rem 0 1.9rem;
+  width: 100%;
+}
+
+.figure-plate {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.9rem;
+}
+
+.figure-plate img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.article-figure figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.article-figure figcaption strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.move-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6B4F08;
+  background: #FBF4DF;
+  border: 1px solid #E5D4A4;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+/* Table placeholders */
+.table-placeholder {
+  margin: 1.65rem 0 1.85rem;
+  padding: 1.15rem 1.35rem;
+  background: #F3F8F8;
+  border: 1.5px dashed var(--accent-primary);
+  border-radius: 8px;
+}
+
+.ph-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ph-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.ph-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ph-status-edited {
+  color: #6B4F08;
+  background: #FBF4DF;
+  border-color: #E5D4A4;
+}
+
+.ph-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--bg-inverse);
+  margin-bottom: 0.25rem;
+}
+
+.ph-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.ph-cols {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.ph-cols strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Compact reference list for citations on this page */
+.refs-box {
+  margin-top: 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem 1.65rem;
+}
+
+.refs-box h2 {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.reference-list {
+  margin: 0;
+  padding-left: 2.2rem;
+}
+
+.reference-list li {
+  margin-bottom: 0.42rem;
+  padding-left: 0.2rem;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+.reference-list li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.reference-list li:target {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: 3px;
+}
+
+.doi-link {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.doi-link:hover { text-decoration: underline; }
+
+/* Print layout (clean A4 PDF) */
+@page {
+  size: A4 portrait;
+  margin: 13mm 14mm 14mm 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #243E47 !important;
+    font-size: 9.6pt;
+    line-height: 1.5;
+  }
+
+  .review-nav, .echo-bridge-links { display: none !important; }
+
+  .page {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .page-banner {
+    background: #123B3F !important;
+    padding: 11pt 14pt;
+    margin-bottom: 12pt;
+    border-radius: 5pt;
+  }
+
+  .page-banner h1 { font-size: 14.5pt; margin-bottom: 4pt; }
+  .banner-sub { font-size: 8.2pt; margin-bottom: 6pt; }
+  .banner-pill { font-size: 7.2pt; padding: 1.5pt 5pt; }
+
+  .length-strip {
+    padding: 6pt 9pt;
+    margin-bottom: 10pt;
+    border-radius: 4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .length-title, .length-badge { font-size: 7pt; }
+  .length-grid { display: table; width: 100%; table-layout: fixed; margin-bottom: 4pt; }
+  .length-metric { display: table-cell; vertical-align: top; padding-right: 6pt; }
+  .length-label { font-size: 6.8pt; }
+  .length-value { font-size: 8pt; }
+  .length-delta { font-size: 7.2pt; }
+  .meter-wrap { height: 6pt; }
+  .meter-ticks { font-size: 6.5pt; margin-top: 2pt; }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    background: #FFFFFF !important;
+  }
+
+  .section-head {
+    margin: 0 0 8pt;
+    padding-bottom: 3pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .section-head h2 { font-size: 12pt; }
+  .sheet h3 {
+    font-size: 10.2pt;
+    margin: 10pt 0 4pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sheet p {
+    margin: 0 0 6.5pt;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .sheet .v2-change {
+    font-weight: 700;
+    color: #000000 !important;
+  }
+
+  .article-figure {
+    margin: 9pt 0 11pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .figure-plate {
+    padding: 5pt;
+    border: 0.6pt solid #D3DFDF;
+  }
+
+  .figure-plate img {
+    max-height: 115mm;
+    object-fit: contain;
+  }
+
+  .article-figure figcaption { font-size: 8.1pt; line-height: 1.38; margin-top: 4pt; }
+
+  .table-placeholder {
+    margin: 9pt 0 11pt;
+    padding: 7pt 10pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .echo-bridge {
+    margin: 12pt 0;
+    padding: 5pt 8pt;
+    font-size: 8pt;
+  }
+
+  .refs-box {
+    margin-top: 14pt;
+    padding: 8pt 10pt;
+    border: 0.6pt solid #D3DFDF;
+    border-radius: 4pt;
+  }
+
+  .refs-box h2 { font-size: 7.8pt; margin-bottom: 5pt; }
+  .reference-list { padding-left: 22pt; }
+  .reference-list li {
+    font-size: 7.7pt;
+    line-height: 1.36;
+    margin-bottom: 2.2pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a, .cite-link { color: #17323A !important; text-decoration: none !important; }
+}
+</style>
+</head>
+<body>
+  <nav class="review-nav" aria-label="Review sections"><div class="review-nav-inner"><div class="nav-links"><a href="01_intro_conclusions.html">Intro &amp; Conclusions</a><a href="02_section1_architectures.html">Sec 1 · Architectures</a><a href="03_section2_workflows.html">Sec 2 · Workflows</a><a href="04_section3_evidence.html" class="active">Sec 3 · Evidence</a><a href="05_section4_translation.html">Sec 4 · Translation</a></div><div class="nav-controls"><span class="legend-pill"><strong>Bold</strong> = changed vs. V1</span><button type="button" class="tint-toggle" id="tint-toggle" aria-pressed="false">Tint changes</button></div></div></nav>
+  <main class="page">
+    <header class="page-banner">
+      <div class="banner-kicker">V1 → V2 Manuscript Review · Sheet 4 of 5 · Compared Against V1</div>
+      <h1 class="section-title">3. Candidate Selection and Experimental Evidence</h1>
+      <p class="banner-sub">Full section text from <em>AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality</em>. Wording added or revised compared to V1 appears in <strong>bold</strong>.</p>
+      <div class="banner-pills"><span class="banner-pill">1,316 words</span><span class="banner-pill pill-accent">4 of 9 paragraphs changed/new vs. V1</span><span class="banner-pill">1 table placeholder</span></div>
+    </header>
+    <aside class="length-strip " aria-label="Manuscript length counter"><div class="length-top"><span class="length-title">PLOS Comp Biol Review Length Counter (3,000–6,000 main-text words)</span><span class="length-badge">Within PLOS target · 600 words headroom</span></div><div class="length-grid"><div class="length-metric"><span class="length-label">This sheet (Section 3)</span><span class="length-value">1,316 words <span class="length-delta delta-up">(+215 vs. V1)</span></span><span class="length-label">24.4% of main text</span></div><div class="length-metric"><span class="length-label">Full V2 main text (excl. Abstract, captions, tables)</span><span class="length-value">5,400 / 6,000 <span class="length-delta delta-up">(+413 vs. V1)</span></span><span class="length-label">V1 baseline: 4,987 words (90.0% of 6,000)</span></div><div class="length-metric"><span class="length-label">Display items (PLOS guidance: 2–3; no hard cap)</span><span class="length-value">2 figures · 2 tables</span><span class="length-label">Unchanged in count from V1</span></div></div><div class="meter-wrap" title="V1: 4,987 words | V2: 5,400 words | PLOS target: 3,000–6,000 words"><div class="meter-target-zone"></div><div class="meter-fill" style="width: 90.0%;"></div><div class="meter-v1-tick" style="left: 83.1%;" title="V1 baseline: 4,987 words"></div></div><div class="meter-ticks"><span>0</span><span>3,000 (PLOS target start)</span><span>V1: 4,987 · V2: 5,400</span><span>6,000 (PLOS target upper)</span></div></aside>
+    <article class="sheet">
+      <section class="section-block" id="3-candidate-selection-and-experimental-evidence">
+<div class="section-head"><h2>3. Candidate Selection and Experimental Evidence</h2><span class="section-note">Targeted V2 edits + new closing paragraph</span></div>
+<h3 id="3-candidate-selection-and-experimental-evidence-candidate-selection-and-filtering-limits">Candidate selection and filtering limits</h3>
+<p>Evaluating a structure predictor against an experimentally solved reference uses external accuracy metrics, such as DockQ interface scores <span class="cite">[<a class="cite-link" href="#ref-41" title="Basu S, Wallner B (2016). DockQ: A Quality Measure for Protein-Protein Docking Models.">41</a>]</span> and atomic RMSD <span class="cite">[<a class="cite-link" href="#ref-42" title="Kabsch W (1976). A solution for the best rotation to relate two sets of vectors.">42</a>]</span>. As de novo binders lack an experimental structure, every design workflow relies on internal self-consistency checks and model-estimated confidence scores to select the small subset of candidates ordered for wet-lab testing. Standard filters combine self-consistency RMSD between generated and refolded coordinates with pLDDT <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>]</span>, ipTM, and iPAE <span class="cite">[<a class="cite-link" href="#ref-43" title="Evans R, O&#x27;Neill M, et al. (2021). Protein complex prediction with AlphaFold-Multimer.">43</a>]</span>. Recent pipelines increasingly adopt ipSAE, which restricts ipTM to interchain residue pairs below a fixed PAE threshold so that disordered tails or arbitrary chain trimming do not dilute interface scores <span class="cite">[<a class="cite-link" href="#ref-44" title="Dunbrack RL (2025). Rēs ipSAE loquuntur: What&#x27;s wrong with AlphaFold&#x27;s ipTM score and how to fix it.">44</a>]</span>. Yet structure-prediction confidence heads are trained on solved bound complexes to estimate coordinate error, not to distinguish binders from nonbinders or predict affinity. High structural confidence therefore does not guarantee wet-lab binding on unseen designs. Three lines of evidence show why these scores fall short for candidate selection.</p>
+<p>As described in Section 1, co-folding predictors sample a pool of candidate structures for each input and rely on internal confidence scores to pick a top prediction, but even on known complexes those heads routinely fail to rank the most accurate pose first. Evaluating seven predictors on FoldBench, a benchmark of experimentally solved complexes <span class="cite">[<a class="cite-link" href="#ref-45" title="Xu S, Feng Q, et al. (2025). Benchmarking all-atom biomolecular structure prediction with FoldBench.">45</a>]</span>, AtlasFold compared each model&#x27;s top-ranked prediction against the best structure generated in the same run and found a consistent selection gap <span class="cite">[<a class="cite-link" href="#ref-19" title="Seo S, Kim H, et al. (2026). AtlasFold: Protein structure prediction with metagenomic-scale language models.">19</a>]</span>. Specifically, confidence ranking missed an acceptable pose (DockQ &gt; 0.23) already present among the generated samples on 11 to 21% of antibody–antigen complexes (4.5% for Boltz-1) and 3 to 8% of general protein–protein interfaces <span class="cite">[<a class="cite-link" href="#ref-19" title="Seo S, Kim H, et al. (2026). AtlasFold: Protein structure prediction with metagenomic-scale language models.">19</a>]</span>. The FoldBench study itself documented a closely related failure mode for antibodies: a predictor can model the key CDR-H3 binding loop accurately while docking the antibody at the wrong site, and per-sample confidence scores do not reliably distinguish near-native poses from misdocked decoys <span class="cite">[<a class="cite-link" href="#ref-45" title="Xu S, Feng Q, et al. (2025). Benchmarking all-atom biomolecular structure prediction with FoldBench.">45</a>]</span>.</p>
+<p><strong class="v2-change">On unseen de novo designs,</strong> confidence filters <strong class="v2-change">enrich</strong> candidate pools <span class="cite">[<a class="cite-link" href="#ref-35" title="Swanson E, Nichols M, et al. (2025). mBER: Controllable de novo antibody design with million-scale experimental screening.">35</a>]</span>, <strong class="v2-change">but</strong> their accuracy in predicting wet-lab binding fluctuates sharply <strong class="v2-change">from one target to another.</strong> Overath et al. <strong class="v2-change">quantified this spread</strong> by re-scoring 3,766 experimentally tested designs against 15 targets from six published campaigns through a uniform pipeline <span class="cite">[<a class="cite-link" href="#ref-46" title="Overath MD, Rygaard ASH, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders.">46</a>]</span>. <strong class="v2-change">Judged by average precision, a 0-to-1 ranking score where 1.0 means every true binder outranks every nonbinder,</strong> AlphaFold3 ipSAE <strong class="v2-change">proved</strong> the strongest <strong class="v2-change">individual metric with a median of 0.54 <span class="cite">[<a class="cite-link" href="#ref-46" title="Overath MD, Rygaard ASH, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders.">46</a>]</span>. Per-target values still stretched from near</strong> 0.1 <strong class="v2-change">on IL10Ra and a peptide-MHC complex</strong> to 1.0 on <strong class="v2-change">LTK, where all three true binders ranked at the top. Both extremes occurred on targets with only two or three positives, amplifying statistical variance alongside</strong> heterogeneous source assays and older design models <span class="cite">[<a class="cite-link" href="#ref-46" title="Overath MD, Rygaard ASH, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders.">46</a>]</span>. In the Germinal antibody campaign, many nonbinders <strong class="v2-change">still</strong> cleared the same ipSAE threshold as validated binders <span class="cite">[<a class="cite-link" href="#ref-34" title="Mille-Fragoso LS, Driscoll CL, et al. (2026). Efficient generation of epitope-targeted antibodies with Germinal.">34</a>]</span>. <strong class="v2-change">On</strong> a shared experimental benchmark, PXDesign <strong class="v2-change">further showed</strong> that Protenix and AlphaFold2 selected largely different subsets of true binders<strong class="v2-change">, with</strong> no single cutoff <strong class="v2-change">maximizing accuracy for every target <span class="cite">[<a class="cite-link" href="#ref-25" title="Protenix Team, Ren M, et al. (2025). PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders.">25</a>]</span>. Such sharp target dependence points to both overfitting to interface motifs common in structural training sets and genuine biophysical differences between protein surfaces.</strong></p>
+<p>Replacing structure-prediction confidence with <strong class="v2-change">a binary classifier trained to predict whether two proteins bind</strong> can substantially <strong class="v2-change">raise wet-lab</strong> hit rates on <strong class="v2-change">the same candidate pool.</strong> In a controlled comparison on 10 low-homology targets <strong class="v2-change">with</strong> a budget of 15 <strong class="v2-change">nanobody</strong> designs per target, <strong class="v2-change">BoltzProt-1 drew from the same BoltzGen candidate pools and replaced</strong> BoltzGen&#x27;s confidence scores <strong class="v2-change">with BoltzPPI <span class="cite">[<a class="cite-link" href="#ref-31" title="Uçar T, Bates J, et al. (2026). BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability.">31</a>]</span>. Supervised on general PDB and patent-derived complexes as positives</strong> and synthetic <strong class="v2-change">protein pairs as negatives, BoltzPPI requires no known binders against the query target, preserving de novo design on unseen proteins <span class="cite">[<a class="cite-link" href="#ref-31" title="Uçar T, Bates J, et al. (2026). BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability.">31</a>]</span>. Changing only this ranking step</strong> more than doubled confirmed binders from 3.3% (5/150) to 8.0% (12/150), expanding <strong class="v2-change">target coverage</strong> from 2 to 3 of the 10 targets <span class="cite">[<a class="cite-link" href="#ref-31" title="Uçar T, Bates J, et al. (2026). BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability.">31</a>]</span>. Candidate ranking therefore shapes experimental yield independently of the generative architecture<strong class="v2-change">, though a classifier trained on solved complexes may still favor familiar interface geometries over genuinely novel binding sites.</strong></p>
+<h3 id="3-candidate-selection-and-experimental-evidence-reading-wet-lab-campaigns-critically">Reading wet-lab campaigns critically</h3>
+<p>Recent experimental campaigns spanning compact minibinders, nanobodies, antibodies, and cyclic peptides have shown that computational de novo design can routinely produce nanomolar and occasionally picomolar binders from modest synthesis budgets. Table 2 compiles representative studies grouped by modality alongside their target scope, number of designs tested, binding criteria, and key caveats. Because no two de novo campaigns share a common target panel, assay format, or positivity threshold, headline hit rates should be read as context-dependent demonstrations rather than head-to-head rankings.</p>
+<div class="table-placeholder" id="table-2"><div class="ph-top"><span class="ph-kicker">Table 2 Placeholder</span><span class="ph-status">Unchanged from V1</span></div><div class="ph-title">Table 2. Representative Wet-Lab De Novo Binder Campaigns and Assay Context.</div><div class="ph-meta">5 columns · 12 entries · grouped by Minibinders, Nanobodies and antibodies, Macrocyclic peptides</div><div class="ph-cols"><strong>Columns:</strong> System · Target scope and selection · Designs tested per target · Assay and hit criterion · Key caveats</div></div>
+<p>Three experimental factors explain much of the apparent spread in published hit rates and affinities. Hit definitions and assay rigor vary widely<strong class="v2-change">, and reported hits reflect primary or confirmed in vitro binding, not lead-stage viability. Some</strong> studies call binders from a permissive primary screen alone, such as a qualitative surface plasmon resonance (SPR) signal without a numeric cutoff <span class="cite">[<a class="cite-link" href="#ref-13" title="Rettie SA, Juergens D, et al. (2025). Accurate de novo design of high-affinity protein-binding macrocycles using deep learning.">13</a>, <a class="cite-link" href="#ref-20" title="Pacesa M, Nickel L, et al. (2025). One-shot design of functional protein binders with BindCraft.">20</a>, <a class="cite-link" href="#ref-38" title="Latent Labs Team, Bridgland A, et al. (2025). Latent-X: An Atom-level Frontier Model for De Novo Protein Binder Design.">38</a>]</span> or a small single-point biolayer interferometry (BLI) shift of 0.05 to 0.1 nm above background <span class="cite">[<a class="cite-link" href="#ref-11" title="Chai Discovery Team, Boitreaud J, et al. (2025). Zero-shot antibody design in a 24-well plate.">11</a>, <a class="cite-link" href="#ref-14" title="Zhang Y, Gong C, et al. (2026). Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design.">14</a>, <a class="cite-link" href="#ref-25" title="Protenix Team, Ren M, et al. (2025). PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders.">25</a>]</span>. <strong class="v2-change">Requiring</strong> confirmation in <strong class="v2-change">an</strong> independent assay <strong class="v2-change">lowers</strong> the validated count<strong class="v2-change">:</strong> BoltzProt-1 separates initial screening hits from binders <strong class="v2-change">verified</strong> by reversing sensor orientation and external vendor re-testing <span class="cite">[<a class="cite-link" href="#ref-31" title="Uçar T, Bates J, et al. (2026). BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability.">31</a>]</span>, and Germinal <strong class="v2-change">checked</strong> antigen-binding fragment (Fab) hits with both SPR and BLI <span class="cite">[<a class="cite-link" href="#ref-34" title="Mille-Fragoso LS, Driscoll CL, et al. (2026). Efficient generation of epitope-targeted antibodies with Germinal.">34</a>]</span>. Multivalent avidity also overstates apparent affinities when binders are tested as dimeric Fc fusions or under dense sensor-immobilization setups that allow simultaneous multi-site engagement, a caveat flagged on reported picomolar and sub-nanomolar hits in Protenix-v2, BindCraft, and Chai-2 <span class="cite">[<a class="cite-link" href="#ref-11" title="Chai Discovery Team, Boitreaud J, et al. (2025). Zero-shot antibody design in a 24-well plate.">11</a>, <a class="cite-link" href="#ref-14" title="Zhang Y, Gong C, et al. (2026). Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design.">14</a>, <a class="cite-link" href="#ref-20" title="Pacesa M, Nickel L, et al. (2025). One-shot design of functional protein binders with BindCraft.">20</a>]</span>. Finally, excluding constructs that fail chemical synthesis or protein expression shrinks the hit-rate denominator and inflates reported success rates. In practice, cyclic-peptide campaigns such as RFpeptides and Latent-X1 often assayed only about half of the sequences selected for synthesis <span class="cite">[<a class="cite-link" href="#ref-13" title="Rettie SA, Juergens D, et al. (2025). Accurate de novo design of high-affinity protein-binding macrocycles using deep learning.">13</a>, <a class="cite-link" href="#ref-38" title="Latent Labs Team, Bridgland A, et al. (2025). Latent-X: An Atom-level Frontier Model for De Novo Protein Binder Design.">38</a>]</span>, and PXDesign showed on PD-L1 that omitting six poorly expressing designs raised its hit rate from 47.1% of ordered constructs to 72.7% of those tested <span class="cite">[<a class="cite-link" href="#ref-25" title="Protenix Team, Ren M, et al. (2025). PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders.">25</a>]</span>.</p>
+<p>Target and epitope selection biases are equally consequential. Most published campaigns test a handful of targets and epitopes selected by the authors, yet binding difficulty varies sharply between sites on a single protein: two epitopes on the same antigen (AMBP) in Protenix-v2 produced 4% and 48% hit rates <span class="cite">[<a class="cite-link" href="#ref-14" title="Zhang Y, Gong C, et al. (2026). Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design.">14</a>]</span>. The scale of this selection effect was quantified by mBER, which designed more than 1.15 million unique VHHs against 436 human cell-surface proteins (145 assayed by phage display without affinity measurement), aiming at randomly sampled exposed hotspots <span class="cite">[<a class="cite-link" href="#ref-35" title="Swanson E, Nichols M, et al. (2025). mBER: Controllable de novo antibody design with million-scale experimental screening.">35</a>]</span>. On uncurated hotspots, mBER&#x27;s median per-design hit rate was roughly 0.4%, two orders of magnitude below curated small-panel reports, while its best individual sites reached 7.5% overall and 38% (8/21) within an ipTM-filtered bin <span class="cite">[<a class="cite-link" href="#ref-35" title="Swanson E, Nichols M, et al. (2025). mBER: Controllable de novo antibody design with million-scale experimental screening.">35</a>]</span>.</p>
+<p>Even when identical molecules are re-tested in different laboratories, assay conditions shift measured performance. In one example, AlphaProteo resynthesized RFdiffusion&#x27;s full published panels (including nonbinders) for yeast display at 10- to 20-fold lower target concentrations, and hit rates fell from 33% to 16% on IL-7Rα and from 6% to 0% on TrkA <span class="cite">[<a class="cite-link" href="#ref-9" title="Watson JL, Juergens D, et al. (2023). De novo design of protein structure and function with RFdiffusion.">9</a>, <a class="cite-link" href="#ref-37" title="Zambaldi V, La D, et al. (2024). De novo design of high-affinity protein binders with AlphaProteo.">37</a>]</span>. Similarly, when Latent-X1 resynthesized RFpeptides&#x27; two best macrocycles and re-tested them in its own SPR assay, the same peptides measured 4.4- to 5-fold weaker than originally reported, shifting from 1.90 to 8.38 µM on MDM2 and from 2.0 to 10.0 µM on MCL-1 <span class="cite">[<a class="cite-link" href="#ref-13" title="Rettie SA, Juergens D, et al. (2025). Accurate de novo design of high-affinity protein-binding macrocycles using deep learning.">13</a>, <a class="cite-link" href="#ref-38" title="Latent Labs Team, Bridgland A, et al. (2025). Latent-X: An Atom-level Frontier Model for De Novo Protein Binder Design.">38</a>]</span>. Alongside these experimental confounders, several commercial systems keep their architectures, weights, and selection pipelines undisclosed, placing their wet-lab claims outside independent verification <span class="cite">[<a class="cite-link" href="#ref-47" title="Bender A, Thomas MC, et al. (2026). Artificial intelligence in drug discovery – what it is, where we stand and the path forward.">47</a>]</span>. These include AlphaProteo, Chai-2, Latent-X1 and Latent-X2, and API-only BoltzProt-1 <span class="cite">[<a class="cite-link" href="#ref-11" title="Chai Discovery Team, Boitreaud J, et al. (2025). Zero-shot antibody design in a 24-well plate.">11</a>, <a class="cite-link" href="#ref-31" title="Uçar T, Bates J, et al. (2026). BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability.">31</a>, <a class="cite-link" href="#ref-37" title="Zambaldi V, La D, et al. (2024). De novo design of high-affinity protein binders with AlphaProteo.">37</a>–<a class="cite-link" href="#ref-39" title="Latent Labs Team, Kenlay H, et al. (2025). Drug-like antibodies with low immunogenicity in human panels designed with Latent-X2.">39</a>]</span>, as well as unpublished models such as IsoDDE, which is known from third-party scaling plots alone <span class="cite">[<a class="cite-link" href="#ref-48" title="Aureka AI OpenDDE project (2026). Folding, Reasoning, and Scaling with Open-source Drug Discovery Engine.">48</a>]</span>.</p>
+<p><strong class="v2-change">Even if assay protocols and target panels were fully standardized, primary hit rate would still be an incomplete criterion for judging design workflows in drug discovery. Once a pipeline delivers confirmed binders at manageable scale, raising average hit rates brings diminishing returns. Campaign success instead depends on identifying at least one candidate with the affinity, function, and physicochemical properties needed to enter lead optimization. Given that distinct architectures and refolding filters recover largely non-overlapping sets of true binders <span class="cite">[<a class="cite-link" href="#ref-25" title="Protenix Team, Ren M, et al. (2025). PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders.">25</a>]</span>, combining complementary workflows is often more practical than relying on a single method chosen by its headline hit rate.</strong></p>
+</section>
+    </article>
+    <section class="refs-box" aria-label="References cited on this page"><h2>References cited on this page (22 · full-manuscript numbering)</h2><ol class="reference-list"><li id="ref-1" value="1">Jumper J, Evans R, Pritzel A, Green T, Figurnov M, Ronneberger O, et al. Highly accurate protein structure prediction with AlphaFold. <em>Nature</em>. 2021;596:583–589. <a class="doi-link" href="https://doi.org/10.1038/s41586-021-03819-2" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-021-03819-2</a></li><li id="ref-9" value="9">Watson JL, Juergens D, Bennett NR, Trippe BL, Yim J, Eisenach HE, et al. De novo design of protein structure and function with RFdiffusion. <em>Nature</em>. 2023;620:1089–1100. <a class="doi-link" href="https://doi.org/10.1038/s41586-023-06415-8" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-023-06415-8</a></li><li id="ref-11" value="11">Chai Discovery Team, Boitreaud J, Dent J, Geisz D, McPartlon M, Meier J, et al. Zero-shot antibody design in a 24-well plate. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.07.05.663018" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.07.05.663018</a></li><li id="ref-13" value="13">Rettie SA, Juergens D, Adebomi V, Bueso YF, Zhao Q, Leveille AN, et al. Accurate de novo design of high-affinity protein-binding macrocycles using deep learning. <em>Nature Chemical Biology</em>. 2025;21(12):1948–1956. <a class="doi-link" href="https://doi.org/10.1038/s41589-025-01929-w" target="_blank" rel="noopener noreferrer">doi:10.1038/s41589-025-01929-w</a></li><li id="ref-14" value="14">Zhang Y, Gong C, Sun J, Guan J, Ren M, Xue S, et al. Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.04.10.717613" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.04.10.717613</a></li><li id="ref-19" value="19">Seo S, Kim H, Moon S, Kim WY, Team KAIST. AtlasFold: Protein structure prediction with metagenomic-scale language models. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.09.04.749352" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.09.04.749352</a></li><li id="ref-20" value="20">Pacesa M, Nickel L, Schellhaas C, Schmidt J, Pyatova E, Kissling L, et al. One-shot design of functional protein binders with BindCraft. <em>Nature</em>. 2025;646:483–492. <a class="doi-link" href="https://doi.org/10.1038/s41586-025-09429-6" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-025-09429-6</a></li><li id="ref-25" value="25">Protenix Team, Ren M, Sun J, Guan J, Liu C, Gong C, et al. PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.08.15.670450" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.08.15.670450</a></li><li id="ref-31" value="31">Uçar T, Bates J, Fu Y, Shi W, Stark H, Nava D, et al. BoltzProt-1: Towards Efficient De Novo Binder Design with Good Developability. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.06.23.733997" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.06.23.733997</a></li><li id="ref-34" value="34">Mille-Fragoso LS, Driscoll CL, Wang JN, Dai H, Widatalla T, Zhang JL, et al. Efficient generation of epitope-targeted antibodies with Germinal. <em>Nature Biotechnology</em>. 2026. <a class="doi-link" href="https://doi.org/10.1038/s41587-026-03187-0" target="_blank" rel="noopener noreferrer">doi:10.1038/s41587-026-03187-0</a></li><li id="ref-35" value="35">Swanson E, Nichols M, Ravichandran S, Ogden P. mBER: Controllable de novo antibody design with million-scale experimental screening. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.09.26.678877" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.09.26.678877</a></li><li id="ref-37" value="37">Zambaldi V, La D, Chu AE, Patani H, Danson AE, Kwan TOC, et al. De novo design of high-affinity protein binders with AlphaProteo. <em>arXiv</em>:2409.08022 [Preprint]. 2024. <a class="doi-link" href="https://doi.org/10.48550/arXiv.2409.08022" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2409.08022</a></li><li id="ref-38" value="38">Latent Labs Team, Bridgland A, Crabbé J, Kenlay H, Pretorius D, Schmon SM, et al. Latent-X: An Atom-level Frontier Model for De Novo Protein Binder Design. <em>arXiv</em>:2507.19375 [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.48550/arXiv.2507.19375" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2507.19375</a></li><li id="ref-39" value="39">Latent Labs Team, Kenlay H, Pretorius D, Crabbé J, Bridgland A, Schmon SM, et al. Drug-like antibodies with low immunogenicity in human panels designed with Latent-X2. <em>arXiv</em>:2512.20263 [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.48550/arXiv.2512.20263" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2512.20263</a></li><li id="ref-41" value="41">Basu S, Wallner B. DockQ: A Quality Measure for Protein-Protein Docking Models. <em>PLOS ONE</em>. 2016;11(8):e0161879. <a class="doi-link" href="https://doi.org/10.1371/journal.pone.0161879" target="_blank" rel="noopener noreferrer">doi:10.1371/journal.pone.0161879</a></li><li id="ref-42" value="42">Kabsch W. A solution for the best rotation to relate two sets of vectors. <em>Acta Crystallographica Section A</em>. 1976;32(5):922–923. <a class="doi-link" href="https://doi.org/10.1107/S0567739476001873" target="_blank" rel="noopener noreferrer">doi:10.1107/S0567739476001873</a></li><li id="ref-43" value="43">Evans R, O&#x27;Neill M, Pritzel A, Antropova N, Senior A, Green T, et al. Protein complex prediction with AlphaFold-Multimer. <em>bioRxiv</em> [Preprint]. 2021. <a class="doi-link" href="https://doi.org/10.1101/2021.10.04.463034" target="_blank" rel="noopener noreferrer">doi:10.1101/2021.10.04.463034</a></li><li id="ref-44" value="44">Dunbrack RL. Rēs ipSAE loquuntur: What&#x27;s wrong with AlphaFold&#x27;s ipTM score and how to fix it. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.02.10.637595" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.02.10.637595</a></li><li id="ref-45" value="45">Xu S, Feng Q, Qiao L, Wu H, Shen T, Cheng Y, et al. Benchmarking all-atom biomolecular structure prediction with FoldBench. <em>Nature Communications</em>. 2025;17(1):442. <a class="doi-link" href="https://doi.org/10.1038/s41467-025-67127-3" target="_blank" rel="noopener noreferrer">doi:10.1038/s41467-025-67127-3</a></li><li id="ref-46" value="46">Overath MD, Rygaard ASH, Jacobsen CP, Brasas V, Morell O, Sormanni P, et al. Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.08.14.670059" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.08.14.670059</a></li><li id="ref-47" value="47">Bender A, Thomas MC, Scannell JW, Shaywitz DA, Ghiandoni GM, Greener JG, et al. Artificial intelligence in drug discovery – what it is, where we stand and the path forward. <em>Nature Reviews Drug Discovery</em>. 2026;25(11):855–876. <a class="doi-link" href="https://doi.org/10.1038/s41573-026-01496-2" target="_blank" rel="noopener noreferrer">doi:10.1038/s41573-026-01496-2</a></li><li id="ref-48" value="48">Aureka AI OpenDDE project. Folding, Reasoning, and Scaling with Open-source Drug Discovery Engine. <em>arXiv</em>:2607.03787 [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.48550/arXiv.2607.03787" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2607.03787</a></li></ol></section>
+  </main>
+  
+<script>
+  (function () {
+    const btn = document.getElementById('tint-toggle');
+    if (!btn) return;
+    const KEY = 'pepreview_v2_tint';
+    function apply(on) {
+      document.body.classList.toggle('tint-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'Tint changes: ON' : 'Tint changes';
+    }
+    apply(localStorage.getItem(KEY) === '1');
+    btn.addEventListener('click', function () {
+      const next = !document.body.classList.contains('tint-on');
+      localStorage.setItem(KEY, next ? '1' : '0');
+      apply(next);
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V1 → V2 Review (1/5) — Title, Introduction &amp; Conclusions</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --bg-muted:       #E3EBEB;
+  --bg-inverse:     #123B3F;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --text-inverse:   #F2F7F6;
+  --accent-primary: #0D7372;
+  --accent-secondary: #7A5195;
+  --accent-tertiary: #C2A14D;
+  --border-subtle:  #D3DFDF;
+  --border-strong:  #17323A;
+  --tint-bg:        #FDF3CF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg-base); }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.72;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top review navigation bar (screen only) */
+.review-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(245, 247, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review-nav-inner {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: var(--bg-muted);
+  color: var(--bg-inverse);
+}
+
+.nav-links a.active {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.legend-pill {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.legend-pill strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.tint-toggle {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tint-toggle:hover {
+  background: #E8F3F2;
+}
+
+.tint-toggle[aria-pressed="true"] {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+/* Main article container */
+.page {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4.5rem;
+}
+
+/* Banner header */
+.page-banner {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  border-radius: 10px;
+  padding: 1.65rem 1.9rem;
+  margin-bottom: 2rem;
+}
+
+.banner-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-tertiary);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.page-banner h1 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: #D9E8E7;
+}
+
+.page-banner h1 .v2-change {
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-decoration-color: rgba(194, 161, 77, 0.7);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.page-banner h1.section-title {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.banner-sub {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: #C3D9D8;
+}
+
+.banner-sub code, .banner-sub em {
+  color: #EAF3F2;
+}
+
+.banner-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.banner-pill {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #E7F2F1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.banner-pill.pill-accent {
+  background: rgba(194, 161, 77, 0.2);
+  border-color: rgba(194, 161, 77, 0.45);
+  color: #F7E8BA;
+}
+
+/* PLOS manuscript length counter strip */
+.length-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.length-strip.status-warn { border-left-color: var(--accent-tertiary); }
+.length-strip.status-over { border-left-color: #B42318; }
+
+.length-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.length-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg-inverse);
+}
+
+.length-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  background: #E4F4EE;
+  color: #145A38;
+  border: 1px solid #B7E2CF;
+}
+
+.length-strip.status-warn .length-badge {
+  background: #FBF4DF;
+  color: #6B4F08;
+  border-color: #E5D4A4;
+}
+
+.length-strip.status-over .length-badge {
+  background: #FEECEB;
+  color: #912018;
+  border-color: #F5C2BE;
+}
+
+.length-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.length-metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.length-label {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.length-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.length-delta {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.length-delta.delta-up { color: #7A5195; }
+.length-delta.delta-down { color: #145A38; }
+
+.meter-wrap {
+  position: relative;
+  height: 10px;
+  background: var(--bg-muted);
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.meter-target-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: 0;
+  background: rgba(13, 115, 114, 0.13);
+  border-left: 1.5px dashed rgba(13, 115, 114, 0.5);
+  border-radius: 0 999px 999px 0;
+}
+
+.meter-fill {
+  position: relative;
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+}
+
+.length-strip.status-warn .meter-fill { background: var(--accent-tertiary); }
+.length-strip.status-over .meter-fill { background: #B42318; }
+
+.meter-v1-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--bg-inverse);
+  border-radius: 1px;
+}
+
+.meter-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  margin-top: 0.32rem;
+}
+
+/* Manuscript sheet surface */
+.sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.4rem, 4vw, 2.75rem);
+}
+
+.section-block + .section-block {
+  margin-top: 2.25rem;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.45rem;
+  margin: 0 0 1.15rem;
+  border-bottom: 2px solid var(--accent-primary);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.38rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--bg-inverse);
+}
+
+.section-note {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--accent-primary);
+  background: #E9F4F3;
+  border: 1px solid #C6DFDE;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.sheet h3 {
+  font-size: 1.12rem;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin: 1.9rem 0 0.65rem;
+  letter-spacing: -0.01em;
+}
+
+.sheet p {
+  margin: 0 0 1.05rem;
+  color: var(--text-primary);
+}
+
+.sheet p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bold V2 changes — unmistakable on screen and print */
+.sheet .v2-change {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+body.tint-on .sheet .v2-change {
+  background: var(--tint-bg);
+  border-radius: 3px;
+  padding: 0.04em 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Echo bridge divider between Intro and Conclusions */
+.echo-bridge {
+  margin: 2.25rem 0;
+  padding: 0.85rem 1.15rem;
+  background: var(--bg-base);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.echo-bridge-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.echo-bridge-links a {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.echo-bridge-links a:hover {
+  background: var(--bg-muted);
+  border-color: var(--accent-primary);
+}
+
+/* Citations & math */
+.cite {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.cite-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.cite-link:hover {
+  color: var(--accent-secondary);
+  text-decoration: underline;
+}
+
+.math { white-space: nowrap; }
+
+/* Illustrations (embedded SVGs) */
+.article-figure {
+  margin: 1.7rem 0 1.9rem;
+  width: 100%;
+}
+
+.figure-plate {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.9rem;
+}
+
+.figure-plate img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.article-figure figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.article-figure figcaption strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.move-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6B4F08;
+  background: #FBF4DF;
+  border: 1px solid #E5D4A4;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+/* Table placeholders */
+.table-placeholder {
+  margin: 1.65rem 0 1.85rem;
+  padding: 1.15rem 1.35rem;
+  background: #F3F8F8;
+  border: 1.5px dashed var(--accent-primary);
+  border-radius: 8px;
+}
+
+.ph-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ph-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.ph-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ph-status-edited {
+  color: #6B4F08;
+  background: #FBF4DF;
+  border-color: #E5D4A4;
+}
+
+.ph-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--bg-inverse);
+  margin-bottom: 0.25rem;
+}
+
+.ph-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.ph-cols {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.ph-cols strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Compact reference list for citations on this page */
+.refs-box {
+  margin-top: 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem 1.65rem;
+}
+
+.refs-box h2 {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.reference-list {
+  margin: 0;
+  padding-left: 2.2rem;
+}
+
+.reference-list li {
+  margin-bottom: 0.42rem;
+  padding-left: 0.2rem;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+.reference-list li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.reference-list li:target {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: 3px;
+}
+
+.doi-link {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.doi-link:hover { text-decoration: underline; }
+
+/* Print layout (clean A4 PDF) */
+@page {
+  size: A4 portrait;
+  margin: 13mm 14mm 14mm 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #243E47 !important;
+    font-size: 9.6pt;
+    line-height: 1.5;
+  }
+
+  .review-nav, .echo-bridge-links { display: none !important; }
+
+  .page {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .page-banner {
+    background: #123B3F !important;
+    padding: 11pt 14pt;
+    margin-bottom: 12pt;
+    border-radius: 5pt;
+  }
+
+  .page-banner h1 { font-size: 14.5pt; margin-bottom: 4pt; }
+  .banner-sub { font-size: 8.2pt; margin-bottom: 6pt; }
+  .banner-pill { font-size: 7.2pt; padding: 1.5pt 5pt; }
+
+  .length-strip {
+    padding: 6pt 9pt;
+    margin-bottom: 10pt;
+    border-radius: 4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .length-title, .length-badge { font-size: 7pt; }
+  .length-grid { display: table; width: 100%; table-layout: fixed; margin-bottom: 4pt; }
+  .length-metric { display: table-cell; vertical-align: top; padding-right: 6pt; }
+  .length-label { font-size: 6.8pt; }
+  .length-value { font-size: 8pt; }
+  .length-delta { font-size: 7.2pt; }
+  .meter-wrap { height: 6pt; }
+  .meter-ticks { font-size: 6.5pt; margin-top: 2pt; }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    background: #FFFFFF !important;
+  }
+
+  .section-head {
+    margin: 0 0 8pt;
+    padding-bottom: 3pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .section-head h2 { font-size: 12pt; }
+  .sheet h3 {
+    font-size: 10.2pt;
+    margin: 10pt 0 4pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sheet p {
+    margin: 0 0 6.5pt;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .sheet .v2-change {
+    font-weight: 700;
+    color: #000000 !important;
+  }
+
+  .article-figure {
+    margin: 9pt 0 11pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .figure-plate {
+    padding: 5pt;
+    border: 0.6pt solid #D3DFDF;
+  }
+
+  .figure-plate img {
+    max-height: 115mm;
+    object-fit: contain;
+  }
+
+  .article-figure figcaption { font-size: 8.1pt; line-height: 1.38; margin-top: 4pt; }
+
+  .table-placeholder {
+    margin: 9pt 0 11pt;
+    padding: 7pt 10pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .echo-bridge {
+    margin: 12pt 0;
+    padding: 5pt 8pt;
+    font-size: 8pt;
+  }
+
+  .refs-box {
+    margin-top: 14pt;
+    padding: 8pt 10pt;
+    border: 0.6pt solid #D3DFDF;
+    border-radius: 4pt;
+  }
+
+  .refs-box h2 { font-size: 7.8pt; margin-bottom: 5pt; }
+  .reference-list { padding-left: 22pt; }
+  .reference-list li {
+    font-size: 7.7pt;
+    line-height: 1.36;
+    margin-bottom: 2.2pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a, .cite-link { color: #17323A !important; text-decoration: none !important; }
+}
+</style>
+</head>
+<body>
+  <nav class="review-nav" aria-label="Review sections"><div class="review-nav-inner"><div class="nav-links"><a href="01_intro_conclusions.html" class="active">Intro &amp; Conclusions</a><a href="02_section1_architectures.html">Sec 1 · Architectures</a><a href="03_section2_workflows.html">Sec 2 · Workflows</a><a href="04_section3_evidence.html">Sec 3 · Evidence</a><a href="05_section4_translation.html">Sec 4 · Translation</a></div><div class="nav-controls"><span class="legend-pill"><strong>Bold</strong> = changed vs. V1</span><button type="button" class="tint-toggle" id="tint-toggle" aria-pressed="false">Tint changes</button></div></div></nav>
+  <main class="page">
+    <header class="page-banner">
+      <div class="banner-kicker">V1 → V2 Manuscript Review · Sheet 1 of 5 · Title, Introduction &amp; Conclusions</div>
+      <h1><strong class="v2-change">AI-Driven Design of Protein-Based Binders</strong>: Architectural <strong class="v2-change">Landscape</strong> and Experimental Reality</h1>
+      <p class="banner-sub"><em>V1 title:</em> Generative Methods for De Novo Binder Design: Architectural Trade-offs and Experimental Reality. Abstract omitted in V2 draft (to be finalized after prose sign-off). Wording added or revised compared to V1 appears in <strong>bold</strong>.</p>
+      <div class="banner-pills"><span class="banner-pill">681 words</span><span class="banner-pill pill-accent">7 of 7 paragraphs changed/new vs. V1</span><span class="banner-pill">Intro + Conclusions paired</span></div>
+    </header>
+    <aside class="length-strip " aria-label="Manuscript length counter"><div class="length-top"><span class="length-title">PLOS Comp Biol Review Length Counter (3,000–6,000 main-text words)</span><span class="length-badge">Within PLOS target · 600 words headroom</span></div><div class="length-grid"><div class="length-metric"><span class="length-label">This sheet (Intro + Conclusions)</span><span class="length-value">681 words <span class="length-delta">(0 vs. V1)</span></span><span class="length-label">Intro 381 + Conclusions 300 · 12.6% of main text</span></div><div class="length-metric"><span class="length-label">Full V2 main text (excl. Abstract, captions, tables)</span><span class="length-value">5,400 / 6,000 <span class="length-delta delta-up">(+413 vs. V1)</span></span><span class="length-label">V1 baseline: 4,987 words (90.0% of 6,000)</span></div><div class="length-metric"><span class="length-label">Display items (PLOS guidance: 2–3; no hard cap)</span><span class="length-value">2 figures · 2 tables</span><span class="length-label">Unchanged in count from V1</span></div></div><div class="meter-wrap" title="V1: 4,987 words | V2: 5,400 words | PLOS target: 3,000–6,000 words"><div class="meter-target-zone"></div><div class="meter-fill" style="width: 90.0%;"></div><div class="meter-v1-tick" style="left: 83.1%;" title="V1 baseline: 4,987 words"></div></div><div class="meter-ticks"><span>0</span><span>3,000 (PLOS target start)</span><span>V1: 4,987 · V2: 5,400</span><span>6,000 (PLOS target upper)</span></div></aside>
+    <article class="sheet">
+      <section class="section-block" id="introduction">
+<div class="section-head"><h2>Introduction</h2><span class="section-note">Reordered from V1 (V1 P3 → P1, P1 → P2, P2 → P3, P4 rewritten)</span></div>
+<p><strong class="v2-change">Protein-based binders form a major class of modern therapeutics, spanning linear and macrocyclic</strong> peptides, compact de novo proteins (minibinders), <strong class="v2-change">and</strong> antibody formats such as nanobodies (VHHs), single-chain variable fragments (scFvs), and monoclonal antibodies (mAbs). <strong class="v2-change">By engaging broad, often shallow surfaces with high selectivity, they address biological targets that lack the deep binding pockets typically required by small-molecule drugs, including many protein–protein interactions and cell-surface receptors. Expanding this therapeutic repertoire to new targets and smaller, more modular formats requires direct, generalizable routes to binder discovery. Conventional workflows rely on</strong> screening vast random display libraries or <strong class="v2-change">animal immunization, empirical processes</strong> that must be repeated <strong class="v2-change">from scratch</strong> for each target and <strong class="v2-change">are constrained by selection bias, experimental throughput, and immunogenicity.</strong></p>
+<p><strong class="v2-change">Recent breakthroughs in artificial intelligence have opened a computational alternative</strong> by bringing protein structure prediction to near-experimental accuracy. AlphaFold2 marked this turning point at CASP14, using coevolutionary signals in multiple sequence alignments (MSAs) to predict single-chain folds to a median Cα root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>]</span>. AlphaFold3 <strong class="v2-change">and open MSA-based co-folding models such as RoseTTAFold3, Boltz, and Protenix extended structure prediction to multi-chain protein complexes as well as</strong> nucleic acids <strong class="v2-change">and small molecules <span class="cite">[<a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>–<a class="cite-link" href="#ref-5" title="Protenix Team, Zhang Y, et al. (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction.">5</a>]</span>. A parallel lineage rooted in protein language models (PLMs), including ESMFold, ESMFold2, and the hybrid architecture Chai-1, has further broadened the folding landscape <span class="cite">[<a class="cite-link" href="#ref-6" title="Lin Z, Akin H, et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model.">6</a>–<a class="cite-link" href="#ref-8" title="Chai Discovery, Boitreaud J, et al. (2024). Chai-1: Decoding the molecular interactions of life.">8</a>]</span>.</strong></p>
+<p><strong class="v2-change">Adapting these architectures to de novo binder design reverses the task, turning structure predictors into generative workflows that explore the combinatorial space of <span class="math">20<sup><em>L</em></sup></span> possible sequences for a chain of length <em>L</em> to propose complementary partners</strong> against a <strong class="v2-change">target protein <span class="cite">[<a class="cite-link" href="#ref-9" title="Watson JL, Juergens D, et al. (2023). De novo design of protein structure and function with RFdiffusion.">9</a>, <a class="cite-link" href="#ref-10" title="Stark H, Faltings F, et al. (2025). BoltzGen: Toward Universal Binder Design.">10</a>]</span>. Paired with computational filtering prior to wet-lab validation, these pipelines now narrow</strong> experimental testing from thousands or millions of variants <span class="cite">[<a class="cite-link" href="#ref-11" title="Chai Discovery Team, Boitreaud J, et al. (2025). Zero-shot antibody design in a 24-well plate.">11</a>, <a class="cite-link" href="#ref-12" title="Bennett NR, Watson JL, et al. (2025). Atomically accurate de novo design of antibodies with RFdiffusion.">12</a>]</span> to tens of synthesized designs per target <span class="cite">[<a class="cite-link" href="#ref-10" title="Stark H, Faltings F, et al. (2025). BoltzGen: Toward Universal Binder Design.">10</a>, <a class="cite-link" href="#ref-11" title="Chai Discovery Team, Boitreaud J, et al. (2025). Zero-shot antibody design in a 24-well plate.">11</a>, <a class="cite-link" href="#ref-13" title="Rettie SA, Juergens D, et al. (2025). Accurate de novo design of high-affinity protein-binding macrocycles using deep learning.">13</a>, <a class="cite-link" href="#ref-14" title="Zhang Y, Gong C, et al. (2026). Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design.">14</a>]</span>.</p>
+<p><strong class="v2-change">This review surveys the mechanistic landscape of de novo binder design</strong> from a drug-discovery and protein-engineering perspective. We first <strong class="v2-change">examine the main architectural approaches inside co-folding models</strong> and trace how <strong class="v2-change">they shape</strong> distinct binder-design workflows<strong class="v2-change">. We then assess why structural confidence filters and published wet-lab hit rates offer an incomplete guide to selecting candidates or comparing methods. The final section addresses the technical</strong> and translational <strong class="v2-change">challenges that still separate an</strong> in vitro binding <strong class="v2-change">hit from a viable drug lead, including quantitative affinity prediction, flexible or uncharacterized targets, developability, and prospective validation.</strong></p>
+</section>
+<div class="echo-bridge"><span>Body Sections 1–4 omitted here so Introduction and Conclusions can be reviewed together for framing and echo.</span><span class="echo-bridge-links"><a href="02_section1_architectures.html">Sec 1</a><a href="03_section2_workflows.html">Sec 2</a><a href="04_section3_evidence.html">Sec 3</a><a href="05_section4_translation.html">Sec 4</a></span></div>
+<section class="section-block" id="conclusions">
+<div class="section-head"><h2>Conclusions</h2><span class="section-note">Rewritten in V2 (3 paragraphs vs. 2 in V1)</span></div>
+<p><strong class="v2-change">AI-based methods now make it practical to generate workable de novo peptides, minibinders, and antibodies computationally. This rapidly evolving landscape spans several distinct architectural families, each built on different choices for evolutionary inputs and three-dimensional structure generation. On well-characterized targets with experimental structures, multiple approaches routinely yield nanomolar in vitro binders from modest synthesis budgets. Securing target engagement, however, is only the opening step; none of these architectures solves the harder problem of advancing a hit into a viable drug candidate.</strong></p>
+<p><strong class="v2-change">For drug discovery, the decisive question is no longer which model posts the highest primary hit rate. Published hit rates depend heavily on assay format, avidity, and target curation, so they rarely identify a single best tool, and finding one candidate suited for lead optimization matters far more than raising an average screening yield. What limits practical impact today is quantitative selection: current confidence filters cannot calculate protein–protein binding affinity (<span class="math"><em>K</em><sub>D</sub></span>) reliably, and their accuracy fluctuates sharply from one target to another. Until scoring catches up with structure generation, discovery teams gain more from combining complementary workflows than from relying on any single method.</strong></p>
+<p><strong class="v2-change">Beyond candidate scoring, the gap between an in vitro binder and a therapeutic stems from how narrowly current design problems are framed. Most successful campaigns start from static experimental structures and optimize for binding geometry alone, leaving flexible or uncharacterized targets out of reach and deferring biological function, developability, and immunogenicity to downstream screening. Progress toward viable leads will depend on bringing conformational dynamics and drug-like properties into design, paired with openly shared architectures and blinded, multi-target prospective benchmarks to establish which methods genuinely generalize. In its current state, computational de novo design is best seen as an evolving complement to experimental protein engineering and drug development, with much of its translational promise still ahead.</strong></p>
+</section>
+    </article>
+    <section class="refs-box" aria-label="References cited on this page"><h2>References cited on this page (14 · full-manuscript numbering)</h2><ol class="reference-list"><li id="ref-1" value="1">Jumper J, Evans R, Pritzel A, Green T, Figurnov M, Ronneberger O, et al. Highly accurate protein structure prediction with AlphaFold. <em>Nature</em>. 2021;596:583–589. <a class="doi-link" href="https://doi.org/10.1038/s41586-021-03819-2" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-021-03819-2</a></li><li id="ref-2" value="2">Abramson J, Adler J, Dunger J, Evans R, Green T, Pritzel A, et al. Accurate structure prediction of biomolecular interactions with AlphaFold 3. <em>Nature</em>. 2024;630:493–500. <a class="doi-link" href="https://doi.org/10.1038/s41586-024-07487-w" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-024-07487-w</a></li><li id="ref-3" value="3">Corley N, Mathis S, Krishna R, Bauer MS, Thompson TR, Ahern W, et al. Accelerating Biomolecular Modeling with AtomWorks and RF3. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.08.14.670328" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.08.14.670328</a></li><li id="ref-4" value="4">Wohlwend J, Corso G, Passaro S, Getz N, Reveiz M, Leidal K, et al. Boltz-1 Democratizing Biomolecular Interaction Modeling. <em>bioRxiv</em> [Preprint]. 2024. <a class="doi-link" href="https://doi.org/10.1101/2024.11.19.624167" target="_blank" rel="noopener noreferrer">doi:10.1101/2024.11.19.624167</a></li><li id="ref-5" value="5">Protenix Team, Zhang Y, Gong C, Zhang H, Ma W, Liu Z, et al. Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.02.05.703733" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.02.05.703733</a></li><li id="ref-6" value="6">Lin Z, Akin H, Rao R, Hie B, Zhu Z, Lu W, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. <em>Science</em>. 2023;379:1123–1130. <a class="doi-link" href="https://doi.org/10.1126/science.ade2574" target="_blank" rel="noopener noreferrer">doi:10.1126/science.ade2574</a></li><li id="ref-7" value="7">Candido S, Hayes T, Derry A, Rao R, Lin Z, Verkuil R, et al. Language Modeling Materializes a World Model of Protein Biology. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.06.03.729735" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.06.03.729735</a></li><li id="ref-8" value="8">Chai Discovery, Boitreaud J, Dent J, McPartlon M, Meier J, Reis V, et al. Chai-1: Decoding the molecular interactions of life. <em>bioRxiv</em> [Preprint]. 2024. <a class="doi-link" href="https://doi.org/10.1101/2024.10.10.615955" target="_blank" rel="noopener noreferrer">doi:10.1101/2024.10.10.615955</a></li><li id="ref-9" value="9">Watson JL, Juergens D, Bennett NR, Trippe BL, Yim J, Eisenach HE, et al. De novo design of protein structure and function with RFdiffusion. <em>Nature</em>. 2023;620:1089–1100. <a class="doi-link" href="https://doi.org/10.1038/s41586-023-06415-8" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-023-06415-8</a></li><li id="ref-10" value="10">Stark H, Faltings F, Choi M, Xie Y, Hur E, O&#x27;Donnell T, et al. BoltzGen: Toward Universal Binder Design. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.11.20.689494" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.11.20.689494</a></li><li id="ref-11" value="11">Chai Discovery Team, Boitreaud J, Dent J, Geisz D, McPartlon M, Meier J, et al. Zero-shot antibody design in a 24-well plate. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.07.05.663018" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.07.05.663018</a></li><li id="ref-12" value="12">Bennett NR, Watson JL, Ragotte RJ, Borst AJ, See DL, Weidle C, et al. Atomically accurate de novo design of antibodies with RFdiffusion. <em>Nature</em>. 2025;649:183–193. <a class="doi-link" href="https://doi.org/10.1038/s41586-025-09721-5" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-025-09721-5</a></li><li id="ref-13" value="13">Rettie SA, Juergens D, Adebomi V, Bueso YF, Zhao Q, Leveille AN, et al. Accurate de novo design of high-affinity protein-binding macrocycles using deep learning. <em>Nature Chemical Biology</em>. 2025;21(12):1948–1956. <a class="doi-link" href="https://doi.org/10.1038/s41589-025-01929-w" target="_blank" rel="noopener noreferrer">doi:10.1038/s41589-025-01929-w</a></li><li id="ref-14" value="14">Zhang Y, Gong C, Sun J, Guan J, Ren M, Xue S, et al. Protenix-v2: Broadening the Reach of Structure Prediction and Biomolecular Design. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.04.10.717613" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.04.10.717613</a></li></ol></section>
+  </main>
+  
+<script>
+  (function () {
+    const btn = document.getElementById('tint-toggle');
+    if (!btn) return;
+    const KEY = 'pepreview_v2_tint';
+    function apply(on) {
+      document.body.classList.toggle('tint-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'Tint changes: ON' : 'Tint changes';
+    }
+    apply(localStorage.getItem(KEY) === '1');
+    btn.addEventListener('click', function () {
+      const next = !document.body.classList.contains('tint-on');
+      localStorage.setItem(KEY, next ? '1' : '0');
+      apply(next);
+    });
+  })();
+</script>
+
+</body>
+</html>

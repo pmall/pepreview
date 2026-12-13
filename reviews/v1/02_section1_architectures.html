@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V1 → V2 Review (2/5) — 1. Co-folding Architectures and Mechanistic Trade-offs</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --bg-muted:       #E3EBEB;
+  --bg-inverse:     #123B3F;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --text-inverse:   #F2F7F6;
+  --accent-primary: #0D7372;
+  --accent-secondary: #7A5195;
+  --accent-tertiary: #C2A14D;
+  --border-subtle:  #D3DFDF;
+  --border-strong:  #17323A;
+  --tint-bg:        #FDF3CF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg-base); }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.72;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top review navigation bar (screen only) */
+.review-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(245, 247, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review-nav-inner {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: var(--bg-muted);
+  color: var(--bg-inverse);
+}
+
+.nav-links a.active {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.legend-pill {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.legend-pill strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.tint-toggle {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tint-toggle:hover {
+  background: #E8F3F2;
+}
+
+.tint-toggle[aria-pressed="true"] {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+/* Main article container */
+.page {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4.5rem;
+}
+
+/* Banner header */
+.page-banner {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  border-radius: 10px;
+  padding: 1.65rem 1.9rem;
+  margin-bottom: 2rem;
+}
+
+.banner-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-tertiary);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.page-banner h1 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: #D9E8E7;
+}
+
+.page-banner h1 .v2-change {
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-decoration-color: rgba(194, 161, 77, 0.7);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.page-banner h1.section-title {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.banner-sub {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: #C3D9D8;
+}
+
+.banner-sub code, .banner-sub em {
+  color: #EAF3F2;
+}
+
+.banner-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.banner-pill {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #E7F2F1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.banner-pill.pill-accent {
+  background: rgba(194, 161, 77, 0.2);
+  border-color: rgba(194, 161, 77, 0.45);
+  color: #F7E8BA;
+}
+
+/* PLOS manuscript length counter strip */
+.length-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.length-strip.status-warn { border-left-color: var(--accent-tertiary); }
+.length-strip.status-over { border-left-color: #B42318; }
+
+.length-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.length-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg-inverse);
+}
+
+.length-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  background: #E4F4EE;
+  color: #145A38;
+  border: 1px solid #B7E2CF;
+}
+
+.length-strip.status-warn .length-badge {
+  background: #FBF4DF;
+  color: #6B4F08;
+  border-color: #E5D4A4;
+}
+
+.length-strip.status-over .length-badge {
+  background: #FEECEB;
+  color: #912018;
+  border-color: #F5C2BE;
+}
+
+.length-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.length-metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.length-label {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.length-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.length-delta {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.length-delta.delta-up { color: #7A5195; }
+.length-delta.delta-down { color: #145A38; }
+
+.meter-wrap {
+  position: relative;
+  height: 10px;
+  background: var(--bg-muted);
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.meter-target-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: 0;
+  background: rgba(13, 115, 114, 0.13);
+  border-left: 1.5px dashed rgba(13, 115, 114, 0.5);
+  border-radius: 0 999px 999px 0;
+}
+
+.meter-fill {
+  position: relative;
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+}
+
+.length-strip.status-warn .meter-fill { background: var(--accent-tertiary); }
+.length-strip.status-over .meter-fill { background: #B42318; }
+
+.meter-v1-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--bg-inverse);
+  border-radius: 1px;
+}
+
+.meter-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  margin-top: 0.32rem;
+}
+
+/* Manuscript sheet surface */
+.sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.4rem, 4vw, 2.75rem);
+}
+
+.section-block + .section-block {
+  margin-top: 2.25rem;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.45rem;
+  margin: 0 0 1.15rem;
+  border-bottom: 2px solid var(--accent-primary);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.38rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--bg-inverse);
+}
+
+.section-note {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--accent-primary);
+  background: #E9F4F3;
+  border: 1px solid #C6DFDE;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.sheet h3 {
+  font-size: 1.12rem;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin: 1.9rem 0 0.65rem;
+  letter-spacing: -0.01em;
+}
+
+.sheet p {
+  margin: 0 0 1.05rem;
+  color: var(--text-primary);
+}
+
+.sheet p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bold V2 changes — unmistakable on screen and print */
+.sheet .v2-change {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+body.tint-on .sheet .v2-change {
+  background: var(--tint-bg);
+  border-radius: 3px;
+  padding: 0.04em 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Echo bridge divider between Intro and Conclusions */
+.echo-bridge {
+  margin: 2.25rem 0;
+  padding: 0.85rem 1.15rem;
+  background: var(--bg-base);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.echo-bridge-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.echo-bridge-links a {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.echo-bridge-links a:hover {
+  background: var(--bg-muted);
+  border-color: var(--accent-primary);
+}
+
+/* Citations & math */
+.cite {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.cite-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.cite-link:hover {
+  color: var(--accent-secondary);
+  text-decoration: underline;
+}
+
+.math { white-space: nowrap; }
+
+/* Illustrations (embedded SVGs) */
+.article-figure {
+  margin: 1.7rem 0 1.9rem;
+  width: 100%;
+}
+
+.figure-plate {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.9rem;
+}
+
+.figure-plate img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.article-figure figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.article-figure figcaption strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.move-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6B4F08;
+  background: #FBF4DF;
+  border: 1px solid #E5D4A4;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+/* Table placeholders */
+.table-placeholder {
+  margin: 1.65rem 0 1.85rem;
+  padding: 1.15rem 1.35rem;
+  background: #F3F8F8;
+  border: 1.5px dashed var(--accent-primary);
+  border-radius: 8px;
+}
+
+.ph-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ph-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.ph-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ph-status-edited {
+  color: #6B4F08;
+  background: #FBF4DF;
+  border-color: #E5D4A4;
+}
+
+.ph-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--bg-inverse);
+  margin-bottom: 0.25rem;
+}
+
+.ph-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.ph-cols {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.ph-cols strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Compact reference list for citations on this page */
+.refs-box {
+  margin-top: 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem 1.65rem;
+}
+
+.refs-box h2 {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.reference-list {
+  margin: 0;
+  padding-left: 2.2rem;
+}
+
+.reference-list li {
+  margin-bottom: 0.42rem;
+  padding-left: 0.2rem;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+.reference-list li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.reference-list li:target {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: 3px;
+}
+
+.doi-link {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.doi-link:hover { text-decoration: underline; }
+
+/* Print layout (clean A4 PDF) */
+@page {
+  size: A4 portrait;
+  margin: 13mm 14mm 14mm 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #243E47 !important;
+    font-size: 9.6pt;
+    line-height: 1.5;
+  }
+
+  .review-nav, .echo-bridge-links { display: none !important; }
+
+  .page {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .page-banner {
+    background: #123B3F !important;
+    padding: 11pt 14pt;
+    margin-bottom: 12pt;
+    border-radius: 5pt;
+  }
+
+  .page-banner h1 { font-size: 14.5pt; margin-bottom: 4pt; }
+  .banner-sub { font-size: 8.2pt; margin-bottom: 6pt; }
+  .banner-pill { font-size: 7.2pt; padding: 1.5pt 5pt; }
+
+  .length-strip {
+    padding: 6pt 9pt;
+    margin-bottom: 10pt;
+    border-radius: 4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .length-title, .length-badge { font-size: 7pt; }
+  .length-grid { display: table; width: 100%; table-layout: fixed; margin-bottom: 4pt; }
+  .length-metric { display: table-cell; vertical-align: top; padding-right: 6pt; }
+  .length-label { font-size: 6.8pt; }
+  .length-value { font-size: 8pt; }
+  .length-delta { font-size: 7.2pt; }
+  .meter-wrap { height: 6pt; }
+  .meter-ticks { font-size: 6.5pt; margin-top: 2pt; }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    background: #FFFFFF !important;
+  }
+
+  .section-head {
+    margin: 0 0 8pt;
+    padding-bottom: 3pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .section-head h2 { font-size: 12pt; }
+  .sheet h3 {
+    font-size: 10.2pt;
+    margin: 10pt 0 4pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sheet p {
+    margin: 0 0 6.5pt;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .sheet .v2-change {
+    font-weight: 700;
+    color: #000000 !important;
+  }
+
+  .article-figure {
+    margin: 9pt 0 11pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .figure-plate {
+    padding: 5pt;
+    border: 0.6pt solid #D3DFDF;
+  }
+
+  .figure-plate img {
+    max-height: 115mm;
+    object-fit: contain;
+  }
+
+  .article-figure figcaption { font-size: 8.1pt; line-height: 1.38; margin-top: 4pt; }
+
+  .table-placeholder {
+    margin: 9pt 0 11pt;
+    padding: 7pt 10pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .echo-bridge {
+    margin: 12pt 0;
+    padding: 5pt 8pt;
+    font-size: 8pt;
+  }
+
+  .refs-box {
+    margin-top: 14pt;
+    padding: 8pt 10pt;
+    border: 0.6pt solid #D3DFDF;
+    border-radius: 4pt;
+  }
+
+  .refs-box h2 { font-size: 7.8pt; margin-bottom: 5pt; }
+  .reference-list { padding-left: 22pt; }
+  .reference-list li {
+    font-size: 7.7pt;
+    line-height: 1.36;
+    margin-bottom: 2.2pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a, .cite-link { color: #17323A !important; text-decoration: none !important; }
+}
+</style>
+</head>
+<body>
+  <nav class="review-nav" aria-label="Review sections"><div class="review-nav-inner"><div class="nav-links"><a href="01_intro_conclusions.html">Intro &amp; Conclusions</a><a href="02_section1_architectures.html" class="active">Sec 1 · Architectures</a><a href="03_section2_workflows.html">Sec 2 · Workflows</a><a href="04_section3_evidence.html">Sec 3 · Evidence</a><a href="05_section4_translation.html">Sec 4 · Translation</a></div><div class="nav-controls"><span class="legend-pill"><strong>Bold</strong> = changed vs. V1</span><button type="button" class="tint-toggle" id="tint-toggle" aria-pressed="false">Tint changes</button></div></div></nav>
+  <main class="page">
+    <header class="page-banner">
+      <div class="banner-kicker">V1 → V2 Manuscript Review · Sheet 2 of 5 · Compared Against V1</div>
+      <h1 class="section-title">1. Co-folding Architectures and Mechanistic Trade-offs</h1>
+      <p class="banner-sub">Full section text from <em>AI-Driven Design of Protein-Based Binders: Architectural Landscape and Experimental Reality</em>. Wording added or revised compared to V1 appears in <strong>bold</strong>.</p>
+      <div class="banner-pills"><span class="banner-pill">1,163 words</span><span class="banner-pill pill-accent">1 of 9 paragraphs changed/new vs. V1</span><span class="banner-pill">1 embedded illustration</span></div>
+    </header>
+    <aside class="length-strip " aria-label="Manuscript length counter"><div class="length-top"><span class="length-title">PLOS Comp Biol Review Length Counter (3,000–6,000 main-text words)</span><span class="length-badge">Within PLOS target · 600 words headroom</span></div><div class="length-grid"><div class="length-metric"><span class="length-label">This sheet (Section 1)</span><span class="length-value">1,163 words <span class="length-delta delta-up">(+116 vs. V1)</span></span><span class="length-label">21.5% of main text</span></div><div class="length-metric"><span class="length-label">Full V2 main text (excl. Abstract, captions, tables)</span><span class="length-value">5,400 / 6,000 <span class="length-delta delta-up">(+413 vs. V1)</span></span><span class="length-label">V1 baseline: 4,987 words (90.0% of 6,000)</span></div><div class="length-metric"><span class="length-label">Display items (PLOS guidance: 2–3; no hard cap)</span><span class="length-value">2 figures · 2 tables</span><span class="length-label">Unchanged in count from V1</span></div></div><div class="meter-wrap" title="V1: 4,987 words | V2: 5,400 words | PLOS target: 3,000–6,000 words"><div class="meter-target-zone"></div><div class="meter-fill" style="width: 90.0%;"></div><div class="meter-v1-tick" style="left: 83.1%;" title="V1 baseline: 4,987 words"></div></div><div class="meter-ticks"><span>0</span><span>3,000 (PLOS target start)</span><span>V1: 4,987 · V2: 5,400</span><span>6,000 (PLOS target upper)</span></div></aside>
+    <article class="sheet">
+      <section class="section-block" id="1-co-folding-architectures-and-mechanistic-trade-offs">
+<div class="section-head"><h2>1. Co-folding Architectures and Mechanistic Trade-offs</h2><span class="section-note">New plain-language overview + Fig 1 moved up</span></div>
+<p><strong class="v2-change">Co-folding models predict how interacting protein chains fold and assemble into a three-dimensional complex, splitting that task into two stages (Fig 1). In Stage 1, a reasoning trunk infers which residues sit close together in space from evolutionary information supplied either as a multiple sequence alignment (MSA) or through a protein language model (PLM), outputting a map of predicted residue–residue distances. In Stage 2, a coordinate module turns those predicted spatial relationships into explicit atomic positions, either placing rigid amino-acid backbones in a single pass or sculpting all atoms step by step out of random noise. These two architectural choices govern inference speed, chemical scope, and how readily a predictor can be adapted for binder design.</strong></p>
+<figure class="article-figure" id="fig-1"><div class="figure-plate"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDQzNiIgd2lkdGg9IjEwMDAiIGhlaWdodD0iNDM2IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0iZmlnMS10aXRsZSBmaWcxLWRlc2MiPgogIDx0aXRsZSBpZD0iZmlnMS10aXRsZSI+VHdvLVN0YWdlIENvLWZvbGRpbmcgQXJjaGl0ZWN0dXJlPC90aXRsZT4KICA8ZGVzYyBpZD0iZmlnMS1kZXNjIj5Ud28tc3RhZ2UgY28tZm9sZGluZyBhcmNoaXRlY3R1cmUgc2hvd2luZyBNU0EgbG9va3VwIHZlcnN1cyBwcm90ZWluIGxhbmd1YWdlIG1vZGVsIGlucHV0cywgYSB1bmlmaWVkIHJlYXNvbmluZyB0cnVuayB3aXRoIHBhaXJ3aXNlIGRpc3RvZ3JhbSByZWFkb3V0LCBhbmQgc2luZ2xlLXBhc3MgSVBBIHJpZ2lkLWZyYW1lIHJlZ3Jlc3Npb24gdmVyc3VzIGl0ZXJhdGl2ZSBhbGwtYXRvbSBkaWZmdXNpb24uPC9kZXNjPgoKICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgdGV4dCB7CiAgICAgICAgZm9udC1mYW1pbHk6ICdHZWlzdCcsICdIaXJhZ2lubyBTYW5zJywgJ1l1IEdvdGhpYycsIHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZjsKICAgICAgfQogICAgICAubW9ubyB7CiAgICAgICAgZm9udC1mYW1pbHk6ICdJQk0gUGxleCBNb25vJywgdWktbW9ub3NwYWNlLCBTRk1vbm8tUmVndWxhciwgbW9ub3NwYWNlOwogICAgICB9CiAgICA8L3N0eWxlPgogICAgPG1hcmtlciBpZD0iYXJyLWZ3ZCIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4LjUiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI2LjUiIG1hcmtlckhlaWdodD0iNi41IiBvcmllbnQ9ImF1dG8iPgogICAgICA8cGF0aCBkPSJNIDAgMS4yIEwgOSA1IEwgMCA4LjggWiIgZmlsbD0iIzE3MzIzQSIvPgogICAgPC9tYXJrZXI+CiAgICA8bWFya2VyIGlkPSJhcnItc20iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOC41IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNS41IiBtYXJrZXJIZWlnaHQ9IjUuNSIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBhdGggZD0iTSAwIDEuNSBMIDguNSA1IEwgMCA4LjUgWiIgZmlsbD0iIzE3MzIzQSIvPgogICAgPC9tYXJrZXI+CiAgICA8bWFya2VyIGlkPSJhcnItdGVhbCIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4LjUiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI1LjUiIG1hcmtlckhlaWdodD0iNS41IiBvcmllbnQ9ImF1dG8iPgogICAgICA8cGF0aCBkPSJNIDAgMS41IEwgOC41IDUgTCAwIDguNSBaIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICA8L21hcmtlcj4KICAgIDxtYXJrZXIgaWQ9ImFyci1wdXJwbGUiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOC41IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNS41IiBtYXJrZXJIZWlnaHQ9IjUuNSIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBhdGggZD0iTSAwIDEuNSBMIDguNSA1IEwgMCA4LjUgWiIgZmlsbD0iIzdBNTE5NSIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIENvbHVtbiBoZWFkZXJzIC0tPgogIDx0ZXh0IHg9IjE1MCIgeT0iMjYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSIxLjEiIGZpbGw9IiM0RDZBNzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkVWT0xVVElPTkFSWSBJTlBVVDwvdGV4dD4KICA8dGV4dCB4PSI0OTAiIHk9IjI2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iMS4xIiBmaWxsPSIjNEQ2QTc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TVEFHRSAxIMK3IFJFQVNPTklORyBUUlVOSzwvdGV4dD4KICA8dGV4dCB4PSI4NDAiIHk9IjI2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iMS4xIiBmaWxsPSIjNEQ2QTc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TVEFHRSAyIMK3IENPT1JESU5BVEVTPC90ZXh0PgoKICA8IS0tID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PSAtLT4KICA8IS0tIENPTFVNTiAxOiBFVk9MVVRJT05BUlkgSU5QVVRTICh4PTIwLi4yODAsIHc9MjYwKSAgICAgICAgICAtLT4KICA8IS0tID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PSAtLT4KCiAgPCEtLSBDYXJkIDFBOiBNU0EgTG9va3VwICh5PTQ2Li4yMTYsIGg9MTcwKSAtLT4KICA8ZyBpZD0iY2FyZC1tc2EiPgogICAgPHJlY3QgeD0iMjAiIHk9IjQ2IiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjE3MCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICAgIDxyZWN0IHg9IjIwIiB5PSI0NiIgd2lkdGg9IjI2MCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0iIzRENkE3NCIvPgogICAgPHRleHQgeD0iMTUwIiB5PSI3NiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzE3MzIzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TVNBIExvb2t1cDwvdGV4dD4KICAgIDx0ZXh0IHg9IjE1MCIgeT0iOTUiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzRENkE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RGF0YWJhc2UgcmV0cmlldmFsIMK3IE1TQS1mcmVlIGJpbmRlcjwvdGV4dD4KCiAgICA8IS0tIE1TQSBNaW5pLUlsbHVzdHJhdGlvbiBDYW52YXMgKDIzMiB4IDk2KSAtLT4KICAgIDxyZWN0IHg9IjM0IiB5PSIxMDgiIHdpZHRoPSIyMzIiIGhlaWdodD0iOTYiIHJ4PSI1IiBmaWxsPSIjRjVGN0Y3IiBzdHJva2U9IiNEM0RGREYiIHN0cm9rZS13aWR0aD0iMSIvPgoKICAgIDwhLS0gVGFyZ2V0IE1TQSBibG9jayAoNCBhbGlnbmVkIHNlcXVlbmNlIHJvd3MpIC0tPgogICAgPHRleHQgeD0iNDQiIHk9IjEyMSIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM0RDZBNzQiPlRhcmdldCBNU0E8L3RleHQ+CgogICAgPCEtLSBDb2V2b2x2aW5nIGNvbHVtbiBoaWdobGlnaHRzIC0tPgogICAgPHJlY3QgeD0iMTE0IiB5PSIxMjYiIHdpZHRoPSIxNiIgaGVpZ2h0PSI0NCIgcng9IjIiIGZpbGw9IiNFM0VCRUIiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8cmVjdCB4PSIxOTYiIHk9IjEyNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQ0IiByeD0iMiIgZmlsbD0iI0UzRUJFQiIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwhLS0gQ29ldm9sdXRpb24gY291cGxpbmcgYXJjIGFib3ZlIGhpZ2hsaWdodGVkIGNvbHVtbnMgKGNsZWFyIG9mIGxhYmVsKSAtLT4KICAgIDxwYXRoIGQ9Ik0gMTIyIDEyNiBRIDE2MyAxMTIgMjA0IDEyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWRhc2hhcnJheT0iMyAyIi8+CgogICAgPCEtLSBSb3cgMSAocXVlcnkgdGFyZ2V0KSAtLT4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ0LCAxMjkpIj4KICAgICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDxyZWN0IHg9IjE4IiB5PSIwIiB3aWR0aD0iMTYiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPHJlY3QgeD0iMzgiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8cmVjdCB4PSI1NiIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDxyZWN0IHg9IjcyIiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiMwRDczNzIiLz4KICAgICAgPHJlY3QgeD0iODgiIHk9IjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8cmVjdCB4PSIxMTQiIHk9IjAiIHdpZHRoPSIxOCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8cmVjdCB4PSIxMzYiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSIxNTQiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzBENzM3MiIvPgogICAgICA8cmVjdCB4PSIxNzAiIHk9IjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8cmVjdCB4PSIxOTQiIHk9IjAiIHdpZHRoPSIxOCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzE3MzIzQSIvPgogICAgPC9nPgogICAgPCEtLSBSb3cgMiAtLT4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ0LCAxMzgpIj4KICAgICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjgiLz4KICAgICAgPHJlY3QgeD0iMTgiIHk9IjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC42Ii8+CiAgICAgIDxyZWN0IHg9IjM4IiB5PSIwIiB3aWR0aD0iMTQiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNSIvPgogICAgICA8cmVjdCB4PSI1NiIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjciLz4KICAgICAgPHJlY3QgeD0iNzIiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzBENzM3MiIvPgogICAgICA8cmVjdCB4PSI4OCIgeT0iMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjYiLz4KICAgICAgPHJlY3QgeD0iMTE0IiB5PSIwIiB3aWR0aD0iMTgiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNSIvPgogICAgICA8cmVjdCB4PSIxMzYiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC43Ii8+CiAgICAgIDxyZWN0IHg9IjE1NCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDxyZWN0IHg9IjE3MCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjYiLz4KICAgICAgPHJlY3QgeD0iMTk0IiB5PSIwIiB3aWR0aD0iMTgiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNzUiLz4KICAgIDwvZz4KICAgIDwhLS0gUm93IDMgKGNvcnJlbGF0ZWQgbXV0YXRpb24gcGFpciBpbiBwdXJwbGUpIC0tPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDQsIDE0NykiPgogICAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTQiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNjUiLz4KICAgICAgPHJlY3QgeD0iMTgiIHk9IjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8cmVjdCB4PSIzOCIgeT0iMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxyZWN0IHg9IjU2IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNSIvPgogICAgICA8cmVjdCB4PSI3MiIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjN0E1MTk1Ii8+CiAgICAgIDxyZWN0IHg9Ijg4IiB5PSIwIiB3aWR0aD0iMjIiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNyIvPgogICAgICA8cmVjdCB4PSIxMTQiIHk9IjAiIHdpZHRoPSIxOCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8cmVjdCB4PSIxMzYiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC42NSIvPgogICAgICA8cmVjdCB4PSIxNTQiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8cmVjdCB4PSIxNzAiIHk9IjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41Ii8+CiAgICAgIDxyZWN0IHg9IjE5NCIgeT0iMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjY1Ii8+CiAgICA8L2c+CiAgICA8IS0tIFJvdyA0IChjb3JyZWxhdGVkIG11dGF0aW9uIHBhaXIgaW4gZ29sZCkgLS0+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NCwgMTU2KSI+CiAgICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41Ii8+CiAgICAgIDxyZWN0IHg9IjE4IiB5PSIwIiB3aWR0aD0iMTYiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNjUiLz4KICAgICAgPHJlY3QgeD0iMzgiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41Ii8+CiAgICAgIDxyZWN0IHg9IjU2IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNiIvPgogICAgICA8cmVjdCB4PSI3MiIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjQzJBMTREIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMC42Ii8+CiAgICAgIDxyZWN0IHg9Ijg4IiB5PSIwIiB3aWR0aD0iMjIiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNDUiLz4KICAgICAgPHJlY3QgeD0iMTE0IiB5PSIwIiB3aWR0aD0iMTgiIGhlaWdodD0iNiIgcng9IjEiIGZpbGw9IiM0RDZBNzQiIG9wYWNpdHk9IjAuNiIvPgogICAgICA8cmVjdCB4PSIxMzYiIHk9IjAiIHdpZHRoPSIxNCIgaGVpZ2h0PSI2IiByeD0iMSIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC41Ii8+CiAgICAgIDxyZWN0IHg9IjE1NCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjQzJBMTREIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMC42Ii8+CiAgICAgIDxyZWN0IHg9IjE3MCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjU1Ii8+CiAgICAgIDxyZWN0IHg9IjE5NCIgeT0iMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNEQ2QTc0IiBvcGFjaXR5PSIwLjUiLz4KICAgIDwvZz4KCiAgICA8IS0tIERlIG5vdm8gYmluZGVyOiBzaW5nbGUgc2VxdWVuY2UgKyBlbXB0eSBkYXNoZWQgaG9tb2xvZyB6b25lIC0tPgogICAgPGxpbmUgeDE9IjQ0IiB5MT0iMTc2IiB4Mj0iMjU2IiB5Mj0iMTc2IiBzdHJva2U9IiNEM0RGREYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPHRleHQgeD0iNDQiIHk9IjE4OCIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM3QTUxOTUiPkRlIG5vdm8gYmluZGVyPC90ZXh0PgogICAgPHJlY3QgeD0iMTI4IiB5PSIxODEiIHdpZHRoPSI2NiIgaGVpZ2h0PSI2IiByeD0iMS41IiBmaWxsPSIjN0E1MTk1Ii8+CiAgICA8cmVjdCB4PSIxMjgiIHk9IjE5MCIgd2lkdGg9IjY2IiBoZWlnaHQ9IjgiIHJ4PSIxLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdBNTE5NSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDIiLz4KICAgIDx0ZXh0IHg9IjIwMCIgeT0iMTk3IiBmb250LXNpemU9IjkiIGZpbGw9IiM0RDZBNzQiPm5vIE1TQTwvdGV4dD4KICA8L2c+CgogIDwhLS0gQ2FyZCAxQjogUHJvdGVpbiBMYW5ndWFnZSBNb2RlbCAoeT0yNDQuLjQxNCwgaD0xNzApIC0tPgogIDxnIGlkPSJjYXJkLXBsbSI+CiAgICA8cmVjdCB4PSIyMCIgeT0iMjQ0IiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjE3MCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAgIDxyZWN0IHg9IjIwIiB5PSIyNDQiIHdpZHRoPSIyNjAiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiMwRDczNzIiLz4KICAgIDx0ZXh0IHg9IjE1MCIgeT0iMjc0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMTczMjNBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Qcm90ZWluIExhbmd1YWdlIE1vZGVsPC90ZXh0PgogICAgPHRleHQgeD0iMTUwIiB5PSIyOTMiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzRENkE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TmF0aXZlIHNpbmdsZS1zZXF1ZW5jZSDCtyBMZWFybmVkIHByaW9yczwvdGV4dD4KCiAgICA8IS0tIFBMTSBNaW5pLUlsbHVzdHJhdGlvbiBDYW52YXMgKDIzMiB4IDk2KSAtLT4KICAgIDxyZWN0IHg9IjM0IiB5PSIzMDYiIHdpZHRoPSIyMzIiIGhlaWdodD0iOTYiIHJ4PSI1IiBmaWxsPSIjRjVGN0Y3IiBzdHJva2U9IiNEM0RGREYiIHN0cm9rZS13aWR0aD0iMSIvPgoKICAgIDwhLS0gU2VsZi1hdHRlbnRpb24gYXJjcyBhYm92ZSBPTkUgc2luZ2xlIHNlcXVlbmNlIHN0cmlwIC0tPgogICAgPHBhdGggZD0iTSA1OCAzNTIgQyA1OCAzMTgsIDE3OCAzMTgsIDE3OCAzNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjciIG9wYWNpdHk9IjAuOSIvPgogICAgPHBhdGggZD0iTSA4MiAzNTIgQyA4MiAzMjYsIDE1NCAzMjYsIDE1NCAzNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNTUiLz4KICAgIDxwYXRoIGQ9Ik0gMTA2IDM1MiBDIDEwNiAzMjIsIDIyNiAzMjIsIDIyNiAzNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdBNTE5NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuODUiLz4KICAgIDxwYXRoIGQ9Ik0gMTMwIDM1MiBDIDEzMCAzMzQsIDIwMiAzMzQsIDIwMiAzNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjEiIG9wYWNpdHk9IjAuNDUiLz4KICAgIDxwYXRoIGQ9Ik0gNTggMzUyIEMgNTggMzMyLCAxMzAgMzMyLCAxMzAgMzUyIiBmaWxsPSJub25lIiBzdHJva2U9IiM0RDZBNzQiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC40NSIvPgogICAgPHRleHQgeD0iMTUwIiB5PSIzMjAiIGZvbnQtc2l6ZT0iOS41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMEQ3MzcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TaW5nbGUgc2VxdWVuY2UgwrcgQ29udGV4dHVhbCBhdHRlbnRpb248L3RleHQ+CgogICAgPCEtLSBTaW5nbGUgaW5wdXQgc2VxdWVuY2Ugc3RyaXAgKGV4cGxpY2l0bHkgMSByb3cgdnMgNC1yb3cgTVNBIGFib3ZlKSAtLT4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ2LCAzNTMpIj4KICAgICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSIyNCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzBENzM3MiIvPgogICAgICA8cmVjdCB4PSI0OCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8cmVjdCB4PSI3MiIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzBENzM3MiIvPgogICAgICA8cmVjdCB4PSI5NiIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSIxMjAiIHk9IjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMwRDczNzIiLz4KICAgICAgPHJlY3QgeD0iMTQ0IiB5PSIwIiB3aWR0aD0iMjAiIGhlaWdodD0iMTAiIHJ4PSIyIiBmaWxsPSIjN0E1MTk1Ii8+CiAgICAgIDxyZWN0IHg9IjE2OCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8cmVjdCB4PSIxOTIiIHk9IjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMwRDczNzIiLz4KICAgIDwvZz4KCiAgICA8IS0tIFN1YnRsZSBkb3duLXByb2plY3Rpb24gaW50byBkZW5zZSBsZWFybmVkIHJlcHJlc2VudGF0aW9uIGJhciAtLT4KICAgIDxsaW5lIHgxPSIxNTAiIHkxPSIzNjYiIHgyPSIxNTAiIHkyPSIzNzUiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjMiIG1hcmtlci1lbmQ9InVybCgjYXJyLXRlYWwpIi8+CiAgICA8cmVjdCB4PSI1MiIgeT0iMzc4IiB3aWR0aD0iMTk2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzEyM0IzRiIvPgogICAgPHRleHQgeD0iMTUwIiB5PSIzODkuNSIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNGMkY3RjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkxlYXJuZWQgZXZvbHV0aW9uYXJ5IGVtYmVkZGluZ3M8L3RleHQ+CiAgPC9nPgoKICA8IS0tIFN5bW1ldHJpY2FsIGNvbm5lY3RvcnMgQ29sIDEgLT4gU3RhZ2UgMSAoeD0yODAuLjM0MCkgLS0+CiAgPHBhdGggZD0iTSAyODAgMTMxIEggMzA4IFYgMTg4IEggMzM0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgbWFya2VyLWVuZD0idXJsKCNhcnItZndkKSIvPgogIDxwYXRoIGQ9Ik0gMjgwIDMyOSBIIDMwOCBWIDI3MiBIIDMzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG1hcmtlci1lbmQ9InVybCgjYXJyLWZ3ZCkiLz4KCiAgPCEtLSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gLS0+CiAgPCEtLSBDT0xVTU4gMjogU1RBR0UgMSBSRUFTT05JTkcgVFJVTksgKyBESVNUT0dSQU0gKHg9MzQwLi42NDApLS0+CiAgPCEtLSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gLS0+CiAgPGcgaWQ9InN0YWdlLTEiPgogICAgPHJlY3QgeD0iMzQwIiB5PSI0NiIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzNjgiIHJ4PSI4IiBmaWxsPSIjMTIzQjNGIi8+CgogICAgPCEtLSBUb3AgVHJ1bmsgSGVhZGVyIC0tPgogICAgPHRleHQgeD0iNDkwIiB5PSI3OCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0YyRjdGNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmVhc29uaW5nIFRydW5rPC90ZXh0PgogICAgPHRleHQgeD0iNDkwIiB5PSI5OSIgZm9udC1zaXplPSIxMS41IiBmaWxsPSIjRTNFQkVCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Fdm9mb3JtZXIgwrcgUGFpcmZvcm1lciDCtyBGb2xkaW5nIHRydW5rPC90ZXh0PgogICAgPHRleHQgeD0iNDkwIiB5PSIxMTciIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNDMkExNEQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNpbmdsZSBmb3J3YXJkIHBhc3M8L3RleHQ+CgogICAgPCEtLSBDbGVhciAxRCBhbWluby1hY2lkIHNlcXVlbmNlIHJlcHJlc2VudGF0aW9uIHdpdGggcGVyLXJlc2lkdWUgZmVhdHVyZSBjb2xvcnMgLS0+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODIsIDEzMikiPgogICAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDx0ZXh0IHg9IjExIiB5PSIxNSIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TTwvdGV4dD4KICAgICAgPHJlY3QgeD0iMjQiIHk9IjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPHRleHQgeD0iMzUiIHk9IjE1IiBjbGFzcz0ibW9ubyIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjRkZGRkZGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BPC90ZXh0PgogICAgICA8cmVjdCB4PSI0OCIgeT0iMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8dGV4dCB4PSI1OSIgeT0iMTUiIGNsYXNzPSJtb25vIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNGRkZGRkYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPks8L3RleHQ+CiAgICAgIDxyZWN0IHg9IjcyIiB5PSIwIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDx0ZXh0IHg9IjgzIiB5PSIxNSIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TDwvdGV4dD4KICAgICAgPHJlY3QgeD0iOTYiIHk9IjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPHRleHQgeD0iMTA3IiB5PSIxNSIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VjwvdGV4dD4KICAgICAgPHJlY3QgeD0iMTIwIiB5PSIwIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDx0ZXh0IHg9IjEzMSIgeT0iMTUiIGNsYXNzPSJtb25vIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNGRkZGRkYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkc8L3RleHQ+CiAgICAgIDxyZWN0IHg9IjE0NCIgeT0iMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8dGV4dCB4PSIxNTUiIHk9IjE1IiBjbGFzcz0ibW9ubyIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjRkZGRkZGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EPC90ZXh0PgogICAgICA8cmVjdCB4PSIxNjgiIHk9IjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPHRleHQgeD0iMTc5IiB5PSIxNSIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UjwvdGV4dD4KICAgICAgPHJlY3QgeD0iMTkyIiB5PSIwIiB3aWR0aD0iMjQiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjMTczMjNBIiBzdHJva2U9IiM0RDZBNzQiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8dGV4dCB4PSIyMDQiIHk9IjE1IiBjbGFzcz0ibW9ubyIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjRTNFQkVCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKY8L3RleHQ+CiAgICAgIDx0ZXh0IHg9IjEwOCIgeT0iMzYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiNFM0VCRUIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjFEIHBlci1yZXNpZHVlIHJlcHJlc2VudGF0aW9uPC90ZXh0PgogICAgPC9nPgoKICAgIDwhLS0gSW50ZWdyYXRlZCBQYWlyd2lzZSBEaXN0b2dyYW0gQ2FyZCBpbnNpZGUgU3RhZ2UgMSAtLT4KICAgIDxyZWN0IHg9IjM1OCIgeT0iMTg4IiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjIwOCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiLz4KICAgIDx0ZXh0IHg9IjQ5MCIgeT0iMjEzIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMTczMjNBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYWlyd2lzZSBEaXN0b2dyYW08L3RleHQ+CiAgICA8dGV4dCB4PSI0OTAiIHk9IjIzMSIgZm9udC1zaXplPSIxMS41IiBmaWxsPSIjNEQ2QTc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CaW5uZWQgZGlzdGFuY2UgcmVhZG91dCBwZXIgcmVzaWR1ZSBwYWlyPC90ZXh0PgoKICAgIDwhLS0gRGlzdG9ncmFtIFZpc3VhbCBDYW52YXMgKDIzOCB4IDE0MikgLS0+CiAgICA8cmVjdCB4PSIzNzEiIHk9IjI0MiIgd2lkdGg9IjIzOCIgaGVpZ2h0PSIxNDIiIHJ4PSI1IiBmaWxsPSIjRjVGN0Y3IiBzdHJva2U9IiNEM0RGREYiIHN0cm9rZS13aWR0aD0iMSIvPgoKICAgIDwhLS0gTGVmdDogU3ltbWV0cmljIDZ4NiBQYWlyd2lzZSBNYXRyaXggLS0+CiAgICA8dGV4dCB4PSI0MjQiIHk9IjI1OCIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM0RDZBNzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjJEIHBhaXIgbWFwIChpLCBqKTwvdGV4dD4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM4MiwgMjY1KSI+CiAgICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI4NCIgaGVpZ2h0PSI4NCIgcng9IjMiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0QzREZERiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDwhLS0gRGlhZ29uYWwgLS0+CiAgICAgIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSIyOSIgeT0iMjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSI0MiIgeT0iNDIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSI1NSIgeT0iNTUiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8cmVjdCB4PSI2OCIgeT0iNjgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8IS0tIE5lYXItZGlhZ29uYWwgJiBwYWlyd2lzZSBjb250YWN0cyAtLT4KICAgICAgPHJlY3QgeD0iMTYiIHk9IjMiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8cmVjdCB4PSIzIiB5PSIxNiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjU1Ii8+CiAgICAgIDxyZWN0IHg9IjI5IiB5PSIxNiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjU1Ii8+CiAgICAgIDxyZWN0IHg9IjE2IiB5PSIyOSIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjU1Ii8+CiAgICAgIDxyZWN0IHg9IjI5IiB5PSIzIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuMyIvPgogICAgICA8cmVjdCB4PSIzIiB5PSIyOSIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjMiLz4KICAgICAgPHJlY3QgeD0iNDIiIHk9IjI5IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuNSIvPgogICAgICA8cmVjdCB4PSIyOSIgeT0iNDIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC41Ii8+CiAgICAgIDxyZWN0IHg9IjU1IiB5PSI0MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjUiLz4KICAgICAgPHJlY3QgeD0iNDIiIHk9IjU1IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuNSIvPgogICAgICA8cmVjdCB4PSI2OCIgeT0iNTUiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8cmVjdCB4PSI1NSIgeT0iNjgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8IS0tIExvbmctcmFuZ2UgY29udGFjdHMgLS0+CiAgICAgIDxyZWN0IHg9IjU1IiB5PSIxNiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjc1Ii8+CiAgICAgIDxyZWN0IHg9IjE2IiB5PSI1NSIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjc1Ii8+CiAgICAgIDxyZWN0IHg9IjY4IiB5PSIxNiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjQiLz4KICAgICAgPHJlY3QgeD0iMTYiIHk9IjY4IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuNCIvPgogICAgICA8cmVjdCB4PSI2OCIgeT0iMjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC42Ii8+CiAgICAgIDxyZWN0IHg9IjI5IiB5PSI2OCIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMS41IiBmaWxsPSIjMEQ3MzcyIiBvcGFjaXR5PSIwLjYiLz4KICAgICAgPCEtLSBIaWdobGlnaHRlZCBjZWxsIChpLCBqKSBkZWFkIGNlbnRlciB2ZXJ0aWNhbGx5IC0tPgogICAgICA8cmVjdCB4PSI2OCIgeT0iNDIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iI0MyQTE0RCIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogICAgICA8cmVjdCB4PSI0MiIgeT0iNjgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjEuNSIgZmlsbD0iI0MyQTE0RCIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQyNCIgeT0iMzc2IiBmb250LXNpemU9IjkiIGZpbGw9IiMwRDczNzIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJlc2lkdWVzIDEg4oCmIEw8L3RleHQ+CgogICAgPCEtLSBDb25uZWN0b3IgZnJvbSBoaWdobGlnaHRlZCBjZWxsICg0NjEsIDMxMykgZGVhZCBjZW50ZXIgdmVydGljYWxseSB0byBoaXN0b2dyYW0gLS0+CiAgICA8bGluZSB4MT0iNDYyIiB5MT0iMzEzIiB4Mj0iNDkyIiB5Mj0iMzEzIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtZGFzaGFycmF5PSIzIDIiIG1hcmtlci1lbmQ9InVybCgjYXJyLXNtKSIvPgoKICAgIDwhLS0gUmlnaHQ6IEJpbm5lZCBEaXN0YW5jZSBEaXN0cmlidXRpb24gSGlzdG9ncmFtIChleGFjdCA4NHB4IGhlaWdodCBtYXRjaGluZyAyRCBtYXRyaXggeT0yNjUuLjM0OSkgLS0+CiAgICA8dGV4dCB4PSI1NDgiIHk9IjI1OCIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM0RDZBNzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlAoZGlzdGFuY2UgfCBpLCBqKTwvdGV4dD4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ5NiwgMjY1KSI+CiAgICAgIDwhLS0gQXhlczogeT0wLi44NCBtYXRjaGVzIG1hdHJpeCB5PTI2NS4uMzQ5IGV4YWN0bHkgLS0+CiAgICAgIDxsaW5lIHgxPSIwIiB5MT0iODQiIHgyPSIxMDQiIHkyPSI4NCIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEuMyIvPgogICAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iODQiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICAgICAgPCEtLSA5IGNyaXNwIGRpc3RhbmNlIGJpbnMgc2NhbGVkIHRvIDg0cHggaGVpZ2h0IC0tPgogICAgICA8cmVjdCB4PSI1IiB5PSI3NSIgd2lkdGg9IjgiIGhlaWdodD0iOSIgcng9IjEiIGZpbGw9IiNEM0RGREYiLz4KICAgICAgPHJlY3QgeD0iMTYiIHk9IjYzIiB3aWR0aD0iOCIgaGVpZ2h0PSIyMSIgcng9IjEiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuNDUiLz4KICAgICAgPHJlY3QgeD0iMjciIHk9IjM4IiB3aWR0aD0iOCIgaGVpZ2h0PSI0NiIgcng9IjEiIGZpbGw9IiMwRDczNzIiIG9wYWNpdHk9IjAuNzUiLz4KICAgICAgPHJlY3QgeD0iMzgiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9Ijc4IiByeD0iMSIgZmlsbD0iI0MyQTE0RCIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgICA8cmVjdCB4PSI0OSIgeT0iMjMiIHdpZHRoPSI4IiBoZWlnaHQ9IjYxIiByeD0iMSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC44NSIvPgogICAgICA8cmVjdCB4PSI2MCIgeT0iNDkiIHdpZHRoPSI4IiBoZWlnaHQ9IjM1IiByeD0iMSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC41NSIvPgogICAgICA8cmVjdCB4PSI3MSIgeT0iNjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjE5IiByeD0iMSIgZmlsbD0iIzBENzM3MiIgb3BhY2l0eT0iMC4zNSIvPgogICAgICA8cmVjdCB4PSI4MiIgeT0iNzMiIHdpZHRoPSI4IiBoZWlnaHQ9IjExIiByeD0iMSIgZmlsbD0iI0QzREZERiIvPgogICAgICA8cmVjdCB4PSI5MyIgeT0iNzgiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjRDNERkRGIi8+CiAgICAgIDwhLS0gQXhpcyB0aWNrIGxhYmVscyAtLT4KICAgICAgPHRleHQgeD0iNCIgeT0iOTYiIGNsYXNzPSJtb25vIiBmb250LXNpemU9IjguNSIgZmlsbD0iIzRENkE3NCI+MiDDhTwvdGV4dD4KICAgICAgPHRleHQgeD0iMTAxIiB5PSI5NiIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iOC41IiBmaWxsPSIjNEQ2QTc0IiB0ZXh0LWFuY2hvcj0iZW5kIj4yMiDDhTwvdGV4dD4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjU0OCIgeT0iMzc2IiBmb250LXNpemU9IjkiIGZpbGw9IiMwRDczNzIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjY0IGRpc3RhbmNlIGJpbnM8L3RleHQ+CiAgPC9nPgoKICA8IS0tIFN5bW1ldHJpY2FsIGRpc3RyaWJ1dGlvbiByYWlsIFN0YWdlIDEgLT4gU3RhZ2UgMiAoeD02NDAuLjcwMCkgLS0+CiAgPGxpbmUgeDE9IjY0MCIgeTE9IjIzMCIgeDI9IjY3MCIgeTI9IjIzMCIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iNjcwIiB5MT0iMTMxIiB4Mj0iNjcwIiB5Mj0iMzI5IiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxsaW5lIHgxPSI2NzAiIHkxPSIxMzEiIHgyPSI2OTQiIHkyPSIxMzEiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1md2QpIi8+CiAgPGxpbmUgeDE9IjY3MCIgeTE9IjMyOSIgeDI9IjY5NCIgeTI9IjMyOSIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLWZ3ZCkiLz4KCiAgPCEtLSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gLS0+CiAgPCEtLSBDT0xVTU4gMzogU1RBR0UgMiBDT09SRElOQVRFIE1PRFVMRVMgKHg9NzAwLi45ODAsIHc9MjgwKSAgLS0+CiAgPCEtLSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gLS0+CgogIDwhLS0gQ2FyZCAyQTogU2luZ2xlLVBhc3MgUmVncmVzc2lvbiAoSVBBKSAoeT00Ni4uMjE2LCBoPTE3MCkgLS0+CiAgPGcgaWQ9ImNhcmQtaXBhIj4KICAgIDxyZWN0IHg9IjcwMCIgeT0iNDYiIHdpZHRoPSIyODAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogICAgPHJlY3QgeD0iNzAwIiB5PSI0NiIgd2lkdGg9IjYiIGhlaWdodD0iMTcwIiByeD0iMiIgZmlsbD0iIzBENzM3MiIvPgogICAgPHRleHQgeD0iODQzIiB5PSI3NiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzE3MzIzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U2luZ2xlLVBhc3MgUmVncmVzc2lvbiAoSVBBKTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijg0MyIgeT0iOTUiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzRENkE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+T25lIHBhc3MgwrcgQ2Fub25pY2FsIHByb3RlaW4gZnJhbWVzPC90ZXh0PgoKICAgIDwhLS0gSVBBIE1pbmktSWxsdXN0cmF0aW9uIENhbnZhcyAoMjQ4IHggOTYpIC0tPgogICAgPHJlY3QgeD0iNzE4IiB5PSIxMDgiIHdpZHRoPSIyNDgiIGhlaWdodD0iOTYiIHJ4PSI1IiBmaWxsPSIjRjVGN0Y3IiBzdHJva2U9IiNEM0RGREYiIHN0cm9rZS13aWR0aD0iMSIvPgoKICAgIDwhLS0gTGVmdDogNSBsb29zZSAvIHVuYWxpZ25lZCByaWdpZCBiYWNrYm9uZSB0cmlhbmdsZXMgLS0+CiAgICA8dGV4dCB4PSI3NjAiIHk9IjEyMiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM0RDZBNzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJpZ2lkIGZyYW1lczwvdGV4dD4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyNCwgMTI4KSI+CiAgICAgIDwhLS0gVHJpYW5nbGUgMSAtLT4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI4LDE2IDIwLDQgMjQsMjAiIGZpbGw9IiMwRDczNzIiIGZpbGwtb3BhY2l0eT0iMC4yMiIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICA8Y2lyY2xlIGN4PSIxNyIgY3k9IjEzIiByPSIxLjgiIGZpbGw9IiMxNzMyM0EiLz4KICAgICAgPCEtLSBUcmlhbmdsZSAyIC0tPgogICAgICA8cG9seWdvbiBwb2ludHM9IjM0LDEyIDQ4LDYgNDQsMjMiIGZpbGw9IiMwRDczNzIiIGZpbGwtb3BhY2l0eT0iMC4yMiIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICA8Y2lyY2xlIGN4PSI0MiIgY3k9IjE0IiByPSIxLjgiIGZpbGw9IiMxNzMyM0EiLz4KICAgICAgPCEtLSBUcmlhbmdsZSAzIC0tPgogICAgICA8cG9seWdvbiBwb2ludHM9IjE2LDM4IDMwLDMwIDI4LDQ4IiBmaWxsPSIjMEQ3MzcyIiBmaWxsLW9wYWNpdHk9IjAuMjIiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICAgICAgPGNpcmNsZSBjeD0iMjUiIGN5PSIzOSIgcj0iMS44IiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDwhLS0gVHJpYW5nbGUgNCAtLT4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI0NiwzNCA2MiwyOCA1OCw0NiIgZmlsbD0iIzBENzM3MiIgZmlsbC1vcGFjaXR5PSIwLjIyIiBzdHJva2U9IiMwRDczNzIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjU1IiBjeT0iMzYiIHI9IjEuOCIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8IS0tIFRyaWFuZ2xlIDUgLS0+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMzAsNTYgNDQsNTAgNDIsNjciIGZpbGw9IiMwRDczNzIiIGZpbGwtb3BhY2l0eT0iMC4yMiIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICA8Y2lyY2xlIGN4PSIzOSIgY3k9IjU4IiByPSIxLjgiIGZpbGw9IiMxNzMyM0EiLz4KICAgIDwvZz4KCiAgICA8IS0tIFNpbmdsZS1wYXNzIGFycm93IC0tPgogICAgPHRleHQgeD0iODI2IiB5PSIxNDgiIGNsYXNzPSJtb25vIiBmb250LXNpemU9IjkuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBENzM3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MSBwYXNzPC90ZXh0PgogICAgPGxpbmUgeDE9IjgwMiIgeTE9IjE1OCIgeDI9Ijg0OCIgeTI9IjE1OCIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLXRlYWwpIi8+CgogICAgPCEtLSBSaWdodDogRm9sZGVkIGJhY2tib25lIG9mIGxpbmtlZCByaWdpZCByZXNpZHVlIHRyaWFuZ2xlcyAtLT4KICAgIDx0ZXh0IHg9IjkwOCIgeT0iMTIyIiBmb250LXNpemU9IjkuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBENzM3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Rm9sZGVkIGJhY2tib25lPC90ZXh0PgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODYwLCAxMjgpIj4KICAgICAgPCEtLSBTbW9vdGggcGVwdGlkZSBiYWNrYm9uZSB0cmFjZSBiZWhpbmQgZnJhbWVzIC0tPgogICAgICA8cGF0aCBkPSJNIDEyIDUyIEMgMjAgMjYsIDM4IDE0LCA1MCAyMiBDIDYyIDMwLCA2OCA1MCwgODIgNDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8IS0tIDUgYXJyYW5nZWQgcmlnaWQgcmVzaWR1ZSB0cmlhbmdsZXMgc25hcHBlZCBhbG9uZyB0aGUgZm9sZCAtLT4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI0LDU2IDE0LDQyIDIwLDU4IiBmaWxsPSIjMEQ3MzcyIiBmaWxsLW9wYWNpdHk9IjAuMjgiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICAgICAgPHBvbHlnb24gcG9pbnRzPSIxOCwzMiAzMCwyMCAzNCwzNiIgZmlsbD0iIzBENzM3MiIgZmlsbC1vcGFjaXR5PSIwLjI4IiBzdHJva2U9IiMwRDczNzIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iNDAsMTggNTQsMTQgNTIsMzAiIGZpbGw9IiMwRDczNzIiIGZpbGwtb3BhY2l0eT0iMC4yOCIgc3Ryb2tlPSIjMEQ3MzcyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICA8cG9seWdvbiBwb2ludHM9IjU2LDM2IDcwLDMyIDY2LDQ4IiBmaWxsPSIjMEQ3MzcyIiBmaWxsLW9wYWNpdHk9IjAuMjgiIHN0cm9rZT0iIzBENzM3MiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICAgICAgPHBvbHlnb24gcG9pbnRzPSI3NCw0NCA4OCwzNCA4OCw1MCIgZmlsbD0iIzBENzM3MiIgZmlsbC1vcGFjaXR5PSIwLjI4IiBzdHJva2U9IiMwRDczNzIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgICAgIDwhLS0gQy1hbHBoYSBiYWNrYm9uZSBub2RlcyAtLT4KICAgICAgPGNpcmNsZSBjeD0iMTMiIGN5PSI1MSIgcj0iMi4yIiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDxjaXJjbGUgY3g9IjI3IiBjeT0iMjkiIHI9IjIuMiIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjIxIiByPSIyLjIiIGZpbGw9IiMxNzMyM0EiLz4KICAgICAgPGNpcmNsZSBjeD0iNjQiIGN5PSIzOSIgcj0iMi4yIiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDxjaXJjbGUgY3g9IjgzIiBjeT0iNDIiIHI9IjIuMiIgZmlsbD0iIzE3MzIzQSIvPgogICAgPC9nPgogIDwvZz4KCiAgPCEtLSBDYXJkIDJCOiBBbGwtQXRvbSBEaWZmdXNpb24gKHk9MjQ0Li40MTQsIGg9MTcwKSAtLT4KICA8ZyBpZD0iY2FyZC1kaWZmIj4KICAgIDxyZWN0IHg9IjcwMCIgeT0iMjQ0IiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE3MCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzdBNTE5NSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAgIDxyZWN0IHg9IjcwMCIgeT0iMjQ0IiB3aWR0aD0iNiIgaGVpZ2h0PSIxNzAiIHJ4PSIyIiBmaWxsPSIjN0E1MTk1Ii8+CiAgICA8dGV4dCB4PSI4NDMiIHk9IjI3NCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzE3MzIzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QWxsLUF0b20gRGlmZnVzaW9uPC90ZXh0PgogICAgPHRleHQgeD0iODQzIiB5PSIyOTMiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzRENkE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SXRlcmF0aXZlIGRlbm9pc2luZyDCtyBCcm9hZCBjaGVtaXN0cnk8L3RleHQ+CgogICAgPCEtLSBBbGwtQXRvbSBEaWZmdXNpb24gTWluaS1JbGx1c3RyYXRpb24gQ2FudmFzICgyNDggeCA5NikgLS0+CiAgICA8cmVjdCB4PSI3MTgiIHk9IjMwNiIgd2lkdGg9IjI0OCIgaGVpZ2h0PSI5NiIgcng9IjUiIGZpbGw9IiNGNUY3RjciIHN0cm9rZT0iI0QzREZERiIgc3Ryb2tlLXdpZHRoPSIxIi8+CgogICAgPCEtLSBMZWZ0OiBHYXVzc2lhbiBjbG91ZCBvZiBmcmVlIGluZGl2aWR1YWwgYXRvbXMgLS0+CiAgICA8dGV4dCB4PSI3NjAiIHk9IjMyMCIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM0RDZBNzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkF0b20gY2xvdWQ8L3RleHQ+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MjQsIDMyNikiPgogICAgICA8Y2lyY2xlIGN4PSIzNiIgY3k9IjM0IiByPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRDNERkRGIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWRhc2hhcnJheT0iMyAyIi8+CiAgICAgIDwhLS0gU2NhdHRlcmVkIGluZGl2aWR1YWwgYXRvbXMgLS0+CiAgICAgIDxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjIuOCIgZmlsbD0iIzdBNTE5NSIgb3BhY2l0eT0iMC43NSIvPgogICAgICA8Y2lyY2xlIGN4PSIzNCIgY3k9IjEyIiByPSIyLjUiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPGNpcmNsZSBjeD0iNTAiIGN5PSIxOCIgcj0iMi44IiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDxjaXJjbGUgY3g9IjE0IiBjeT0iMzQiIHI9IjIuNSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8Y2lyY2xlIGN4PSIyOSIgY3k9IjI4IiByPSIzIiBmaWxsPSIjN0E1MTk1Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMzEiIHI9IjIuOCIgZmlsbD0iIzdBNTE5NSIgb3BhY2l0eT0iMC44Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjU4IiBjeT0iMzIiIHI9IjIuNSIgZmlsbD0iIzRENkE3NCIvPgogICAgICA8Y2lyY2xlIGN4PSIyMiIgY3k9IjQ2IiByPSIyLjgiIGZpbGw9IiMwRDczNzIiLz4KICAgICAgPGNpcmNsZSBjeD0iMzYiIGN5PSI0NCIgcj0iMy4yIiBmaWxsPSIjQzJBMTREIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMC45Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjUxIiBjeT0iNDYiIHI9IjIuOCIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjU3IiByPSIyLjUiIGZpbGw9IiM0RDZBNzQiLz4KICAgICAgPGNpcmNsZSBjeD0iNDQiIGN5PSI1NiIgcj0iMi41IiBmaWxsPSIjN0E1MTk1IiBvcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjE3IiBjeT0iNTMiIHI9IjIuMyIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC43Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjU2IiBjeT0iMjMiIHI9IjIuMyIgZmlsbD0iIzRENkE3NCIgb3BhY2l0eT0iMC43Ii8+CiAgICA8L2c+CgogICAgPCEtLSBJdGVyYXRpdmUgbXVsdGktc3RlcCBkZW5vaXNpbmcgYXJyb3cgLS0+CiAgICA8dGV4dCB4PSI4MjYiIHk9IjM0NiIgY2xhc3M9Im1vbm8iIGZvbnQtc2l6ZT0iOS41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjN0E1MTk1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UIHN0ZXBzPC90ZXh0PgogICAgPGNpcmNsZSBjeD0iODAzIiBjeT0iMzU2IiByPSIyIiBmaWxsPSIjN0E1MTk1IiBvcGFjaXR5PSIwLjQ1Ii8+CiAgICA8Y2lyY2xlIGN4PSI4MTEiIGN5PSIzNTYiIHI9IjIiIGZpbGw9IiM3QTUxOTUiIG9wYWNpdHk9IjAuNyIvPgogICAgPGNpcmNsZSBjeD0iODE5IiBjeT0iMzU2IiByPSIyIiBmaWxsPSIjN0E1MTk1Ii8+CiAgICA8bGluZSB4MT0iODI1IiB5MT0iMzU2IiB4Mj0iODQ4IiB5Mj0iMzU2IiBzdHJva2U9IiM3QTUxOTUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnItcHVycGxlKSIvPgoKICAgIDwhLS0gUmlnaHQ6IEJvbmRlZCBhbGwtYXRvbSBzdHJ1Y3R1cmUgKHBlcHRpZGUgKyBzaWRlIGNoYWlucyArIHNtYWxsIHJpbmcvaW9uKSAtLT4KICAgIDx0ZXh0IHg9IjkwOCIgeT0iMzIwIiBmb250LXNpemU9IjkuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzdBNTE5NSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QWxsLWF0b20gY29tcGxleDwvdGV4dD4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg2MCwgMzI2KSI+CiAgICAgIDwhLS0gQm9uZHMgKHBlcHRpZGUgY3VydmUgKyBzaWRlLWNoYWluIGJyYW5jaGVzKSAtLT4KICAgICAgPGxpbmUgeDE9IjEyIiB5MT0iNDgiIHgyPSIyNCIgeTI9IjM0IiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgIDxsaW5lIHgxPSIyNCIgeTE9IjM0IiB4Mj0iNDAiIHkyPSIyNiIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogICAgICA8bGluZSB4MT0iNDAiIHkxPSIyNiIgeDI9IjU0IiB5Mj0iMzgiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICAgICAgPGxpbmUgeDE9IjU0IiB5MT0iMzgiIHgyPSI0NCIgeTI9IjU0IiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgIDwhLS0gU2lkZS1jaGFpbiBicmFuY2hlcyAtLT4KICAgICAgPGxpbmUgeDE9IjI0IiB5MT0iMzQiIHgyPSIxNCIgeTI9IjIwIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgICAgIDxsaW5lIHgxPSI0MCIgeTE9IjI2IiB4Mj0iNDQiIHkyPSIxMiIgc3Ryb2tlPSIjMTczMjNBIiBzdHJva2Utd2lkdGg9IjEuMyIvPgogICAgICA8bGluZSB4MT0iNTQiIHkxPSIzOCIgeDI9IjY2IiB5Mj0iNTAiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICAgICAgPCEtLSBTbWFsbCBib25kZWQgY2hlbWljYWwgcmluZyAvIG5vbi1wcm90ZWluIG1vdGlmIC0tPgogICAgICA8cG9seWdvbiBwb2ludHM9IjY2LDIyIDc2LDE0IDg4LDE4IDg4LDMwIDc2LDM0IiBmaWxsPSIjRTNFQkVCIiBzdHJva2U9IiMxNzMyM0EiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgICAgIDwhLS0gTm9uLWNvdmFsZW50IGludGVyYWN0aW9uIGRhc2ggdG8gZ29sZCBoZXRlcm9hdG9tL2lvbiAtLT4KICAgICAgPGxpbmUgeDE9IjU0IiB5MT0iMzgiIHgyPSI2NiIgeTI9IjIyIiBzdHJva2U9IiM3QTUxOTUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIyLjUgMiIvPgoKICAgICAgPCEtLSBBdG9tcyAtLT4KICAgICAgPGNpcmNsZSBjeD0iMTIiIGN5PSI0OCIgcj0iMy40IiBmaWxsPSIjN0E1MTk1Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjI0IiBjeT0iMzQiIHI9IjMuNCIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8Y2lyY2xlIGN4PSI0MCIgY3k9IjI2IiByPSIzLjQiIGZpbGw9IiM3QTUxOTUiLz4KICAgICAgPGNpcmNsZSBjeD0iNTQiIGN5PSIzOCIgcj0iMy40IiBmaWxsPSIjN0E1MTk1Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNTQiIHI9IjMuNCIgZmlsbD0iIzdBNTE5NSIvPgogICAgICA8Y2lyY2xlIGN4PSIxNCIgY3k9IjIwIiByPSIzIiBmaWxsPSIjMEQ3MzcyIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTIiIHI9IjMiIGZpbGw9IiMwRDczNzIiLz4KICAgICAgPGNpcmNsZSBjeD0iNjYiIGN5PSI1MCIgcj0iMyIgZmlsbD0iIzBENzM3MiIvPgogICAgICA8IS0tIExpZ2FuZCByaW5nIHZlcnRpY2VzICsgaGlnaGxpZ2h0ZWQgZ29sZCBoZXRlcm9hdG9tIC0tPgogICAgICA8Y2lyY2xlIGN4PSI2NiIgY3k9IjIyIiByPSIzLjYiIGZpbGw9IiNDMkExNEQiIHN0cm9rZT0iIzE3MzIzQSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijc2IiBjeT0iMTQiIHI9IjIuNiIgZmlsbD0iIzE3MzIzQSIvPgogICAgICA8Y2lyY2xlIGN4PSI4OCIgY3k9IjE4IiByPSIyLjYiIGZpbGw9IiMxNzMyM0EiLz4KICAgICAgPGNpcmNsZSBjeD0iODgiIGN5PSIzMCIgcj0iMi42IiBmaWxsPSIjMTczMjNBIi8+CiAgICAgIDxjaXJjbGUgY3g9Ijc2IiBjeT0iMzQiIHI9IjIuNiIgZmlsbD0iIzBENzM3MiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+Cg==" alt="Fig 1. Two-stage co-folding architecture."></div><figcaption><strong>Fig 1. Two-stage co-folding architecture.</strong> Modern co-folding models split structure prediction into a single-pass reasoning trunk (Stage 1) and a coordinate-generation module (Stage 2). Evolutionary inputs enter either through database multiple sequence alignment (MSA) retrieval or through a protein language model (PLM) operating on single sequences. The trunk builds per-residue (1D) and pairwise (2D) representations alongside a binned pairwise distogram, feeding either single-pass rigid-frame regression (IPA) or iterative all-atom diffusion. <span class="move-badge">Moved up from after Sec 1.1 in V1</span></figcaption></figure>
+<h3 id="1-co-folding-architectures-and-mechanistic-trade-offs-the-two-stage-co-folding-pipeline">The two-stage co-folding pipeline</h3>
+<p>Modern protein structure prediction rests on the principle that correlated mutations between positions in an MSA reflect spatial proximity in the folded protein <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>]</span>. Most contemporary co-folding models build on this principle through a two-stage pipeline (Fig 1). In the first stage, a deep sequence-to-pairwise reasoning trunk transforms sequence and evolutionary inputs into single-residue and pairwise representations. Examples include the Evoformer in AlphaFold2 <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>]</span>, the simplified Pairformer shared by AlphaFold3, Boltz, Chai-1, Protenix, and RoseTTAFold3 <span class="cite">[<a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>–<a class="cite-link" href="#ref-5" title="Protenix Team, Zhang Y, et al. (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction.">5</a>, <a class="cite-link" href="#ref-8" title="Chai Discovery, Boitreaud J, et al. (2024). Chai-1: Decoding the molecular interactions of life.">8</a>]</span>, and the recurrent folding trunk in ESMFold and ESMFold2 <span class="cite">[<a class="cite-link" href="#ref-6" title="Lin Z, Akin H, et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model.">6</a>, <a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>]</span>. A linear projection on the pairwise representation predicts a distogram, giving a probability distribution over binned physical distances for every residue pair, typically 2 to 22 Å in 64 bins. For binder design, the entire trunk is differentiable and executes in a single forward pass for a given complex <span class="cite">[<a class="cite-link" href="#ref-4" title="Wohlwend J, Corso G, et al. (2024). Boltz-1 Democratizing Biomolecular Interaction Modeling.">4</a>]</span>, so the distogram can serve both as a training loss and as a smooth surrogate objective during sequence optimization <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>, <a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>, <a class="cite-link" href="#ref-15" title="Cho Y, Pacesa M, et al. (2025). Boltzdesign1: Inverting All-Atom Structure Prediction Model for Generalized Biomolecular Binder Design.">15</a>]</span>. In the second stage, a dedicated coordinate module converts these learned representations into explicit atomic positions. This two-stage layout contrasts with notable alternative architectures. Early RoseTTAFold propagated parallel one-dimensional sequence, two-dimensional pairwise distance, and three-dimensional coordinate tracks throughout the network, allowing spatial motifs and target geometry to be supplied as input coordinates <span class="cite">[<a class="cite-link" href="#ref-16" title="Baek M, DiMaio F, et al. (2021). Accurate prediction of protein structures and interactions using a three-track neural network.">16</a>, <a class="cite-link" href="#ref-17" title="Baek M, Anishchenko I, et al. (2023). Efficient and accurate prediction of protein structure using RoseTTAFold2.">17</a>]</span>. ESM3 takes a different route, encoding sequence, structure, and function as discrete tokens within a multimodal masked language model so that any track can be prompted or generated jointly <span class="cite">[<a class="cite-link" href="#ref-18" title="Hayes T, Rao R, et al. (2025). Simulating 500 million years of evolution with a language model.">18</a>]</span>.</p>
+<h3 id="1-co-folding-architectures-and-mechanistic-trade-offs-evolutionary-inputs-multiple-sequence-alignments-versus-protein-language-models">Evolutionary inputs: multiple sequence alignments versus protein language models</h3>
+<p>How evolutionary information enters the trunk creates a central mechanistic divide in binder design. Standard MSA-based co-folders, including AlphaFold2, AlphaFold3, RoseTTAFold3, Boltz, and Protenix, retrieve homologous sequences from large databases at inference time <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>–<a class="cite-link" href="#ref-5" title="Protenix Team, Zhang Y, et al. (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction.">5</a>]</span>. Database retrieval is discrete, non-differentiable, and undefined for a synthetic binder sequence with no natural homologs. Consequently, whenever an MSA-trained model evaluates or optimizes a de novo binder chain, that chain must run in single-sequence mode (without an MSA), even if the target protein carries a deep alignment. Both the AlphaFold2 and AlphaFold3 studies report that shallow-MSA and single-sequence inputs represent their weakest accuracy regime <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>, <a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>]</span>.</p>
+<p>Replacing database lookups with a protein language model (PLM) embeds evolutionary statistics into network weights learned from billions of natural sequences. ESM-2 and ESMFold established that single-sequence structure prediction without MSAs or templates is feasible, initially trading lower accuracy than AlphaFold2 for substantially faster inference <span class="cite">[<a class="cite-link" href="#ref-6" title="Lin Z, Akin H, et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model.">6</a>]</span>. Recent scaling of this approach has closed much of that gap for complex interfaces. ESMC is a PLM trained on roughly 2.8 billion sequences, whose frozen 6-billion-parameter representations drive ESMFold2 through 48 recurrent pair-state folding layers (24 in ESMFold2-Fast) and a sliding-window atom-attention diffusion transformer <span class="cite">[<a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>]</span>. In single-sequence mode, ESMFold2 matches MSA-enabled AlphaFold3 on antibody–antigen structure prediction, a parity confirmed by independent AtlasFold benchmarks <span class="cite">[<a class="cite-link" href="#ref-19" title="Seo S, Kim H, et al. (2026). AtlasFold: Protein structure prediction with metagenomic-scale language models.">19</a>]</span>, while retaining an optional detachable MSA encoder for unusually high-perplexity sequences <span class="cite">[<a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>]</span>. For binder design, this architecture provides a clear advantage: because a PLM expects single sequences natively, gradients from the folding trunk and distogram can propagate all the way back through the PLM into the input sequence representation without pushing the designed chain outside its training distribution <span class="cite">[<a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>]</span>.</p>
+<p>Hybrid architectures bridge these two input modes. Chai-1 incorporates both an MSA track and a PLM track that can operate independently or jointly, alongside optional experimental contact or pocket restraints <span class="cite">[<a class="cite-link" href="#ref-8" title="Chai Discovery, Boitreaud J, et al. (2024). Chai-1: Decoding the molecular interactions of life.">8</a>]</span>. On antibody–protein interfaces, where natural cross-chain coevolution is weak, single-sequence Chai-1 matches its MSA-enabled mode and outperforms MSA-driven AlphaFold-Multimer v2.3 <span class="cite">[<a class="cite-link" href="#ref-8" title="Chai Discovery, Boitreaud J, et al. (2024). Chai-1: Decoding the molecular interactions of life.">8</a>]</span>. Taken together, these results explain why single-sequence PLM trunks are particularly well suited to designed peptides, minibinders, and antibody loops whose sequences lack paired evolutionary alignments.</p>
+<h3 id="1-co-folding-architectures-and-mechanistic-trade-offs-coordinate-generation-strategies-and-physical-stereochemistry">Coordinate-generation strategies and physical stereochemistry</h3>
+<p>The second major architectural choice governs how trunk representations become atomic coordinates, trading off inference speed, chemical generality, and end-to-end differentiability. Single-pass coordinate regression, introduced in AlphaFold2&#x27;s Invariant Point Attention (IPA) structure module and adopted in ESMFold, updates rigid residue frames in one forward pass <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>, <a class="cite-link" href="#ref-6" title="Lin Z, Akin H, et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model.">6</a>]</span>. Because coordinates are regressed through a shallow, deterministic module rather than over hundreds of iterative steps, gradients from three-dimensional geometric and confidence losses propagate cleanly back to the input sequence <span class="cite">[<a class="cite-link" href="#ref-1" title="Jumper J, Evans R, et al. (2021). Highly accurate protein structure prediction with AlphaFold.">1</a>, <a class="cite-link" href="#ref-20" title="Pacesa M, Nickel L, et al. (2025). One-shot design of functional protein binders with BindCraft.">20</a>]</span>. However, frame-based IPA modules are tailored to canonical amino-acid backbones and do not naturally generalize to arbitrary non-protein atoms or unusual covalent chemistries.</p>
+<p>To unify proteins, nucleic acids, small molecules, ions, and modified or cyclized peptides within one coordinate head, AlphaFold3 replaced IPA with an iterative all-atom diffusion module that transforms Gaussian noise into atomic coordinates along a stochastic differential equation trajectory <span class="cite">[<a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>]</span>. Subsequent all-atom co-folders, including Boltz, Chai-1, Protenix, RoseTTAFold3, and ESMFold2, adopted variants of this diffusion formalism <span class="cite">[<a class="cite-link" href="#ref-3" title="Corley N, Mathis S, et al. (2025). Accelerating Biomolecular Modeling with AtomWorks and RF3.">3</a>–<a class="cite-link" href="#ref-5" title="Protenix Team, Zhang Y, et al. (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction.">5</a>, <a class="cite-link" href="#ref-7" title="Candido S, Hayes T, et al. (2026). Language Modeling Materializes a World Model of Protein Biology.">7</a>, <a class="cite-link" href="#ref-8" title="Chai Discovery, Boitreaud J, et al. (2024). Chai-1: Decoding the molecular interactions of life.">8</a>]</span>. Unlike single-pass regression, stochastic diffusion samples a distribution of plausible structures instead of outputting one deterministic pose. In practice, co-folders run multiple model seeds and draw a batch of diffusion samples per trunk pass before using an internal confidence head to select a top-ranked prediction, for example five seeds with five samples each in standard AlphaFold3 inference <span class="cite">[<a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>]</span>. These gains in chemical generality come at two practical costs for binder design. First, iterative denoising is slow, often requiring hundreds to roughly 1,000 forward passes per generated structure <span class="cite">[<a class="cite-link" href="#ref-21" title="Yim J, Campbell A, et al. (2023). Fast protein backbone generation with SE(3) flow matching.">21</a>]</span>. Second, unrolling those denoising steps to compute sequence gradients is computationally impractical, breaking the simple end-to-end backpropagation path available in IPA regression models <span class="cite">[<a class="cite-link" href="#ref-15" title="Cho Y, Pacesa M, et al. (2025). Boltzdesign1: Inverting All-Atom Structure Prediction Model for Generalized Biomolecular Binder Design.">15</a>]</span>.</p>
+<p>Flow matching addresses the sampling bottleneck by formulating coordinate generation as an ordinary differential equation (ODE) with straighter transport trajectories requiring far fewer integration steps. On unconditional protein monomers, FrameFlow recast frame diffusion as flow matching and reported twofold higher designability at five times fewer timesteps <span class="cite">[<a class="cite-link" href="#ref-21" title="Yim J, Campbell A, et al. (2023). Fast protein backbone generation with SE(3) flow matching.">21</a>]</span>. Target-conditioned flow models, including PPIFlow, OriginFlow, and D-Flow, extend these faster trajectories to protein–protein interfaces <span class="cite">[<a class="cite-link" href="#ref-22" title="Yu Q, Guo L, et al. (2026). High-Affinity Protein Binder Design via Flow Matching and In Silico Maturation.">22</a>–<a class="cite-link" href="#ref-24" title="Wu F, Jin S, et al. (2026). D-Flow: Multi-modality Flow Matching for D-peptide Design.">24</a>]</span>. Beyond faster sampling, few-step ODE decoders can restore end-to-end differentiability through all-atom coordinates <span class="cite">[<a class="cite-link" href="#ref-25" title="Protenix Team, Ren M, et al. (2025). PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders.">25</a>]</span>.</p>
+<p>Predicting free three-dimensional coordinates in all-atom diffusion models also introduces physical-validity errors that rigid amino-acid frames largely avoided. Because bond geometry and handedness are learned from data rather than fixed by residue templates, AlphaFold3 reported occasional steric clashes and a 4.4% chirality violation rate on the PoseBusters physical-plausibility benchmark <span class="cite">[<a class="cite-link" href="#ref-26" title="Buttenschoen M, Morris GM, et al. (2024). PoseBusters: AI-based docking methods fail to generate physically valid poses or generalise to novel sequences.">26</a>]</span> for protein–ligand complexes, despite penalizing such violations when ranking its sampled structures <span class="cite">[<a class="cite-link" href="#ref-2" title="Abramson J, Adler J, et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3.">2</a>]</span>. Two strategies address this limitation. Boltz-1x applies explicit steering potentials during denoising to suppress clashes and inverted stereocenters <span class="cite">[<a class="cite-link" href="#ref-4" title="Wohlwend J, Corso G, et al. (2024). Boltz-1 Democratizing Biomolecular Interaction Modeling.">4</a>]</span>. RoseTTAFold3 instead encodes stereochemistry during training to avoid perturbing inference trajectories, achieving 1.74 Å mean backbone RMSD on mixed L/D peptides compared with 1.88 Å for AlphaFold3 and 2.24 Å for Boltz-1x <span class="cite">[<a class="cite-link" href="#ref-3" title="Corley N, Mathis S, et al. (2025). Accelerating Biomolecular Modeling with AtomWorks and RF3.">3</a>]</span>.</p>
+</section>
+    </article>
+    <section class="refs-box" aria-label="References cited on this page"><h2>References cited on this page (20 · full-manuscript numbering)</h2><ol class="reference-list"><li id="ref-1" value="1">Jumper J, Evans R, Pritzel A, Green T, Figurnov M, Ronneberger O, et al. Highly accurate protein structure prediction with AlphaFold. <em>Nature</em>. 2021;596:583–589. <a class="doi-link" href="https://doi.org/10.1038/s41586-021-03819-2" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-021-03819-2</a></li><li id="ref-2" value="2">Abramson J, Adler J, Dunger J, Evans R, Green T, Pritzel A, et al. Accurate structure prediction of biomolecular interactions with AlphaFold 3. <em>Nature</em>. 2024;630:493–500. <a class="doi-link" href="https://doi.org/10.1038/s41586-024-07487-w" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-024-07487-w</a></li><li id="ref-3" value="3">Corley N, Mathis S, Krishna R, Bauer MS, Thompson TR, Ahern W, et al. Accelerating Biomolecular Modeling with AtomWorks and RF3. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.08.14.670328" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.08.14.670328</a></li><li id="ref-4" value="4">Wohlwend J, Corso G, Passaro S, Getz N, Reveiz M, Leidal K, et al. Boltz-1 Democratizing Biomolecular Interaction Modeling. <em>bioRxiv</em> [Preprint]. 2024. <a class="doi-link" href="https://doi.org/10.1101/2024.11.19.624167" target="_blank" rel="noopener noreferrer">doi:10.1101/2024.11.19.624167</a></li><li id="ref-5" value="5">Protenix Team, Zhang Y, Gong C, Zhang H, Ma W, Liu Z, et al. Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.02.05.703733" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.02.05.703733</a></li><li id="ref-6" value="6">Lin Z, Akin H, Rao R, Hie B, Zhu Z, Lu W, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. <em>Science</em>. 2023;379:1123–1130. <a class="doi-link" href="https://doi.org/10.1126/science.ade2574" target="_blank" rel="noopener noreferrer">doi:10.1126/science.ade2574</a></li><li id="ref-7" value="7">Candido S, Hayes T, Derry A, Rao R, Lin Z, Verkuil R, et al. Language Modeling Materializes a World Model of Protein Biology. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.06.03.729735" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.06.03.729735</a></li><li id="ref-8" value="8">Chai Discovery, Boitreaud J, Dent J, McPartlon M, Meier J, Reis V, et al. Chai-1: Decoding the molecular interactions of life. <em>bioRxiv</em> [Preprint]. 2024. <a class="doi-link" href="https://doi.org/10.1101/2024.10.10.615955" target="_blank" rel="noopener noreferrer">doi:10.1101/2024.10.10.615955</a></li><li id="ref-15" value="15">Cho Y, Pacesa M, Zhang Z, Correia BE, Ovchinnikov S. Boltzdesign1: Inverting All-Atom Structure Prediction Model for Generalized Biomolecular Binder Design. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.04.06.647261" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.04.06.647261</a></li><li id="ref-16" value="16">Baek M, DiMaio F, Anishchenko I, Dauparas J, Ovchinnikov S, Lee GR, et al. Accurate prediction of protein structures and interactions using a three-track neural network. <em>Science</em>. 2021;373:871–876. <a class="doi-link" href="https://doi.org/10.1126/science.abj8754" target="_blank" rel="noopener noreferrer">doi:10.1126/science.abj8754</a></li><li id="ref-17" value="17">Baek M, Anishchenko I, Humphreys IR, Cong Q, Baker D, DiMaio F. Efficient and accurate prediction of protein structure using RoseTTAFold2. <em>bioRxiv</em> [Preprint]. 2023. <a class="doi-link" href="https://doi.org/10.1101/2023.05.24.542179" target="_blank" rel="noopener noreferrer">doi:10.1101/2023.05.24.542179</a></li><li id="ref-18" value="18">Hayes T, Rao R, Akin H, Sofroniew NJ, Oktay D, Lin Z, et al. Simulating 500 million years of evolution with a language model. <em>Science</em>. 2025;387:850–858. <a class="doi-link" href="https://doi.org/10.1126/science.ads0018" target="_blank" rel="noopener noreferrer">doi:10.1126/science.ads0018</a></li><li id="ref-19" value="19">Seo S, Kim H, Moon S, Kim WY, Team KAIST. AtlasFold: Protein structure prediction with metagenomic-scale language models. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.09.04.749352" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.09.04.749352</a></li><li id="ref-20" value="20">Pacesa M, Nickel L, Schellhaas C, Schmidt J, Pyatova E, Kissling L, et al. One-shot design of functional protein binders with BindCraft. <em>Nature</em>. 2025;646:483–492. <a class="doi-link" href="https://doi.org/10.1038/s41586-025-09429-6" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-025-09429-6</a></li><li id="ref-21" value="21">Yim J, Campbell A, Foong AYK, Gastegger M, Jiménez-Luna J, Lewis S, et al. Fast protein backbone generation with SE(3) flow matching. <em>arXiv</em>:2310.05297 [Preprint]. 2023. <a class="doi-link" href="https://doi.org/10.48550/arXiv.2310.05297" target="_blank" rel="noopener noreferrer">doi:10.48550/arXiv.2310.05297</a></li><li id="ref-22" value="22">Yu Q, Guo L, Qin X, Huang X, Tian B, Wang H, et al. High-Affinity Protein Binder Design via Flow Matching and In Silico Maturation. <em>bioRxiv</em> [Preprint]. 2026. <a class="doi-link" href="https://doi.org/10.64898/2026.01.19.700484" target="_blank" rel="noopener noreferrer">doi:10.64898/2026.01.19.700484</a></li><li id="ref-23" value="23">Yan J, Cui Z, Yan W, Chen Y, Pu M, Li S, et al. Robust and Reliable de novo Protein Design: A Flow-Matching-Based Protein Generative Model Achieves Remarkably High Success Rates. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.04.29.651154" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.04.29.651154</a></li><li id="ref-24" value="24">Wu F, Jin S, Tang X, Xu J, Gerstein M, Li LE, et al. D-Flow: Multi-modality Flow Matching for D-peptide Design. <em>IEEE Journal of Biomedical and Health Informatics</em>. 2026:1–10. <a class="doi-link" href="https://doi.org/10.1109/JBHI.2026.3683934" target="_blank" rel="noopener noreferrer">doi:10.1109/JBHI.2026.3683934</a></li><li id="ref-25" value="25">Protenix Team, Ren M, Sun J, Guan J, Liu C, Gong C, et al. PXDesign: Fast, Modular, and Accurate De Novo Design of Protein Binders. <em>bioRxiv</em> [Preprint]. 2025. <a class="doi-link" href="https://doi.org/10.1101/2025.08.15.670450" target="_blank" rel="noopener noreferrer">doi:10.1101/2025.08.15.670450</a></li><li id="ref-26" value="26">Buttenschoen M, Morris GM, Deane CM. PoseBusters: AI-based docking methods fail to generate physically valid poses or generalise to novel sequences. <em>Chemical Science</em>. 2024;15:3130–3139. <a class="doi-link" href="https://doi.org/10.1039/D3SC04185A" target="_blank" rel="noopener noreferrer">doi:10.1039/D3SC04185A</a></li></ol></section>
+  </main>
+  
+<script>
+  (function () {
+    const btn = document.getElementById('tint-toggle');
+    if (!btn) return;
+    const KEY = 'pepreview_v2_tint';
+    function apply(on) {
+      document.body.classList.toggle('tint-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'Tint changes: ON' : 'Tint changes';
+    }
+    apply(localStorage.getItem(KEY) === '1');
+    btn.addEventListener('click', function () {
+      const next = !document.body.classList.contains('tint-on');
+      localStorage.setItem(KEY, next ? '1' : '0');
+      apply(next);
+    });
+  })();
+</script>
+
+</body>
+</html>
