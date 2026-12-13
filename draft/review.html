@@ -398,8 +398,8 @@
       <div class="sidebar-title">Review Map</div>
       <div class="stats">
         <span class="stat-pill progress">0 / 40 done</span>
-        <span class="stat-pill">201 sentences</span>
-        <span class="stat-pill">~5240 words</span>
+        <span class="stat-pill">192 sentences</span>
+        <span class="stat-pill">~5101 words</span>
       </div>
       <nav>
         <ul class="toc-list">
@@ -413,11 +413,11 @@
             <li class="toc-sub"><a href="#1-protein-folding-and-co-folding-architectures-notable-alternatives-outside-the-two-stage-pipeline"><span>Notable alternatives outside the two-stage pipeline</span><span class="toc-range">P15</span></a></li>
           </ul>
         </li>
-        <li class="toc-sec"><a href="#2-design-workflows-turning-predictors-into-binder-generators"><span>2. Design Workflows: Turning Predictors into Binder Generators</span><span class="toc-range">P16&ndash;P24</span></a>
+        <li class="toc-sec"><a href="#2-generative-workflows-for-de-novo-binder-design"><span>2. Generative Workflows for De Novo Binder Design</span><span class="toc-range">P16&ndash;P24</span></a>
           <ul class="toc-sub-list">
-            <li class="toc-sub"><a href="#2-design-workflows-turning-predictors-into-binder-generators-structure-generation-with-inverse-folding"><span>Structure generation with inverse folding</span><span class="toc-range">P17&ndash;P18</span></a></li>
-            <li class="toc-sub"><a href="#2-design-workflows-turning-predictors-into-binder-generators-unified-prediction-and-design-all-atom-models"><span>Unified prediction-and-design all-atom models</span><span class="toc-range">P19&ndash;P20</span></a></li>
-            <li class="toc-sub"><a href="#2-design-workflows-turning-predictors-into-binder-generators-gradient-based-sequence-optimization"><span>Gradient-based sequence optimization</span><span class="toc-range">P21&ndash;P24</span></a></li>
+            <li class="toc-sub"><a href="#2-generative-workflows-for-de-novo-binder-design-structure-generation-with-inverse-folding"><span>Structure generation with inverse folding</span><span class="toc-range">P17&ndash;P18</span></a></li>
+            <li class="toc-sub"><a href="#2-generative-workflows-for-de-novo-binder-design-unified-prediction-and-design-all-atom-models"><span>Unified prediction-and-design all-atom models</span><span class="toc-range">P19&ndash;P20</span></a></li>
+            <li class="toc-sub"><a href="#2-generative-workflows-for-de-novo-binder-design-gradient-based-sequence-optimization"><span>Gradient-based sequence optimization</span><span class="toc-range">P21&ndash;P24</span></a></li>
           </ul>
         </li>
         <li class="toc-sec"><a href="#3-candidate-selection-and-experimental-evidence"><span>3. Candidate Selection and Experimental Evidence</span><span class="toc-range">P25&ndash;P31</span></a>
@@ -880,8 +880,8 @@
     </div>
   </section>
 
-  <section class="manuscript-section" id="2-design-workflows-turning-predictors-into-binder-generators">
-    <h2>2. Design Workflows: Turning Predictors into Binder Generators</h2>
+  <section class="manuscript-section" id="2-generative-workflows-for-de-novo-binder-design">
+    <h2>2. Generative Workflows for De Novo Binder Design</h2>
     <article class="paragraph-block" id="P16">
       <header class="paragraph-header">
         <div class="para-left">
@@ -889,36 +889,32 @@
           <button class="code para-code" data-copy="P16" title="Copy P16">P16</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~127 words</span>
+        <span class="para-meta">5 sentences &middot; ~130 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P16.1">
         <button class="code sentence-code" data-copy="P16.1" title="Copy P16.1">P16.1</button>
-        <div class="sentence-text">A structure predictor evaluates only one candidate sequence at a time, making blind search over sequence space impossible.</div>
+        <div class="sentence-text">Predicting how a known sequence folds does not identify which sequence out of <span class="math">20<sup>L</sup></span> possibilities will fold and bind selectively to a chosen target protein.</div>
       </div>
       <div class="sentence-row" id="P16.2">
         <button class="code sentence-code" data-copy="P16.2" title="Copy P16.2">P16.2</button>
-        <div class="sentence-text">Current design pipelines therefore repurpose co-folding models through three main routes conditioned on a target structure (Fig 2).</div>
+        <div class="sentence-text">Generating that binder sequence, together with its bound structure, is the central challenge of de novo design.</div>
       </div>
       <div class="sentence-row" id="P16.3">
         <button class="code sentence-code" data-copy="P16.3" title="Copy P16.3">P16.3</button>
-        <div class="sentence-text">The first sketches a complementary three-dimensional binder shape against the target and then uses a separate sequence-design model to pick amino acids that fold into that shape (inverse folding).</div>
+        <div class="sentence-text">Current workflows address this along a clear progression in how tightly they integrate with the folding architectures of Section 1 (Fig 2).</div>
       </div>
       <div class="sentence-row" id="P16.4">
         <button class="code sentence-code" data-copy="P16.4" title="Copy P16.4">P16.4</button>
-        <div class="sentence-text">The second trains one unified network to generate atomic coordinates and amino-acid identities simultaneously.</div>
+        <div class="sentence-text">The first separates structure generation from sequence design and invokes a co-folder only at the end to verify the result; the second adapts a two-stage all-atom co-folder to generate structure and sequence jointly; and the third keeps an unmodified co-folder fixed and backpropagates binding errors through it to navigate sequence space directly.</div>
       </div>
       <div class="sentence-row" id="P16.5">
         <button class="code sentence-code" data-copy="P16.5" title="Copy P16.5">P16.5</button>
-        <div class="sentence-text">The third keeps a trained structure predictor frozen and iteratively adjusts an initially random binder sequence until the predicted complex scores as tightly folded and bound (gradient-based optimization).</div>
-      </div>
-      <div class="sentence-row" id="P16.6">
-        <button class="code sentence-code" data-copy="P16.6" title="Copy P16.6">P16.6</button>
-        <div class="sentence-text">All three routes feed into refolding-based filtering to score and select candidates for wet-lab testing, as summarized in Table 1.</div>
+        <div class="sentence-text">All three families rely on computational filtering to narrow candidate pools before wet-lab testing.</div>
       </div>
       </div>
     </article>
-    <div class="manuscript-subsection" id="2-design-workflows-turning-predictors-into-binder-generators-structure-generation-with-inverse-folding">
+    <div class="manuscript-subsection" id="2-generative-workflows-for-de-novo-binder-design-structure-generation-with-inverse-folding">
       <h3>Structure generation with inverse folding</h3>
     <article class="paragraph-block" id="P17">
       <header class="paragraph-header">
@@ -927,40 +923,40 @@
           <button class="code para-code" data-copy="P17" title="Copy P17">P17</button>
           
         </div>
-        <span class="para-meta">8 sentences &middot; ~179 words</span>
+        <span class="para-meta">8 sentences &middot; ~205 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P17.1">
         <button class="code sentence-code" data-copy="P17.1" title="Copy P17.1">P17.1</button>
-        <div class="sentence-text">The most widely adopted binder-design pipeline decouples geometry generation from sequence assignment, operating without backpropagation during design.</div>
+        <div class="sentence-text">The most modular workflow separates 3D shape creation from sequence design, stepping outside the evolutionary folding pipeline during generation.</div>
       </div>
       <div class="sentence-row" id="P17.2">
         <button class="code sentence-code" data-copy="P17.2" title="Copy P17.2">P17.2</button>
-        <div class="sentence-text">RFdiffusion popularized this generate-and-filter workflow by fine-tuning RoseTTAFold predictor weights to denoise three-dimensional residue frames against a fixed target protein, relying on RoseTTAFold&#x27;s coordinate track to condition on its structure <span class="cite">[@rfdiffusion]</span>.</div>
+        <div class="sentence-text">In the initial step, a dedicated diffusion model builds a sequence-free binder geometry out of noise against a fixed target structure.</div>
       </div>
       <div class="sentence-row" id="P17.3">
         <button class="code sentence-code" data-copy="P17.3" title="Copy P17.3">P17.3</button>
-        <div class="sentence-text">Because the model outputs only a sequence-free backbone, an inverse-folding network such as ProteinMPNN next assigns compatible amino-acid sequences to the generated geometry <span class="cite">[@proteinmpnn]</span>.</div>
+        <div class="sentence-text">RFdiffusion established this approach by fine-tuning early three-track RoseTTAFold, whose native 3D coordinate track could accept target geometry as input to denoise binder backbones <span class="cite">[@rfdiffusion]</span>.</div>
       </div>
       <div class="sentence-row" id="P17.4">
         <button class="code sentence-code" data-copy="P17.4" title="Copy P17.4">P17.4</button>
-        <div class="sentence-text">Candidates are then refolded in complex with the target using AlphaFold-Multimer or chain-break-adapted AlphaFold2 and triaged on confidence and self-consistency thresholds <span class="cite">[@rfdiffusion]</span>.</div>
+        <div class="sentence-text">RFdiffusion3 later trained a standalone all-atom diffusion network, modeled on AlphaFold3&#x27;s coordinate module, on structural data for faster generation over broader chemistries <span class="cite">[@rfdiffusion3]</span>.</div>
       </div>
       <div class="sentence-row" id="P17.5">
         <button class="code sentence-code" data-copy="P17.5" title="Copy P17.5">P17.5</button>
-        <div class="sentence-text">AlphaProteo illustrates typical cutoffs by requiring an interchain predicted aligned error (iPAE) below 10 Å, a binder-aligned RMSD below 1 Å, and a per-residue confidence (pLDDT) above 80 <span class="cite">[@alphaproteo]</span>.</div>
+        <div class="sentence-text">Next, a separate inverse-folding graph neural network inspects the generated coordinates and predicts amino-acid sequences expected to stabilize that fold and interface, most commonly ProteinMPNN for proteins <span class="cite">[@proteinmpnn]</span> or LigandMPNN when non-protein atoms such as ligands or metal ions sit at the binding site <span class="cite">[@ligandmpnn]</span>.</div>
       </div>
       <div class="sentence-row" id="P17.6">
         <button class="code sentence-code" data-copy="P17.6" title="Copy P17.6">P17.6</button>
-        <div class="sentence-text">Clearing these computational filters does not guarantee wet-lab success.</div>
+        <div class="sentence-text">Only in the third step do co-folding predictors enter: each proposed sequence is refolded together with the target to check whether it reproduces the designed complex <span class="cite">[@rfdiffusion]</span>.</div>
       </div>
       <div class="sentence-row" id="P17.7">
         <button class="code sentence-code" data-copy="P17.7" title="Copy P17.7">P17.7</button>
-        <div class="sentence-text">As the ProteinMPNN authors noted, high native sequence recovery on offline fixed-backbone benchmarks does not necessarily predict whether a designed sequence will fold accurately <span class="cite">[@proteinmpnn]</span>.</div>
+        <div class="sentence-text">Candidate pools are triaged on predicted interface error, structural agreement with the generated shape, and local confidence.</div>
       </div>
       <div class="sentence-row" id="P17.8">
         <button class="code sentence-code" data-copy="P17.8" title="Copy P17.8">P17.8</button>
-        <div class="sentence-text">Likewise, the in silico success rates frequently quoted for backbone generators measure self-consistency with a refolding predictor, not experimental target engagement <span class="cite">[@rfdiffusion]</span>.</div>
+        <div class="sentence-text">AlphaProteo illustrates typical cutoffs by requiring an interchain predicted aligned error (iPAE) below 10 Å, a binder-aligned RMSD below 1 Å, and a per-residue confidence (pLDDT) above 80 <span class="cite">[@alphaproteo]</span>.</div>
       </div>
       </div>
     </article>
@@ -971,37 +967,29 @@
           <button class="code para-code" data-copy="P18" title="Copy P18">P18</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~180 words</span>
+        <span class="para-meta">4 sentences &middot; ~100 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P18.1">
         <button class="code sentence-code" data-copy="P18.1" title="Copy P18.1">P18.1</button>
-        <div class="sentence-text">Targeted architectural modifications extend this decoupled workflow to new modalities and scales.</div>
+        <div class="sentence-text">This modular separation lets the pipeline adapt readily to specialized formats.</div>
       </div>
       <div class="sentence-row" id="P18.2">
         <button class="code sentence-code" data-copy="P18.2" title="Copy P18.2">P18.2</button>
-        <div class="sentence-text">RFdiffusion3 moved away from fine-tuning a RoseTTAFold predictor altogether, instead pre-training a compact 168-million-parameter all-atom transformer U-Net modeled on AlphaFold3&#x27;s diffusion module using PDB structures and AlphaFold2-predicted models <span class="cite">[@rfdiffusion3]</span>.</div>
+        <div class="sentence-text">For head-to-tail macrocycles, RFpeptides adds cyclic positional encodings to RFdiffusion and RoseTTAFold2; paired with inverse folding and cyclic AlphaFold2 (AfCycDesign) filtering, it recovered crystal-structure-verified binders from fewer than 20 synthesized peptides per target <span class="cite">[@rfpeptides; @afcycdesign]</span>.</div>
       </div>
       <div class="sentence-row" id="P18.3">
         <button class="code sentence-code" data-copy="P18.3" title="Copy P18.3">P18.3</button>
-        <div class="sentence-text">By trimming its Pairformer trunk from 48 to 2 layers and sampling in 100 steps, RFdiffusion3 runs roughly an order of magnitude faster than earlier releases and pairs with LigandMPNN in place of ProteinMPNN whenever non-protein atoms such as ligands, nucleic acids, or metal ions are present <span class="cite">[@rfdiffusion3; @ligandmpnn]</span>.</div>
+        <div class="sentence-text">Other variants adapt backbone diffusion for antibody loops or swap in alternative sequence designers (Table 1).</div>
       </div>
       <div class="sentence-row" id="P18.4">
         <button class="code sentence-code" data-copy="P18.4" title="Copy P18.4">P18.4</button>
-        <div class="sentence-text">For specialized topologies like head-to-tail macrocycles, RFpeptides adds a cyclic relative positional encoding to RFdiffusion and RoseTTAFold2 <span class="cite">[@rfpeptides]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P18.5">
-        <button class="code sentence-code" data-copy="P18.5" title="Copy P18.5">P18.5</button>
-        <div class="sentence-text">After inverse folding and filtering with cyclic AlphaFold2 (AfCycDesign) <span class="cite">[@afcycdesign]</span>, RFpeptides yielded binders against all four targets from fewer than 20 synthesized peptides per target, supported by experimental crystal structures <span class="cite">[@rfpeptides]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P18.6">
-        <button class="code sentence-code" data-copy="P18.6" title="Copy P18.6">P18.6</button>
-        <div class="sentence-text">Related variants in Table 1 explore alternative inverse-folding architectures in AlphaDesign <span class="cite">[@alphadesign]</span>, adapt backbone generation for antibody loops in RFantibody <span class="cite">[@rfantibody]</span>, replace frame representations with Cartesian diffusion transformers in PXDesign-d <span class="cite">[@pxdesign]</span>, or adopt ODE flow matching for backbone generation in PPIFlow <span class="cite">[@ppiflow]</span>.</div>
+        <div class="sentence-text">Separating geometry from sequence carries an inherent handoff limitation: high sequence recovery on fixed-backbone benchmarks does not guarantee that a designed sequence will fold accurately <span class="cite">[@proteinmpnn]</span>, and refolding pass rates measure self-consistency with a predictor, not experimental binding <span class="cite">[@rfdiffusion]</span>.</div>
       </div>
       </div>
     </article>
     </div>
-    <div class="manuscript-subsection" id="2-design-workflows-turning-predictors-into-binder-generators-unified-prediction-and-design-all-atom-models">
+    <div class="manuscript-subsection" id="2-generative-workflows-for-de-novo-binder-design-unified-prediction-and-design-all-atom-models">
       <h3>Unified prediction-and-design all-atom models</h3>
     <article class="paragraph-block" id="P19">
       <header class="paragraph-header">
@@ -1010,32 +998,32 @@
           <button class="code para-code" data-copy="P19" title="Copy P19">P19</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~144 words</span>
+        <span class="para-meta">6 sentences &middot; ~184 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P19.1">
         <button class="code sentence-code" data-copy="P19.1" title="Copy P19.1">P19.1</button>
-        <div class="sentence-text">A second workflow eliminates the handoff between geometry generators and inverse-folding models by training a single all-atom diffusion network jointly for structure prediction and de novo sequence–structure generation.</div>
+        <div class="sentence-text">The second workflow eliminates the handoff between shape generation and inverse folding by adapting Section 1&#x27;s two-stage all-atom co-folding architecture for design.</div>
       </div>
       <div class="sentence-row" id="P19.2">
         <button class="code sentence-code" data-copy="P19.2" title="Copy P19.2">P19.2</button>
-        <div class="sentence-text">BoltzGen exemplifies this unified approach under a fully reproducible MIT release providing model weights, training code, and datasets <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">A single network combining a Pairformer trunk and an all-atom diffusion module is trained jointly to fold complexes and to generate a masked binder chain&#x27;s structure and sequence together.</div>
       </div>
       <div class="sentence-row" id="P19.3">
         <button class="code sentence-code" data-copy="P19.3" title="Copy P19.3">P19.3</button>
-        <div class="sentence-text">Conditioned on a target, BoltzGen simultaneously generates atomic coordinates and amino-acid identities for masked binder chains, covering peptides, minibinders, and nanobodies, though full-antibody design was not demonstrated <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">Doing both inside an all-atom diffuser creates a representation problem: different amino acids carry different numbers of atoms, and diffusion operates on continuous 3D coordinates, not discrete sequence labels.</div>
       </div>
       <div class="sentence-row" id="P19.4">
         <button class="code sentence-code" data-copy="P19.4" title="Copy P19.4">P19.4</button>
-        <div class="sentence-text">It matches the structure-prediction accuracy of Boltz-2 on the same benchmark test set, yet its design pipeline relies on Boltz-2 to refold and filter generated candidates <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">BoltzGen solves this by assigning every masked residue a fixed set of 14 heavy atoms (four backbone atoms plus ten extra slots, matching tryptophan, the largest amino acid) <span class="cite">[@boltzgen]</span>.</div>
       </div>
       <div class="sentence-row" id="P19.5">
         <button class="code sentence-code" data-copy="P19.5" title="Copy P19.5">P19.5</button>
-        <div class="sentence-text">Commercial systems such as Chai-2 and Latent-X may use related co-design strategies internally, but their generative architectures remain undisclosed <span class="cite">[@chai2; @latentx1; @latentx2]</span>.</div>
+        <div class="sentence-text">During denoising, the network builds the chosen side chain and stacks the unused atoms onto specific backbone atoms in a unique pattern for each amino acid (for example, three on the backbone nitrogen and four on the oxygen encode threonine, leaving three for its side chain) <span class="cite">[@boltzgen]</span>.</div>
       </div>
       <div class="sentence-row" id="P19.6">
         <button class="code sentence-code" data-copy="P19.6" title="Copy P19.6">P19.6</button>
-        <div class="sentence-text">BoltzGen therefore stands as the clearest open representative of this class, while its successor BoltzProt-1 is offered through a commercial API <span class="cite">[@boltzprot1]</span>.</div>
+        <div class="sentence-text">Decoding the sequence then reduces to counting the stacked atoms at each backbone site and discarding them, keeping structure prediction and design inside a single continuous diffusion process.</div>
       </div>
       </div>
     </article>
@@ -1046,25 +1034,29 @@
           <button class="code para-code" data-copy="P20" title="Copy P20">P20</button>
           
         </div>
-        <span class="para-meta">3 sentences &middot; ~80 words</span>
+        <span class="para-meta">4 sentences &middot; ~125 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P20.1">
         <button class="code sentence-code" data-copy="P20.1" title="Copy P20.1">P20.1</button>
-        <div class="sentence-text">Joint all-atom training also exposes how generative diffusion models memorize biases in the Protein Data Bank.</div>
+        <div class="sentence-text">BoltzGen, released openly under an MIT license with weights, training code, and datasets, co-designs peptides, minibinders, and nanobodies (excluding full antibodies) and matches Boltz-2 in structure prediction, yet its pipeline still uses that companion co-folder afterward to refold and filter candidates <span class="cite">[@boltzgen]</span>.</div>
       </div>
       <div class="sentence-row" id="P20.2">
         <button class="code sentence-code" data-copy="P20.2" title="Copy P20.2">P20.2</button>
-        <div class="sentence-text">The BoltzGen authors documented that at designed binder lengths between 73 and 76 residues, structural diversity collapses as the model overwhelmingly samples ubiquitin, an artifact traced to more than 900 ubiquitin entries in the PDB <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">Joint diffusion training also exposes how generative models memorize biases in structural databases: at binder lengths of 73 to 76 residues, BoltzGen&#x27;s diversity collapses onto ubiquitin, an artifact traced to more than 900 ubiquitin entries in the Protein Data Bank <span class="cite">[@boltzgen]</span>.</div>
       </div>
       <div class="sentence-row" id="P20.3">
         <button class="code sentence-code" data-copy="P20.3" title="Copy P20.3">P20.3</button>
-        <div class="sentence-text">More broadly, the authors caution that even unified all-atom design is neither &quot;zero-shot&quot; nor &quot;plug-and-play&quot; in practice, recommending manual inspection and iterative reruns over unexamined automated selection <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">Its authors accordingly caution that even unified generation is neither zero-shot nor plug-and-play, recommending manual inspection and iterative reruns <span class="cite">[@boltzgen]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P20.4">
+        <button class="code sentence-code" data-copy="P20.4" title="Copy P20.4">P20.4</button>
+        <div class="sentence-text">Commercial platforms such as Chai-2, Latent-X, and BoltzProt-1 may use related co-design strategies internally, though their generative architectures are undisclosed (Table 1).</div>
       </div>
       </div>
     </article>
     </div>
-    <div class="manuscript-subsection" id="2-design-workflows-turning-predictors-into-binder-generators-gradient-based-sequence-optimization">
+    <div class="manuscript-subsection" id="2-generative-workflows-for-de-novo-binder-design-gradient-based-sequence-optimization">
       <h3>Gradient-based sequence optimization</h3>
     <article class="paragraph-block" id="P21">
       <header class="paragraph-header">
@@ -1073,28 +1065,28 @@
           <button class="code para-code" data-copy="P21" title="Copy P21">P21</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~136 words</span>
+        <span class="para-meta">5 sentences &middot; ~139 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P21.1">
         <button class="code sentence-code" data-copy="P21.1" title="Copy P21.1">P21.1</button>
-        <div class="sentence-text">The third workflow turns a frozen structure predictor into a generator via gradient descent, often termed hallucination or model inversion.</div>
+        <div class="sentence-text">The third and most tightly coupled workflow trains no generative model at all.</div>
       </div>
       <div class="sentence-row" id="P21.2">
         <button class="code sentence-code" data-copy="P21.2" title="Copy P21.2">P21.2</button>
-        <div class="sentence-text">Because discrete residue identities cannot be differentiated, the binder sequence is relaxed into a continuous probability distribution over the 20 amino acids at each of <em>L</em> positions, represented as an <em>L</em> × 20 weight matrix.</div>
+        <div class="sentence-text">It takes an unmodified co-folder with fixed weights and turns backpropagation onto the input itself to navigate sequence space, a strategy often termed hallucination or model inversion.</div>
       </div>
       <div class="sentence-row" id="P21.3">
         <button class="code sentence-code" data-copy="P21.3" title="Copy P21.3">P21.3</button>
-        <div class="sentence-text">At each optimization step, this soft sequence is passed alongside the target through the differentiable predictor to compute a design loss favoring confident folding and tight interchain contacts.</div>
+        <div class="sentence-text">Instead of updating model parameters against an experimental structure as in training, errors from a design objective favoring confident binder folding and tight target contacts flow backward through the fixed network to update the binder sequence.</div>
       </div>
       <div class="sentence-row" id="P21.4">
         <button class="code sentence-code" data-copy="P21.4" title="Copy P21.4">P21.4</button>
-        <div class="sentence-text">Gradients of that loss flow backward through the network to update the sequence weights, nudging each position toward amino acids that improve the predicted complex.</div>
+        <div class="sentence-text">Discrete amino-acid letters cannot be differentiated directly, so the binder is represented during optimization as a soft <em>L</em> × 20 matrix of amino-acid probabilities at each of <em>L</em> positions.</div>
       </div>
       <div class="sentence-row" id="P21.5">
         <button class="code sentence-code" data-copy="P21.5" title="Copy P21.5">P21.5</button>
-        <div class="sentence-text">To obtain a discrete sequence, a temperature-annealing schedule gradually sharpens these distributions over iterations until each position commits to a one-hot residue, a strategy popularized by ColabDesign <span class="cite">[@colabdesign]</span>.</div>
+        <div class="sentence-text">Passing this soft sequence alongside the target through the co-folder iteratively updates the <em>L</em> × 20 weights until a temperature-annealing schedule sharpens each position into a discrete sequence, an approach popularized by ColabDesign <span class="cite">[@colabdesign]</span>.</div>
       </div>
       </div>
     </article>
@@ -1105,36 +1097,24 @@
           <button class="code para-code" data-copy="P22" title="Copy P22">P22</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~194 words</span>
+        <span class="para-meta">4 sentences &middot; ~94 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P22.1">
         <button class="code sentence-code" data-copy="P22.1" title="Copy P22.1">P22.1</button>
-        <div class="sentence-text">When the predictor uses a single-pass IPA regression module, gradients propagate cleanly from predicted three-dimensional coordinates and confidence heads back to the input sequence <span class="cite">[@alphafold2]</span>.</div>
+        <div class="sentence-text">With gradients flowing directly through the co-folder, its underlying architecture dictates how optimization operates.</div>
       </div>
       <div class="sentence-row" id="P22.2">
         <button class="code sentence-code" data-copy="P22.2" title="Copy P22.2">P22.2</button>
-        <div class="sentence-text">BindCraft exploits this full-network differentiability in AlphaFold-Multimer, cycling randomly among its five independently trained models between iterations to curb overfitting <span class="cite">[@bindcraft]</span>.</div>
+        <div class="sentence-text">On single-pass IPA predictors, coordinate and confidence errors flow straight back to the binder sequence <span class="cite">[@alphafold2]</span>.</div>
       </div>
       <div class="sentence-row" id="P22.3">
         <button class="code sentence-code" data-copy="P22.3" title="Copy P22.3">P22.3</button>
-        <div class="sentence-text">It sharpens the binder sequence over four stages, annealing continuous amino-acid weights into discrete residues with a straight-through step that sends one-hot sequences forward and continuous gradients backward, before a final mutation-refinement step <span class="cite">[@bindcraft]</span>.</div>
+        <div class="sentence-text">BindCraft builds on this end-to-end path in AlphaFold-Multimer, cycling among parameter sets to curb overfitting, repredicting the target at every step to permit induced-fit rearrangements, and redesigning non-interface surfaces with a ProteinMPNN variant for solubility <span class="cite">[@bindcraft]</span>.</div>
       </div>
       <div class="sentence-row" id="P22.4">
         <button class="code sentence-code" data-copy="P22.4" title="Copy P22.4">P22.4</button>
-        <div class="sentence-text">A ProteinMPNN variant then redesigns non-interface residues to improve stability and solubility <span class="cite">[@bindcraft]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P22.5">
-        <button class="code sentence-code" data-copy="P22.5" title="Copy P22.5">P22.5</button>
-        <div class="sentence-text">A notable mechanistic feature of BindCraft is that it repredicts the target structure at every optimization step, permitting induced-fit rearrangements ranging from 0.5 to 5.5 Å Cα RMSD <span class="cite">[@bindcraft]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P22.6">
-        <button class="code sentence-code" data-copy="P22.6" title="Copy P22.6">P22.6</button>
-        <div class="sentence-text">For cyclic peptides, AfCycDesign applies a cyclic relative positional offset to AlphaFold2&#x27;s peptide chain while keeping the target linear, yielding eight monomer crystal structures within 1.0 Å of design, though its MDM2 and Keap1 binders relied on motif grafting rather than de novo hallucination <span class="cite">[@afcycdesign]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P22.7">
-        <button class="code sentence-code" data-copy="P22.7" title="Copy P22.7">P22.7</button>
-        <div class="sentence-text">However, both BindCraft and AfCycDesign rely on MSA-trained AlphaFold2 models for invented binder chains that lack evolutionary alignments, forcing optimization into the predictor&#x27;s weakest, MSA-free regime <span class="cite">[@alphafold2; @bindcraft; @afcycdesign]</span>.</div>
+        <div class="sentence-text">Both BindCraft and the macrocycle tool AfCycDesign <span class="cite">[@afcycdesign]</span> still depend on MSA-trained AlphaFold2 for synthetic chains with no natural homologs, pushing optimization into the predictor&#x27;s weakest single-sequence regime <span class="cite">[@alphafold2]</span>.</div>
       </div>
       </div>
     </article>
@@ -1145,36 +1125,28 @@
           <button class="code para-code" data-copy="P23" title="Copy P23">P23</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~157 words</span>
+        <span class="para-meta">5 sentences &middot; ~103 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P23.1">
         <button class="code sentence-code" data-copy="P23.1" title="Copy P23.1">P23.1</button>
-        <div class="sentence-text">Adapting gradient optimization to diffusion-based co-folders requires circumventing the cost of differentiating through hundreds of denoising steps <span class="cite">[@boltzdesign1]</span>.</div>
+        <div class="sentence-text">All-atom diffusion co-folders pose a different constraint, because backpropagating coordinate errors through hundreds of denoising steps is computationally impractical <span class="cite">[@boltzdesign1]</span>.</div>
       </div>
       <div class="sentence-row" id="P23.2">
         <button class="code sentence-code" data-copy="P23.2" title="Copy P23.2">P23.2</button>
-        <div class="sentence-text">Two solutions have proved effective.</div>
+        <div class="sentence-text">Two solutions work around this bottleneck.</div>
       </div>
       <div class="sentence-row" id="P23.3">
         <button class="code sentence-code" data-copy="P23.3" title="Copy P23.3">P23.3</button>
-        <div class="sentence-text">The first computes gradients exclusively from the differentiable trunk&#x27;s distogram and confidence heads while placing a stop-gradient on the diffusion module to block backpropagation through iterative denoising.</div>
+        <div class="sentence-text">The first stops gradients before diffusion and optimizes solely through the single-pass Stage 1 distogram and confidence heads.</div>
       </div>
       <div class="sentence-row" id="P23.4">
         <button class="code sentence-code" data-copy="P23.4" title="Copy P23.4">P23.4</button>
-        <div class="sentence-text">BoltzDesign1 applies this strategy to Boltz-1&#x27;s 64-bin Pairformer distogram, optimizing the pairwise distance distribution from which diffusion samples; on 212 BindCraft binders, Pairformer contacts recovered reference interface contacts on 76% of designs <span class="cite">[@boltzdesign1]</span>.</div>
+        <div class="sentence-text">BoltzDesign1 applies this path to Boltz-1&#x27;s Pairformer <span class="cite">[@boltzdesign1]</span>, and ESMFold2 runs the same distogram-gradient strategy natively through its differentiable PLM trunk, invoking diffusion only at the end to score interface predicted TM-score (ipTM) <span class="cite">[@esmc]</span>.</div>
       </div>
       <div class="sentence-row" id="P23.5">
         <button class="code sentence-code" data-copy="P23.5" title="Copy P23.5">P23.5</button>
-        <div class="sentence-text">ESMFold2 applies the same distogram-gradient strategy through its native single-sequence PLM trunk, invoking the diffusion and confidence modules only at the end to score interface predicted TM-score (ipTM) <span class="cite">[@esmc]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P23.6">
-        <button class="code sentence-code" data-copy="P23.6" title="Copy P23.6">P23.6</button>
-        <div class="sentence-text">The second solution preserves coordinate-level backpropagation by replacing iterative diffusion with a few-step deterministic decoder.</div>
-      </div>
-      <div class="sentence-row" id="P23.7">
-        <button class="code sentence-code" data-copy="P23.7" title="Copy P23.7">P23.7</button>
-        <div class="sentence-text">Built on the open AlphaFold3-style predictor Protenix, PXDesign-h substitutes a differentiable two-step ODE sampler for its 200-step diffusion module and optimizes against five ensemble models resampled at each step <span class="cite">[@pxdesign]</span>.</div>
+        <div class="sentence-text">The second solution replaces multi-step diffusion with a differentiable few-step ODE decoder to restore coordinate-level backpropagation, as implemented in PXDesign-h on top of Protenix <span class="cite">[@pxdesign]</span>.</div>
       </div>
       </div>
     </article>
@@ -1185,36 +1157,28 @@
           <button class="code para-code" data-copy="P24" title="Copy P24">P24</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~142 words</span>
+        <span class="para-meta">5 sentences &middot; ~120 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P24.1">
         <button class="code sentence-code" data-copy="P24.1" title="Copy P24.1">P24.1</button>
-        <div class="sentence-text">Optimizing a sequence solely for high predicted confidence can produce unnatural amino-acid compositions that exploit a single predictor&#x27;s blind spots rather than genuinely folding and binding.</div>
+        <div class="sentence-text">Optimizing purely for predicted structural confidence can still drive sequences into unnatural compositions that exploit a predictor&#x27;s blind spots instead of genuinely folding and binding.</div>
       </div>
       <div class="sentence-row" id="P24.2">
         <button class="code sentence-code" data-copy="P24.2" title="Copy P24.2">P24.2</button>
-        <div class="sentence-text">To prevent such adversarial designs, recent gradient methods add language-model priors or restrict search to discrete mutations.</div>
+        <div class="sentence-text">Recent methods prevent this drift in two ways.</div>
       </div>
       <div class="sentence-row" id="P24.3">
         <button class="code sentence-code" data-copy="P24.3" title="Copy P24.3">P24.3</button>
-        <div class="sentence-text">Native PLM trunks such as ESMC guide designed sequences toward natural protein statistics during backpropagation <span class="cite">[@esmc]</span>.</div>
+        <div class="sentence-text">Language-model priors steer designs toward natural protein statistics, either intrinsically inside a PLM trunk such as ESMC <span class="cite">[@esmc]</span> or through external language models paired with MSA predictors, as in Germinal (live antibody language-model gradients) <span class="cite">[@germinal]</span> and mBER (fixed ESM-2 preferences) <span class="cite">[@mber]</span>.</div>
       </div>
       <div class="sentence-row" id="P24.4">
         <button class="code sentence-code" data-copy="P24.4" title="Copy P24.4">P24.4</button>
-        <div class="sentence-text">For MSA-based predictors, external language models can provide a similar guardrail: Germinal combines live gradients from an antibody language model (IgLM) and AlphaFold-Multimer <span class="cite">[@germinal]</span>, whereas mBER incorporates fixed sequence preferences from ESM-2 <span class="cite">[@mber]</span>.</div>
+        <div class="sentence-text">RFOptimization avoids continuous relaxation altogether, using RoseTTAFold3 gradients only to propose discrete single-point mutations cross-checked by Boltz refolding, LigandMPNN resampling, and held-out AlphaFold3 verification <span class="cite">[@rfoptimization]</span>.</div>
       </div>
       <div class="sentence-row" id="P24.5">
         <button class="code sentence-code" data-copy="P24.5" title="Copy P24.5">P24.5</button>
-        <div class="sentence-text">Taking a complementary route, RFOptimization avoids continuous sequence relaxation altogether <span class="cite">[@rfoptimization]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P24.6">
-        <button class="code sentence-code" data-copy="P24.6" title="Copy P24.6">P24.6</button>
-        <div class="sentence-text">It keeps sequences strictly discrete, using RoseTTAFold3 gradients only to propose single-point mutations that are accepted or rejected iteratively.</div>
-      </div>
-      <div class="sentence-row" id="P24.7">
-        <button class="code sentence-code" data-copy="P24.7" title="Copy P24.7">P24.7</button>
-        <div class="sentence-text">To curb predictor-specific overfitting, it interleaves Boltz refolding with LigandMPNN resampling while holding out AlphaFold3 as an independent check <span class="cite">[@rfoptimization]</span>.</div>
+        <div class="sentence-text">Table 1 catalogs representative open and commercial systems from all three workflow families, comparing their evolutionary inputs, coordinate formalisms, supported modalities, and openness.</div>
       </div>
       </div>
     </article>
