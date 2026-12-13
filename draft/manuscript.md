@@ -567,9 +567,9 @@ whether those outputs yield viable leads and reduce clinical failure
 [@bender_perspective]. Public databases already contain more than $10^6$
 bioactive small molecules compared with roughly $10^3$ marketed drugs, a
 reminder that confirming target binding in a biophysical assay is only the first
-step toward a viable peptide or protein therapeutic [@bender_perspective].
+step toward a peptide or protein therapeutic [@bender_perspective].
 
-Clinical viability simultaneously demands high expression, solubility, thermal
+Clinical translation simultaneously demands high expression, solubility, thermal
 stability, low self-association, minimal immunogenicity, suitable
 pharmacokinetics, and the intended functional modulation beyond passive binding
 [@bender_perspective; @latentx2]. The blinded AIntibody challenge offered a
@@ -579,20 +579,20 @@ the competition (2.9 pM) failed to elute from a hydrophobic interaction
 chromatography (HIC) column, indicating poor developability [@aintibody].
 Despite these requirements, nearly all open generative frameworks optimize and
 filter exclusively for predicted binding geometry, leaving developability and
-immunogenicity to downstream screening. Early results from closed platforms
-suggest that joint optimization of binding and drug-like properties is
-achievable. For example, Latent-X2 reports de novo macrocycles and antibodies
-whose developability and low-immunogenicity profiles match or exceed approved
-therapeutics, including binders on 9 of 18 antibody targets down to 26.2 pM
-[@latentx2]. Yet because its architecture is withheld, independent researchers
-cannot examine how those competing objectives are balanced [@latentx2].
+immunogenicity to downstream screening.
 
-Beyond co-optimizing these properties inside de novo generators, binder
-discovery does not have to start solely from a blank slate. Studying natural
-peptides offers a complementary source of starting points, because evolution has
-already selected them to modulate biological pathways inside living cells. For
-example, the majority of the viral peptide–host protein interfaces involve
-targets of known disease relevance [@vinland].
+Early results from closed platforms suggest that joint optimization of binding
+and drug-like properties is achievable. Latent-X2, for instance, reports de novo
+macrocycles and antibodies whose developability and low-immunogenicity profiles
+match or exceed approved therapeutics, including binders on 9 of 18 antibody
+targets down to 26.2 pM [@latentx2]. Its architecture is withheld, so
+independent researchers cannot examine how those competing objectives are
+balanced [@latentx2]. Beyond co-optimizing these properties inside de novo
+generators, binder discovery does not have to start solely from a blank slate.
+Studying natural peptides offers a complementary source of starting points,
+because evolution has already selected them to modulate biological pathways
+inside living cells. For example, the majority of the viral peptide–host protein
+interfaces involve targets of known disease relevance [@vinland].
 
 ### Quantitative protein–protein affinity prediction
 
@@ -604,15 +604,15 @@ instead of calibrated free-energy estimators, so they cannot separate weak
 micromolar hits from nanomolar leads or guide affinity-maturing mutations.
 BindCraft notes that AlphaFold2 ipTM separates binders from nonbinders without
 predicting how tightly they bind [@bindcraft]. The same bottleneck appeared
-among computational methods in the blinded AIntibody challenge, where only 1 of
-26 participating groups outperformed random selection when ranking closely
-related antibody clones sharing the same CDR-H3 loop by binding strength
-[@aintibody]. Dedicated affinity-prediction modules added onto co-folding
-models, such as Boltz-2's affinity head, have so far succeeded on small-molecule
-free-energy benchmarks, but they are trained exclusively on single-protein
-ligand assays and do not apply to multimeric protein–protein interactions
-[@boltz2]. Consequently, potency ranking and affinity maturation continue to
-depend on experimental kinetics after design.
+among computational methods in the AIntibody challenge, where only 1 of 26
+participating groups outperformed random selection when ranking closely related
+antibody clones sharing the same CDR-H3 loop by binding strength [@aintibody].
+Dedicated affinity-prediction modules added onto co-folding models, such as
+Boltz-2's affinity head, have so far succeeded on small-molecule free-energy
+benchmarks, but they are trained exclusively on single-protein ligand assays and
+do not apply to multimeric protein–protein interactions [@boltz2]. Consequently,
+potency ranking and affinity maturation continue to depend on experimental
+kinetics after design.
 
 ### Targets without experimental structures and conformational dynamics
 
@@ -621,14 +621,15 @@ structures and struggle with flexible, uncharacterized, or intrinsically
 disordered proteins. Nearly all successful wet-lab campaigns so far have started
 from an experimental crystal or cryo-electron microscopy structure of the target
 protein, or from a well-folded predicted domain \[@rfdiffusion; @bindcraft;
-@rfpeptides; @latentx1\]. Where no experimental structure exists, reviewed
-pipelines design directly against predicted target models instead of pursuing
-upstream routes such as stabilizing mutants for crystallization. How reliably
-that approach works is largely untested, a caveat Germinal raised after
-designing against AlphaFold3 predictions [@germinal]. Flexible loops and
-intrinsically disordered regions pose a deeper challenge because they lack a
-single fixed conformation in solution, whereas PDB-trained co-folders produce
-static snapshots and can hallucinate artificial secondary structure in
+@rfpeptides; @latentx1\]. Where no experimental structure exists, current
+pipelines typically design directly against predicted target models, though how
+reliably this works is largely untested, a caveat Germinal raised after
+designing against AlphaFold3 predictions [@germinal]. In such cases, engineering
+stabilized target mutants to enable experimental structure determination can
+serve as a practical upstream step before launching a binder campaign. Flexible
+loops and intrinsically disordered regions pose a deeper challenge because they
+lack a single fixed conformation in solution, whereas PDB-trained co-folders
+produce static snapshots and can hallucinate artificial secondary structure in
 unstructured stretches unless mitigated during training [@alphafold3]. Recent
 campaigns have begun targeting flexible extracellular loops on G protein-coupled
 receptors (GPCRs) [@protenix_v2] and disordered regions of proteins such as
@@ -650,18 +651,18 @@ on disconnected, self-selected campaigns. Independent replication of entire
 campaigns is rare, with AlphaProteo's re-testing of RFdiffusion's full panels as
 a notable exception [@alphaproteo; @rfdiffusion], and retrospective
 meta-analyses such as Overath et al. standardize computational scoring without
-removing assay heterogeneity among source studies [@overath_meta]. The blinded
-AIntibody challenge proved that unified wet-lab benchmarking involving 29
-organizations is feasible, combining uniform affinity kinetics with a five-assay
-developability panel [@aintibody]. However, that benchmark was narrow in scope,
-testing library-conditioned antibody optimization against the well-characterized
+removing assay heterogeneity among source studies [@overath_meta]. The AIntibody
+challenge proved that unified wet-lab benchmarking involving 29 organizations is
+feasible, combining uniform affinity kinetics with a five-assay developability
+panel [@aintibody]. However, that benchmark was narrow in scope, testing
+library-conditioned antibody optimization against the well-characterized
 SARS-CoV-2 receptor-binding domain rather than target-conditioned de novo design
-spanning diverse modalities [@aintibody]. Extending multi-group blinded
-prospective evaluation to novel targets and uncurated epitopes for peptides,
-minibinders, and antibodies, with full reporting of ordered constructs,
-independent binding confirmation, measured affinities, and developability
-profiling, will shift evaluation from raw screening hit rates toward outcomes
-that matter for lead discovery.
+spanning diverse modalities [@aintibody]. Extending blinded, multi-group
+prospective testing to novel targets and uncurated epitopes for peptides,
+minibinders, and antibodies is the logical next step. Pairing those trials with
+full reporting of ordered constructs, orthogonal binding confirmation, measured
+affinities, and developability profiles will shift benchmarking from raw
+screening hit rates toward outcomes that matter for lead discovery.
 
 ## Conclusions
 
