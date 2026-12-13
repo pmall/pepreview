@@ -50,156 +50,160 @@ translational challenges that still separate an in vitro binding hit from a
 viable drug lead, including quantitative affinity prediction, flexible or
 uncharacterized targets, developability, and prospective validation.
 
-## 1. Co-folding Architectures and Mechanistic Trade-offs
+## 1. Protein Folding and Co-folding Architectures
 
-Co-folding models predict how interacting protein chains fold and assemble into
-a three-dimensional complex, splitting that task into two stages (Fig 1). In
-Stage 1, a reasoning trunk infers which residues sit close together in space
-from evolutionary information supplied either as a multiple sequence alignment
-(MSA) or through a protein language model (PLM), outputting a map of predicted
-residue–residue distances. In Stage 2, a coordinate module turns those predicted
-spatial relationships into explicit atomic positions, either placing rigid
-amino-acid backbones in a single pass or sculpting all atoms step by step out of
-random noise. These two architectural choices govern inference speed, chemical
-scope, and how readily a predictor can be adapted for binder design.
+Most contemporary protein folding models predict a three-dimensional structure
+from an amino-acid sequence through a two-stage architecture (Fig 1). Given
+evolutionary context for the input sequence, a reasoning trunk infers which
+residues sit close together in space, and a coordinate module translates those
+geometric relationships into explicit atomic positions. Extending the same
+architecture to multiple interacting chains yields biomolecular co-folding,
+providing the foundation for the binder-design workflows in Section 2.
 
-![Fig 1. Two-stage co-folding architecture.](fig1_cofolding_architecture.svg)
+![Fig 1. Two-stage folding architecture.](fig1_cofolding_architecture.svg)
 
-**Fig 1. Two-stage co-folding architecture.** Modern co-folding models split
-structure prediction into a single-pass reasoning trunk (Stage 1) and a
-coordinate-generation module (Stage 2). Evolutionary inputs enter either through
-database multiple sequence alignment (MSA) retrieval or through a protein
-language model (PLM) operating on single sequences. The trunk builds per-residue
-(1D) and pairwise (2D) representations alongside a binned pairwise distogram,
-feeding either single-pass rigid-frame regression (IPA) or iterative all-atom
-diffusion.
+**Fig 1. Two-stage folding architecture.** Left: evolutionary context enters the
+folding trunk either as a query multiple sequence alignment (MSA), where
+correlated mutations among aligned homologs mark proximal positions, or as
+contextual self-attention embeddings computed from a single sequence by a
+protein language model (PLM). Center: Stage 1 builds a 1D per-residue strip and
+a 2D residue-pair contact grid, reading out a binned distance probability
+distribution (distogram) for each pair. Right: Stage 2 converts those
+representations into 3D coordinates via single-pass placement of rigid
+triangular backbone frames (IPA) or multi-step denoising of an individual atom
+cloud (all-atom diffusion).
 
-### The two-stage co-folding pipeline
+### Evolutionary inputs: multiple sequence alignments and protein language models
 
-Modern protein structure prediction rests on the principle that correlated
-mutations between positions in an MSA reflect spatial proximity in the folded
-protein [@alphafold2]. Most contemporary co-folding models build on this
-principle through a two-stage pipeline (Fig 1). In the first stage, a deep
-sequence-to-pairwise reasoning trunk transforms sequence and evolutionary inputs
-into single-residue and pairwise representations. Examples include the Evoformer
-in AlphaFold2 [@alphafold2], the simplified Pairformer shared by AlphaFold3,
-Boltz, Chai-1, Protenix, and RoseTTAFold3 \[@alphafold3; @boltz1; @chai1;
-@protenix_v1; @rosettafold3\], and the recurrent folding trunk in ESMFold and
-ESMFold2 [@esm2; @esmc]. A linear projection on the pairwise representation
-predicts a distogram, giving a probability distribution over binned physical
-distances for every residue pair, typically 2 to 22 Å in 64 bins. For binder
-design, the entire trunk is differentiable and executes in a single forward pass
-for a given complex [@boltz1], so the distogram can serve both as a training
-loss and as a smooth surrogate objective during sequence optimization
-[@alphafold2; @boltzdesign1; @esmc]. In the second stage, a dedicated coordinate
-module converts these learned representations into explicit atomic positions.
-This two-stage layout contrasts with notable alternative architectures. Early
-RoseTTAFold propagated parallel one-dimensional sequence, two-dimensional
-pairwise distance, and three-dimensional coordinate tracks throughout the
-network, allowing spatial motifs and target geometry to be supplied as input
-coordinates [@rosettafold; @rosettafold2]. ESM3 takes a different route,
-encoding sequence, structure, and function as discrete tokens within a
-multimodal masked language model so that any track can be prompted or generated
-jointly [@esm3].
+Protein folding models draw on a foundational principle of structural biology:
+residues in physical contact inside a folded protein experience coupled
+selective pressure, leaving correlated mutation patterns among homologous
+sequences [@alphafold2]. Contemporary architectures supply this evolutionary
+context to the folding trunk in two main forms, either observed directly from
+sequence databases or learned into the parameters of a pre-trained network.
 
-### Evolutionary inputs: multiple sequence alignments versus protein language models
+The classical approach searches large sequence databases at inference time to
+assemble a multiple sequence alignment (MSA) of natural homologs, a strategy
+used by AlphaFold2, AlphaFold3, RoseTTAFold3, Boltz, and Protenix \[@alphafold2;
+@alphafold3; @rosettafold3; @boltz1; @protenix_v1\]. An MSA provides empirical
+residue frequencies and coevolutionary couplings directly from observed
+sequences, delivering high accuracy for well-sampled natural protein families.
+Its limits appear when natural homologs are scarce: both AlphaFold2 and
+AlphaFold3 show their weakest accuracy on shallow alignments and single-sequence
+inputs [@alphafold2; @alphafold3]. Searching an external sequence database is
+also a discrete, non-differentiable step, so errors measured on a predicted
+structure cannot flow backward through the lookup to adjust an input sequence.
 
-How evolutionary information enters the trunk creates a central mechanistic
-divide in binder design. Standard MSA-based co-folders, including AlphaFold2,
-AlphaFold3, RoseTTAFold3, Boltz, and Protenix, retrieve homologous sequences
-from large databases at inference time \[@alphafold2; @alphafold3;
-@rosettafold3; @boltz1; @protenix_v1\]. Database retrieval is discrete,
-non-differentiable, and undefined for a synthetic binder sequence with no
-natural homologs. Consequently, whenever an MSA-trained model evaluates or
-optimizes a de novo binder chain, that chain must run in single-sequence mode
-(without an MSA), even if the target protein carries a deep alignment. Both the
-AlphaFold2 and AlphaFold3 studies report that shallow-MSA and single-sequence
-inputs represent their weakest accuracy regime [@alphafold2; @alphafold3].
+A second approach replaces database search with a protein language model (PLM),
+a transformer network pre-trained on billions of natural sequences to predict
+masked amino acids from their surrounding sequence context. Learning to
+reconstruct masked residues forces the network to internalize evolutionary
+constraints and implicit structural statistics into its weights. Given only the
+query sequence, a PLM outputs contextual per-residue representations that serve
+as a learned substitute for an alignment. Early single-sequence systems such as
+ESM-2 and ESMFold proved that folding without MSAs or templates is feasible,
+though they initially lagged MSA-based AlphaFold2 in accuracy [@esm2]. Scaling
+the language model has largely closed that gap even on protein complexes: ESMC,
+trained on roughly 2.8 billion sequences, drives ESMFold2 to match MSA-enabled
+AlphaFold3 on antibody–antigen complexes purely from single sequences, a parity
+corroborated by independent AtlasFold benchmarks [@esmc; @atlasfold]. Operating
+natively on single sequences through a differentiable network also allows errors
+computed from the folding trunk to flow backward through the PLM and adjust the
+input sequence directly [@esmc].
 
-Replacing database lookups with a protein language model (PLM) embeds
-evolutionary statistics into network weights learned from billions of natural
-sequences. ESM-2 and ESMFold established that single-sequence structure
-prediction without MSAs or templates is feasible, initially trading lower
-accuracy than AlphaFold2 for substantially faster inference [@esm2]. Recent
-scaling of this approach has closed much of that gap for complex interfaces.
-ESMC is a PLM trained on roughly 2.8 billion sequences, whose frozen
-6-billion-parameter representations drive ESMFold2 through 48 recurrent
-pair-state folding layers (24 in ESMFold2-Fast) and a sliding-window
-atom-attention diffusion transformer [@esmc]. In single-sequence mode, ESMFold2
-matches MSA-enabled AlphaFold3 on antibody–antigen structure prediction, a
-parity confirmed by independent AtlasFold benchmarks [@atlasfold], while
-retaining an optional detachable MSA encoder for unusually high-perplexity
-sequences [@esmc]. For binder design, this architecture provides a clear
-advantage: because a PLM expects single sequences natively, gradients from the
-folding trunk and distogram can propagate all the way back through the PLM into
-the input sequence representation without pushing the designed chain outside its
-training distribution [@esmc].
+Hybrid architectures combine observed and learned evolutionary inputs within one
+model. Chai-1 pairs an MSA track with a PLM track that can run independently or
+jointly, matching its own MSA-enabled performance on antibody–protein interfaces
+in single-sequence mode where paired cross-chain coevolution is weak [@chai1].
+ESMFold2 similarly retains an optional MSA encoder alongside its PLM trunk
+[@esmc], showing that database alignments and learned priors can complement one
+another depending on sequence depth.
 
-Hybrid architectures bridge these two input modes. Chai-1 incorporates both an
-MSA track and a PLM track that can operate independently or jointly, alongside
-optional experimental contact or pocket restraints [@chai1]. On antibody–protein
-interfaces, where natural cross-chain coevolution is weak, single-sequence
-Chai-1 matches its MSA-enabled mode and outperforms MSA-driven
-AlphaFold-Multimer v2.3 [@chai1]. Taken together, these results explain why
-single-sequence PLM trunks are particularly well suited to designed peptides,
-minibinders, and antibody loops whose sequences lack paired evolutionary
-alignments.
+### Stage 1: reasoning trunks, distograms, and co-folding
 
-### Coordinate-generation strategies and physical stereochemistry
+Stage 1 analyzes the input sequence together with its evolutionary context to
+build two internal descriptions needed for folding: a per-residue profile
+capturing each amino acid's local environment, and a pairwise map recording how
+every pair of positions relates in space (Fig 1). Depending on the model, this
+reasoning trunk is implemented as the Evoformer in AlphaFold2 [@alphafold2], the
+simplified Pairformer in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix
+[@alphafold3; @rosettafold3; @boltz1; @chai1; @protenix_v1], or the recurrent
+folding trunk in ESMFold and ESMFold2 [@esm2; @esmc]. From the pairwise map, the
+network outputs a distogram, giving a probability distribution over physical
+distances for every residue pair. Every step in the trunk is differentiable and
+executes in a single forward pass [@boltz1], so errors measured against a target
+distogram can flow backward directly through the trunk [@alphafold2]. In binder
+design, this lets optimization algorithms adjust a sequence toward desired
+interchain contacts in one pass without running an expensive 3D coordinate
+sampler at every step [@boltzdesign1; @esmc].
 
-The second major architectural choice governs how trunk representations become
-atomic coordinates, trading off inference speed, chemical generality, and
-end-to-end differentiability. Single-pass coordinate regression, introduced in
-AlphaFold2's Invariant Point Attention (IPA) structure module and adopted in
-ESMFold, updates rigid residue frames in one forward pass [@alphafold2; @esm2].
-Because coordinates are regressed through a shallow, deterministic module rather
-than over hundreds of iterative steps, gradients from three-dimensional
-geometric and confidence losses propagate cleanly back to the input sequence
-[@alphafold2; @bindcraft]. However, frame-based IPA modules are tailored to
-canonical amino-acid backbones and do not naturally generalize to arbitrary
-non-protein atoms or unusual covalent chemistries.
+Extending this pipeline from folding a single chain to co-folding a multi-chain
+protein complex requires no architectural change to the trunk. Supplying
+multiple interacting chains fills the same pairwise map with both intrachain and
+interchain residue pairs, allowing the network to infer binding interfaces
+alongside individual folds [@alphafold3].
 
-To unify proteins, nucleic acids, small molecules, ions, and modified or
-cyclized peptides within one coordinate head, AlphaFold3 replaced IPA with an
-iterative all-atom diffusion module that transforms Gaussian noise into atomic
-coordinates along a stochastic differential equation trajectory [@alphafold3].
-Subsequent all-atom co-folders, including Boltz, Chai-1, Protenix, RoseTTAFold3,
-and ESMFold2, adopted variants of this diffusion formalism \[@boltz1; @chai1;
-@protenix_v1; @rosettafold3; @esmc\]. Unlike single-pass regression, stochastic
-diffusion samples a distribution of plausible structures instead of outputting
-one deterministic pose. In practice, co-folders run multiple model seeds and
-draw a batch of diffusion samples per trunk pass before using an internal
-confidence head to select a top-ranked prediction, for example five seeds with
-five samples each in standard AlphaFold3 inference [@alphafold3]. These gains in
-chemical generality come at two practical costs for binder design. First,
-iterative denoising is slow, often requiring hundreds to roughly 1,000 forward
-passes per generated structure [@frameflow]. Second, unrolling those denoising
-steps to compute sequence gradients is computationally impractical, breaking the
-simple end-to-end backpropagation path available in IPA regression models
-[@boltzdesign1].
+### Stage 2: constructing 3D coordinates
 
-Flow matching addresses the sampling bottleneck by formulating coordinate
-generation as an ordinary differential equation (ODE) with straighter transport
-trajectories requiring far fewer integration steps. On unconditional protein
-monomers, FrameFlow recast frame diffusion as flow matching and reported twofold
-higher designability at five times fewer timesteps [@frameflow].
-Target-conditioned flow models, including PPIFlow, OriginFlow, and D-Flow,
-extend these faster trajectories to protein–protein interfaces \[@ppiflow;
-@originflow; @dflow\]. Beyond faster sampling, few-step ODE decoders can restore
-end-to-end differentiability through all-atom coordinates [@pxdesign].
+A pairwise distance map still does not define atomic positions in
+three-dimensional space. Stage 2 translates the trunk's per-residue and pairwise
+representations into 3D coordinates through three main formalisms. Single-pass
+regression, introduced in AlphaFold2's Invariant Point Attention (IPA) structure
+module and adopted in ESMFold, models each amino acid as a rigid triangular
+frame and arranges them into a folded backbone in one deterministic pass
+[@alphafold2; @esm2]. This formulation delivers fast prediction, clean local
+peptide geometry, and an unbroken differentiable path allowing errors on
+predicted 3D coordinates to flow straight back to the sequence, a property later
+exploited for gradient-based binder optimization [@alphafold2; @bindcraft].
+Rigid frames are defined strictly for the 20 canonical amino acids, so IPA-based
+models cannot be extended directly to modified or cyclized peptides, nor to
+complexes containing non-protein partners such as nucleic acids or small
+molecules.
 
-Predicting free three-dimensional coordinates in all-atom diffusion models also
-introduces physical-validity errors that rigid amino-acid frames largely
-avoided. Because bond geometry and handedness are learned from data rather than
-fixed by residue templates, AlphaFold3 reported occasional steric clashes and a
-4.4% chirality violation rate on the PoseBusters physical-plausibility benchmark
-[@posebusters] for protein–ligand complexes, despite penalizing such violations
-when ranking its sampled structures [@alphafold3]. Two strategies address this
-limitation. Boltz-1x applies explicit steering potentials during denoising to
-suppress clashes and inverted stereocenters [@boltz1]. RoseTTAFold3 instead
-encodes stereochemistry during training to avoid perturbing inference
-trajectories, achieving 1.74 Å mean backbone RMSD on mixed L/D peptides compared
-with 1.88 Å for AlphaFold3 and 2.24 Å for Boltz-1x [@rosettafold3].
+To represent both proteins and non-protein partners within a single coordinate
+module, AlphaFold3 replaced rigid frames with all-atom diffusion [@alphafold3],
+a strategy adopted by RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2
+[@rosettafold3; @boltz1; @chai1; @protenix_v1; @esmc]. Instead of placing
+pre-built amino-acid frames, the module starts from a random cloud of individual
+atoms and nudges every atom into its final 3D coordinates step by step
+[@alphafold3]. Stochastic denoising draws a distribution of plausible structures
+over multiple random seeds and relies on an internal confidence head to pick a
+top prediction [@alphafold3]. This approach carries two main limitations. First,
+iterative denoising typically requires hundreds to roughly 1,000 steps per
+structure [@frameflow], making sampling slow and backpropagating coordinate
+errors through the full denoising chain computationally impractical
+[@boltzdesign1]. Second, allowing atoms to move without rigid residue templates
+introduces physical-validity errors, including steric clashes and chirality
+inversions documented on the PoseBusters benchmark [@posebusters; @alphafold3].
+Current models address stereochemistry either at inference time through explicit
+steering potentials during denoising, as in Boltz-1x [@boltz1], or during
+training by encoding stereochemical geometry directly, as in RoseTTAFold3
+[@rosettafold3].
+
+Flow matching has recently emerged to ease diffusion's sampling cost by
+recasting coordinate generation as an ordinary differential equation (ODE) that
+follows straighter trajectories from the initial atom cloud to the folded
+structure in far fewer steps. Introduced on protein monomers by FrameFlow
+[@frameflow], this formalism has been extended to target-conditioned protein
+complexes and D-peptides in models such as PPIFlow, OriginFlow, and D-Flow
+[@ppiflow; @originflow; @dflow]. Reducing coordinate generation to a handful of
+deterministic ODE steps can also make backpropagating coordinate errors through
+all-atom structures tractable again [@pxdesign].
+
+### Notable alternatives outside the two-stage pipeline
+
+Not every folding architecture separates pairwise reasoning from coordinate
+construction. Early RoseTTAFold and RoseTTAFold2 maintained three parallel
+tracks (1D sequence, 2D pairwise distance, and 3D coordinates) that exchanged
+information throughout the network, allowing spatial motifs or target geometry
+to be supplied directly as input coordinates [@rosettafold; @rosettafold2]. ESM3
+departs even further from the folding-trunk layout, encoding sequence,
+structure, and function as discrete tokens inside one multimodal masked language
+model so any modality can be prompted or generated jointly [@esm3]. In practice,
+neither lineage stayed outside the two-stage paradigm for high-accuracy
+structure prediction: both groups converged back on a dedicated reasoning trunk
+paired with all-atom diffusion in RoseTTAFold3 and ESMFold2 \[@rosettafold3;
+@esmc\].
 
 ## 2. Design Workflows: Turning Predictors into Binder Generators
 

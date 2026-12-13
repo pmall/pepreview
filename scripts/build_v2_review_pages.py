@@ -1698,13 +1698,15 @@ def main() -> int:
         (
             2,
             "02_section1_architectures.html",
+            "1. Protein Folding and Co-folding Architectures",
             "1. Co-folding Architectures and Mechanistic Trade-offs",
-            "New plain-language overview + Fig 1 moved up",
-            {1: "Moved up from after Sec 1.1 in V1"},
+            "Single-chain to co-folding restructure + updated Fig 1",
+            {1: "Updated for single-sequence folding + joined evolutionary input rail"},
         ),
         (
             3,
             "03_section2_workflows.html",
+            "2. Design Workflows: Turning Predictors into Binder Generators",
             "2. Design Workflows: Turning Predictors into Binder Generators",
             "Plain-language overview + Fig 2 moved up",
             {2: "Moved up from end of Sec 2 in V1"},
@@ -1713,23 +1715,25 @@ def main() -> int:
             4,
             "04_section3_evidence.html",
             "3. Candidate Selection and Experimental Evidence",
-            "Targeted V2 edits + new closing paragraph",
+            "3. Candidate Selection and Experimental Evidence",
+            "Restructured V2 prose preserving all citations",
             {},
         ),
         (
             5,
             "05_section4_translation.html",
             "4. From In Vitro Binding Hits to Drug Leads",
-            "Targeted V2 edits + new natural-peptides paragraph",
+            "4. From In Vitro Binding Hits to Drug Leads",
+            "Targeted V2 edits + merged multi-objective/natural-peptides paragraph",
             {},
         ),
     ]
 
-    for page_num, fname, sec_title, sec_note, fig_notes in section_pages:
+    for page_num, fname, sec_title, v1_sec_title, sec_note, fig_notes in section_pages:
         p_refs: set[int] = set()
         sec_html, stats = render_section_blocks(
             v2_by_title[sec_title],
-            v1_by_title.get(sec_title),
+            v1_by_title.get(v1_sec_title),
             cites,
             bib,
             p_refs,
@@ -1750,7 +1754,7 @@ def main() -> int:
         sec_length_strip = render_length_strip(
             sheet_label=f"This sheet (Section {page_num - 1})",
             sheet_v2_words=stats["words"],
-            sheet_v1_words=v1_words_by_sec.get(sec_title, 0),
+            sheet_v1_words=v1_words_by_sec.get(v1_sec_title, 0),
             total_v2_words=total_v2_words,
             total_v1_words=total_v1_words,
             total_figs=total_figs,
