@@ -205,154 +205,173 @@ structure prediction: both groups converged back on a dedicated reasoning trunk
 paired with all-atom diffusion in RoseTTAFold3 and ESMFold2 \[@rosettafold3;
 @esmc\].
 
-## 2. Generative Workflows for De Novo Binder Design
+## 2. Workflows for De Novo Binder Design
 
-Predicting how a known sequence folds does not identify which sequence out of
-$20^L$ possibilities will fold and bind selectively to a chosen target protein.
-Generating that binder sequence, together with its bound structure, is the
-central challenge of de novo design. Current workflows address this along a
-clear progression in how tightly they integrate with the folding architectures
-of Section 1 (Fig 2). The first separates structure generation from sequence
-design and invokes a co-folder only at the end to verify the result; the second
-adapts a two-stage all-atom co-folder to generate structure and sequence
-jointly; and the third keeps an unmodified co-folder fixed and backpropagates
-binding errors through it to navigate sequence space directly. All three
-families rely on computational filtering to narrow candidate pools before
-wet-lab testing.
+Folding models predict three-dimensional coordinates for known sequences, but de
+novo binder design must invent an unknown partner chain that engages a chosen
+target protein. Practical pipelines tackle this through three distinct workflows
+that differ in how tightly they rely on co-folding models and whether they start
+from 3D geometry or from sequence (Fig 2). Decoupled pipelines diffuse a binder
+structure against a fixed target before assigning a sequence; unified all-atom
+models train a full co-folder on masked binders; and gradient-based workflows
+keep a co-folder frozen and optimize a binder sequence directly by
+backpropagation.
 
 ![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
 
-**Fig 2. Three de novo binder-design workflows.** Each row tracks a binder from
-its starting input (left) through a target-conditioned workflow (center) into
-shared output and selection (right). Row 1 (generate-and-filter) denoises a 3D
-atom cloud into an unlabeled binder geometry before inverse folding assigns an
-amino-acid sequence. Row 2 (unified all-atom co-design) passes noisy atoms and a
-masked sequence into a single two-stage network that outputs structure and
-sequence together. Row 3 (gradient-based optimization) passes a soft *L* × 20
-sequence matrix through a fixed-weight co-folder and backpropagates design
-errors to update the sequence. All three converge on refolding filters or
-binding classifiers and wet-lab assays.
+**Fig 2. Three de novo binder-design workflows.** Each row tracks an unknown
+binder of length *L* from its starting input (left) through a target-conditioned
+workflow (center) to filtering and wet-lab assays (right). Row 1 diffuses binder
+coordinates against a fixed 3D target and assigns a sequence afterward by
+inverse folding. Row 2 adds a masked-binder training mode to an all-atom
+co-folder so target and binder coordinates are denoised together and the
+sequence is decoded from the generated geometry. Row 3 optimizes a continuous
+*L* × 20 sequence probability matrix through a frozen co-folder via
+backpropagation and temperature annealing.
 
 ### Structure generation with inverse folding
 
-The most modular workflow separates 3D shape creation from sequence design,
-stepping outside the evolutionary folding pipeline during generation. In the
-initial step, a dedicated diffusion model builds a sequence-free binder geometry
-out of noise against a fixed target structure. RFdiffusion established this
-approach by fine-tuning early three-track RoseTTAFold, whose native 3D
-coordinate track could accept target geometry as input to denoise binder
-backbones [@rfdiffusion]. RFdiffusion3 later trained a standalone all-atom
-diffusion network, modeled on AlphaFold3's coordinate module, on structural data
-for faster generation over broader chemistries [@rfdiffusion3]. Next, a separate
-inverse-folding graph neural network inspects the generated coordinates and
-predicts amino-acid sequences expected to stabilize that fold and interface,
-most commonly ProteinMPNN for proteins [@proteinmpnn] or LigandMPNN when
-non-protein atoms such as ligands or metal ions sit at the binding site
-[@ligandmpnn]. Only in the third step do co-folding predictors enter: each
-proposed sequence is refolded together with the target to check whether it
-reproduces the designed complex [@rfdiffusion]. Candidate pools are triaged on
-predicted interface error, structural agreement with the generated shape, and
-local confidence. AlphaProteo illustrates typical cutoffs by requiring an
-interchain predicted aligned error (iPAE) below 10 Å, a binder-aligned RMSD
-below 1 Å, and a per-residue confidence (pLDDT) above 80 [@alphaproteo].
+The most established workflow breaks binder design into two separate tasks:
+first generate a plausible three-dimensional binder shape against a fixed target
+structure, then search for an amino-acid sequence that will fold into that
+shape. RFdiffusion proved this strategy works at high accuracy by fine-tuning
+early three-track RoseTTAFold as the denoising network [@rfdiffusion]. Early
+RoseTTAFold already carried an explicit 3D coordinate track and strong folding
+priors, so fine-tuning its weights to reverse structural noise turned the
+predictor into a backbone generator that takes fixed target coordinates as input
+and iteratively denoises *L* random residue frames into a complementary binder
+backbone [@rfdiffusion]. Operating on rigid backbone frames keeps every residue
+geometrically identical regardless of sequence, producing clean canonical
+protein folds at the cost of omitting side chains and amino-acid identities
+altogether.
 
-This modular separation lets the pipeline adapt readily to specialized formats.
-For head-to-tail macrocycles, RFpeptides adds cyclic positional encodings to
-RFdiffusion and RoseTTAFold2; paired with inverse folding and cyclic AlphaFold2
-(AfCycDesign) filtering, it recovered crystal-structure-verified binders from
-fewer than 20 synthesized peptides per target [@rfpeptides; @afcycdesign]. Other
-variants adapt backbone diffusion for antibody loops or swap in alternative
-sequence designers (Table 1). Separating geometry from sequence carries an
-inherent handoff limitation: high sequence recovery on fixed-backbone benchmarks
-does not guarantee that a designed sequence will fold accurately [@proteinmpnn],
-and refolding pass rates measure self-consistency with a predictor, not
-experimental binding [@rfdiffusion].
+RFdiffusion3 replaces rigid backbone frames with a standalone all-atom diffusion
+module similar to AlphaFold3's coordinate generator, modeling side chains and
+non-protein partners explicitly [@rfdiffusion3]. Moving to individual atoms
+before the sequence is known raises a representation problem that structure
+prediction never encounters: the network cannot know in advance whether a given
+binder position will become glycine, with no side-chain heavy atoms, or
+tryptophan, with ten. RFdiffusion3 resolves this variable atom count by
+allocating 14 heavy atoms to every unknown residue, covering the four backbone
+atoms plus ten side-chain slots matching tryptophan. During denoising, smaller
+residues simply collapse their unused virtual atoms onto the Cβ position
+[@rfdiffusion3].
+
+Once diffusion has generated a binder geometry against the fixed target,
+assigning a sequence becomes an inverse-folding problem: the exact reverse of
+structure prediction, where a network inspects fixed 3D coordinates and predicts
+amino-acid side chains that pack the binder core and form favorable interactions
+at the target interface. Graph neural networks operating over neighboring
+residues perform this step, most commonly ProteinMPNN [@proteinmpnn]. Neither
+diffusion nor inverse folding guarantees that the resulting sequence will adopt
+the intended complex on its own, so a co-folding predictor refolds each
+candidate together with the target as a computational check [@rfdiffusion].
+Candidates are triaged on structural agreement and confidence, illustrated by
+AlphaProteo's thresholds of interchain predicted aligned error (iPAE) below 10
+Å, binder-aligned RMSD below 1 Å, and per-residue confidence (pLDDT) above 80
+[@alphaproteo].
+
+This decoupled separation carries two structural limitations. Holding the target
+rigid throughout diffusion precludes flexible loops, disordered epitopes, and
+induced-fit rearrangements during generation. Equally important, diffusion and
+inverse folding are optimized independently, so high native sequence recovery on
+fixed-backbone benchmarks does not ensure that a designed sequence will fold
+accurately [@proteinmpnn].
 
 ### Unified prediction-and-design all-atom models
 
-The second workflow eliminates the handoff between shape generation and inverse
-folding by adapting Section 1's two-stage all-atom co-folding architecture for
-design. A single network combining a Pairformer trunk and an all-atom diffusion
-module is trained jointly to fold complexes and to generate a masked binder
-chain's structure and sequence together. Doing both inside an all-atom diffuser
-creates a representation problem: different amino acids carry different numbers
-of atoms, and diffusion operates on continuous 3D coordinates, not discrete
-sequence labels. BoltzGen solves this by assigning every masked residue a fixed
-set of 14 heavy atoms (four backbone atoms plus ten extra slots, matching
-tryptophan, the largest amino acid) [@boltzgen]. During denoising, the network
-builds the chosen side chain and stacks the unused atoms onto specific backbone
-atoms in a unique pattern for each amino acid (for example, three on the
-backbone nitrogen and four on the oxygen encode threonine, leaving three for its
-side chain) [@boltzgen]. Decoding the sequence then reduces to counting the
-stacked atoms at each backbone site and discarding them, keeping structure
-prediction and design inside a single continuous diffusion process.
+A fundamentally different strategy takes a complete all-atom co-folding
+architecture, combining a Pairformer reasoning trunk with an all-atom diffusion
+module, and adds a masked-binder training modality alongside standard structure
+prediction. BoltzGen implements this approach on Boltz-2's architecture,
+training jointly on experimental Protein Data Bank (PDB) complexes and distilled
+predictions [@boltzgen]. During training, the model alternates between standard
+co-folding when all sequences are supplied and binder design when a partner
+chain or interface is masked. Generating discrete amino-acid identities inside a
+continuous 3D coordinate denoiser normally requires coupling two incompatible
+generative processes; BoltzGen keeps everything inside continuous diffusion by
+reusing the 14-atom representation for masked residues and training the network
+to encode amino-acid identity directly in the positions of the unused virtual
+atoms, so the sequence can be decoded straight from the denoised coordinates
+[@boltzgen].
 
-BoltzGen, released openly under an MIT license with weights, training code, and
-datasets, co-designs peptides, minibinders, and nanobodies (excluding full
-antibodies) and matches Boltz-2 in structure prediction, yet its pipeline still
-uses that companion co-folder afterward to refold and filter candidates
-[@boltzgen]. Joint diffusion training also exposes how generative models
-memorize biases in structural databases: at binder lengths of 73 to 76 residues,
-BoltzGen's diversity collapses onto ubiquitin, an artifact traced to more than
-900 ubiquitin entries in the Protein Data Bank [@boltzgen]. Its authors
-accordingly caution that even unified generation is neither zero-shot nor
-plug-and-play, recommending manual inspection and iterative reruns [@boltzgen].
-Commercial platforms such as Chai-2, Latent-X, and BoltzProt-1 may use related
-co-design strategies internally, though their generative architectures are
-undisclosed (Table 1).
+Keeping the full co-folding architecture also changes how the target enters
+generation. BoltzGen denoises atomic coordinates for the target and binder
+simultaneously, allowing the target conformation to adapt as the binding
+interface forms [@boltzgen]. Through its conditioning interface, users can still
+anchor rigid target domains with pairwise distance constraints when an
+experimental structure is available, or leave flexible loops, intrinsically
+disordered regions, and uncharacterized sequence-only targets free to fold
+alongside the emerging binder [@boltzgen].
+
+Although BoltzGen matches Boltz-2 on standard folding benchmarks, denoising a
+complex to satisfy a design specification does not confirm that the decoded
+sequence will fold back into the same bound shape unprompted. In practice, the
+pipeline still refolds candidates with Boltz-2 to measure structural
+self-consistency and compute confidence scores for ranking [@boltzgen]. Training
+a generative denoiser directly on structural databases also exposes memorization
+of heavily represented folds: at binder lengths of 73 to 76 residues, BoltzGen's
+sampled diversity collapses onto ubiquitin, reflecting more than 900 ubiquitin
+entries in the PDB [@boltzgen].
 
 ### Gradient-based sequence optimization
 
-The third and most tightly coupled workflow trains no generative model at all.
-It takes an unmodified co-folder with fixed weights and turns backpropagation
-onto the input itself to navigate sequence space, a strategy often termed
-hallucination or model inversion. Instead of updating model parameters against
-an experimental structure as in training, errors from a design objective
-favoring confident binder folding and tight target contacts flow backward
-through the fixed network to update the binder sequence. Discrete amino-acid
-letters cannot be differentiated directly, so the binder is represented during
-optimization as a soft *L* × 20 matrix of amino-acid probabilities at each of
-*L* positions. Passing this soft sequence alongside the target through the
-co-folder iteratively updates the *L* × 20 weights until a temperature-annealing
-schedule sharpens each position into a discrete sequence, an approach
-popularized by ColabDesign [@colabdesign].
+The third workflow trains no generative model at all, freezing a pre-trained
+co-folder's weights and treating the unknown binder sequence itself as the
+optimization variable, a strategy commonly called hallucination. Since gradient
+descent cannot differentiate discrete amino-acid letters, the binder is
+represented during optimization as a continuous *L* × 20 matrix giving a
+probability distribution over all 20 amino acids at each position. On every
+cycle, the co-folder evaluates this soft sequence together with the target,
+computes a design loss rewarding confident folding and tight interchain
+contacts, and backpropagates the error through the frozen weights to adjust the
+residue probabilities. A real peptide or protein, however, must carry one
+discrete amino acid at each site: locking in discrete choices too early traps
+gradient descent in poor local minima, and keeping distributions soft to the end
+leaves a mixture whose fold can break down upon rounding. Temperature annealing,
+popularized here by ColabDesign, resolves this tension by progressively lowering
+a scaling parameter inside the softmax distribution. High temperature early
+keeps probabilities broad so the optimizer explores many combinations, and
+gradual cooling sharpens each position until it commits to a single amino acid
+[@colabdesign].
 
-With gradients flowing directly through the co-folder, its underlying
-architecture dictates how optimization operates. On single-pass IPA predictors,
-coordinate and confidence errors flow straight back to the binder sequence
-[@alphafold2]. BindCraft builds on this end-to-end path in AlphaFold-Multimer,
-cycling among parameter sets to curb overfitting, repredicting the target at
-every step to permit induced-fit rearrangements, and redesigning non-interface
-surfaces with a ProteinMPNN variant for solubility [@bindcraft]. Both BindCraft
-and the macrocycle tool AfCycDesign [@afcycdesign] still depend on MSA-trained
-AlphaFold2 for synthetic chains with no natural homologs, pushing optimization
-into the predictor's weakest single-sequence regime [@alphafold2].
+Running the full co-folder on every optimization cycle lets the target adapt to
+the emerging sequence: rigid targets can be anchored with an input template or
+folded from sequence alone, and even templated targets shift through induced fit
+in BindCraft [@bindcraft]. On AlphaFold2's single-pass IPA structure module, an
+unbroken differentiable path carries structural and confidence errors straight
+back to the sequence [@alphafold2]. BindCraft leverages this full-network
+differentiability in AlphaFold-Multimer [@bindcraft], though optimizing a
+synthetic chain with no natural homologs forces MSA-trained AlphaFold2 into its
+weakest single-sequence regime [@alphafold2].
 
-All-atom diffusion co-folders pose a different constraint, because
-backpropagating coordinate errors through hundreds of denoising steps is
-computationally impractical [@boltzdesign1]. Two solutions work around this
-bottleneck. The first stops gradients before diffusion and optimizes solely
-through the single-pass Stage 1 distogram and confidence heads. BoltzDesign1
-applies this path to Boltz-1's Pairformer [@boltzdesign1], and ESMFold2 runs the
-same distogram-gradient strategy natively through its differentiable PLM trunk,
-invoking diffusion only at the end to score interface predicted TM-score (ipTM)
-[@esmc]. The second solution replaces multi-step diffusion with a differentiable
-few-step ODE decoder to restore coordinate-level backpropagation, as implemented
-in PXDesign-h on top of Protenix [@pxdesign].
+All-atom diffusion co-folders cannot practically backpropagate coordinate errors
+through hundreds of iterative denoising steps [@boltzdesign1]. One workaround
+stops gradients before coordinate diffusion and optimizes interchain contact
+distances directly through the reasoning trunk's single-pass distogram and
+confidence heads. BoltzDesign1 applies this distogram strategy to Boltz-1
+[@boltzdesign1], and ESMFold2 uses the same distogram path, invoking diffusion
+only in the final steps to compute interface predicted TM-score (ipTM) [@esmc].
+A second workaround replaces hundreds of stochastic denoising steps with a
+deterministic two-step ODE decoder inspired by flow matching, making
+coordinate-level backpropagation tractable again in PXDesign-h [@pxdesign].
 
-Optimizing purely for predicted structural confidence can still drive sequences
-into unnatural compositions that exploit a predictor's blind spots instead of
-genuinely folding and binding. Recent methods prevent this drift in two ways.
-Language-model priors steer designs toward natural protein statistics, either
-intrinsically inside a PLM trunk such as ESMC [@esmc] or through external
-language models paired with MSA predictors, as in Germinal (live antibody
-language-model gradients) [@germinal] and mBER (fixed ESM-2 preferences)
-[@mber]. RFOptimization avoids continuous relaxation altogether, using
-RoseTTAFold3 gradients only to propose discrete single-point mutations
-cross-checked by Boltz refolding, LigandMPNN resampling, and held-out AlphaFold3
-verification [@rfoptimization]. Table 1 catalogs representative open and
-commercial systems from all three workflow families, comparing their
-evolutionary inputs, coordinate formalisms, supported modalities, and openness.
+Optimizing purely for predicted structural confidence exposes a classic failure
+mode of neural-network inversion: gradient descent exploits any direction in
+sequence space that inflates confidence scores, readily producing unnatural
+amino-acid compositions that look convincing in silico without folding or
+expressing experimentally. Protein language models counter this drift by adding
+an evolutionary likelihood term that penalizes sequences straying outside
+natural protein chemistry alongside structural contact losses. When a co-folder
+already computes evolutionary representations with a PLM, that prior operates
+natively inside the optimization loop: ESMFold2 combines structural contact
+losses from its folding network with sequence-likelihood losses from its
+underlying ESMC protein language model, purely from single sequences [@esmc].
+MSA-based co-folders have no differentiable sequence model of their own, so
+AlphaFold-Multimer pipelines attach a separate pre-trained language model, such
+as live antibody gradients from IgLM in Germinal [@germinal] or fixed sequence
+preferences from ESM-2 in mBER [@mber]. Table 1 summarizes representative open
+and commercial systems from all three workflow families.
 
 **Table 1. Representative Co-folding and Binder-Design Systems.**
 

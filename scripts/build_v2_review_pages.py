@@ -1706,9 +1706,9 @@ def main() -> int:
         (
             3,
             "03_section2_workflows.html",
-            "2. Generative Workflows for De Novo Binder Design",
+            "2. Workflows for De Novo Binder Design",
             "2. Design Workflows: Turning Predictors into Binder Generators",
-            "Clarified 3-workflow progression + BoltzGen 14-atom encoding + Table 1 moved to end",
+            "Clarified target-state progression, 14-atom diffusion, co-folding, and PLM priors + updated Fig 2 caption",
             {2: "Moved up from end of Sec 2 in V1"},
         ),
         (
