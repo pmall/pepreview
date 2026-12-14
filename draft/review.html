@@ -399,7 +399,7 @@
       <div class="stats">
         <span class="stat-pill progress">0 / 43 done</span>
         <span class="stat-pill">199 sentences</span>
-        <span class="stat-pill">~5211 words</span>
+        <span class="stat-pill">~5223 words</span>
       </div>
       <nav>
         <ul class="toc-list">
@@ -513,12 +513,12 @@
           <button class="code para-code" data-copy="P03" title="Copy P03">P03</button>
           
         </div>
-        <span class="para-meta">2 sentences &middot; ~69 words</span>
+        <span class="para-meta">2 sentences &middot; ~72 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P03.1">
         <button class="code sentence-code" data-copy="P03.1" title="Copy P03.1">P03.1</button>
-        <div class="sentence-text">Adapting these architectures to de novo binder design reverses the task, turning structure predictors into generative workflows that explore the combinatorial space of <span class="math">20<sup>L</sup></span> possible sequences for a chain of length <em>L</em> to propose complementary partners against a target protein <span class="cite">[@rfdiffusion; @boltzgen]</span>.</div>
+        <div class="sentence-text">De novo binder-design pipelines build on these folding models to propose complementary partners against a chosen target, searching the space of <span class="math">20<sup>L</sup></span> possible sequences for an <em>L</em>-residue chain by diffusing binder structures, training co-folders on masked binders, or optimizing sequences through frozen predictors <span class="cite">[@rfdiffusion; @boltzgen; @bindcraft]</span>.</div>
       </div>
       <div class="sentence-row" id="P03.2">
         <button class="code sentence-code" data-copy="P03.2" title="Copy P03.2">P03.2</button>
@@ -628,7 +628,7 @@
       </div>
       <div class="sentence-row" id="P07.4">
         <button class="code sentence-code" data-copy="P07.4" title="Copy P07.4">P07.4</button>
-        <div class="sentence-text">Searching an external sequence database is also a discrete, non-differentiable step, so errors measured on a predicted structure cannot flow backward through the lookup to adjust an input sequence.</div>
+        <div class="sentence-text">Searching an external sequence database is also a discrete, non-differentiable step, so gradients computed on a predicted structure cannot flow backward through the lookup to adjust an input sequence.</div>
       </div>
       </div>
     </article>
@@ -664,7 +664,7 @@
       </div>
       <div class="sentence-row" id="P08.6">
         <button class="code sentence-code" data-copy="P08.6" title="Copy P08.6">P08.6</button>
-        <div class="sentence-text">Operating natively on single sequences through a differentiable network also allows errors computed from the folding trunk to flow backward through the PLM and adjust the input sequence directly <span class="cite">[@esmc]</span>.</div>
+        <div class="sentence-text">Operating natively on single sequences through a differentiable network also allows gradients computed from the folding trunk to flow backward through the PLM and adjust the input sequence directly <span class="cite">[@esmc]</span>.</div>
       </div>
       </div>
     </article>
@@ -719,7 +719,7 @@
       </div>
       <div class="sentence-row" id="P10.4">
         <button class="code sentence-code" data-copy="P10.4" title="Copy P10.4">P10.4</button>
-        <div class="sentence-text">Every step in the trunk is differentiable and executes in a single forward pass <span class="cite">[@boltz1]</span>, so errors measured against a target distogram can flow backward directly through the trunk <span class="cite">[@alphafold2]</span>.</div>
+        <div class="sentence-text">Every step in the trunk is differentiable and executes in a single forward pass <span class="cite">[@boltz1]</span>, so loss gradients computed from the distogram can flow backward directly through the trunk <span class="cite">[@alphafold2]</span>.</div>
       </div>
       <div class="sentence-row" id="P10.5">
         <button class="code sentence-code" data-copy="P10.5" title="Copy P10.5">P10.5</button>
@@ -757,7 +757,7 @@
           <button class="code para-code" data-copy="P12" title="Copy P12">P12</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~137 words</span>
+        <span class="para-meta">5 sentences &middot; ~135 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P12.1">
@@ -774,7 +774,7 @@
       </div>
       <div class="sentence-row" id="P12.4">
         <button class="code sentence-code" data-copy="P12.4" title="Copy P12.4">P12.4</button>
-        <div class="sentence-text">This formulation delivers fast prediction, clean local peptide geometry, and an unbroken differentiable path allowing errors on predicted 3D coordinates to flow straight back to the sequence, a property later exploited for gradient-based binder optimization <span class="cite">[@alphafold2; @bindcraft]</span>.</div>
+        <div class="sentence-text">This formulation delivers fast prediction, clean local peptide geometry, and direct differentiability, allowing gradients from predicted 3D coordinates to flow straight back to the sequence, a property later exploited for gradient-based binder optimization <span class="cite">[@alphafold2; @bindcraft]</span>.</div>
       </div>
       <div class="sentence-row" id="P12.5">
         <button class="code sentence-code" data-copy="P12.5" title="Copy P12.5">P12.5</button>
@@ -810,7 +810,7 @@
       </div>
       <div class="sentence-row" id="P13.5">
         <button class="code sentence-code" data-copy="P13.5" title="Copy P13.5">P13.5</button>
-        <div class="sentence-text">First, iterative denoising typically requires hundreds to roughly 1,000 steps per structure <span class="cite">[@frameflow]</span>, making sampling slow and backpropagating coordinate errors through the full denoising chain computationally impractical <span class="cite">[@boltzdesign1]</span>.</div>
+        <div class="sentence-text">First, iterative denoising typically requires hundreds to roughly 1,000 steps per structure <span class="cite">[@frameflow]</span>, making sampling slow and backpropagating coordinate gradients through the full denoising chain computationally impractical <span class="cite">[@boltzdesign1]</span>.</div>
       </div>
       <div class="sentence-row" id="P13.6">
         <button class="code sentence-code" data-copy="P13.6" title="Copy P13.6">P13.6</button>
@@ -842,7 +842,7 @@
       </div>
       <div class="sentence-row" id="P14.3">
         <button class="code sentence-code" data-copy="P14.3" title="Copy P14.3">P14.3</button>
-        <div class="sentence-text">Reducing coordinate generation to a handful of deterministic ODE steps can also make backpropagating coordinate errors through all-atom structures tractable again <span class="cite">[@pxdesign]</span>.</div>
+        <div class="sentence-text">Reducing coordinate generation to a handful of deterministic ODE steps can also make backpropagating coordinate gradients through all-atom structures tractable again <span class="cite">[@pxdesign]</span>.</div>
       </div>
       </div>
     </article>
@@ -1260,7 +1260,7 @@
           <button class="code para-code" data-copy="P28" title="Copy P28">P28</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~131 words</span>
+        <span class="para-meta">5 sentences &middot; ~141 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P28.1">
@@ -1277,7 +1277,7 @@
       </div>
       <div class="sentence-row" id="P28.4">
         <button class="code sentence-code" data-copy="P28.4" title="Copy P28.4">P28.4</button>
-        <div class="sentence-text">Recent pipelines also adopt ipSAE, which restricts ipTM to interchain residue pairs below a PAE threshold so disordered tails or chain trimming do not dilute interface scores <span class="cite">[@ipsae]</span>.</div>
+        <div class="sentence-text">Recent pipelines also adopt the interaction prediction score from aligned errors (ipSAE), which restricts ipTM to interchain residue pairs below a predicted aligned error (PAE) threshold so disordered tails or chain trimming do not dilute interface scores <span class="cite">[@ipsae]</span>.</div>
       </div>
       <div class="sentence-row" id="P28.5">
         <button class="code sentence-code" data-copy="P28.5" title="Copy P28.5">P28.5</button>
@@ -1292,7 +1292,7 @@
           <button class="code para-code" data-copy="P29" title="Copy P29">P29</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~125 words</span>
+        <span class="para-meta">4 sentences &middot; ~128 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P29.1">
@@ -1309,7 +1309,7 @@
       </div>
       <div class="sentence-row" id="P29.4">
         <button class="code sentence-code" data-copy="P29.4" title="Copy P29.4">P29.4</button>
-        <div class="sentence-text">The FoldBench study documented a related failure mode for antibodies: a predictor can model the CDR-H3 binding loop accurately and still dock the antibody at the wrong site, with per-sample confidence scores failing to separate near-native poses from misdocked decoys <span class="cite">[@foldbench]</span>.</div>
+        <div class="sentence-text">The FoldBench study documented a related failure mode for antibodies: a predictor can model the complementarity-determining region H3 (CDR-H3) binding loop accurately and still dock the antibody at the wrong site, with per-sample confidence scores failing to separate near-native poses from misdocked decoys <span class="cite">[@foldbench]</span>.</div>
       </div>
       </div>
     </article>
@@ -1570,7 +1570,7 @@
           <button class="code para-code" data-copy="P37" title="Copy P37">P37</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~124 words</span>
+        <span class="para-meta">6 sentences &middot; ~123 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P37.1">
@@ -1595,7 +1595,7 @@
       </div>
       <div class="sentence-row" id="P37.6">
         <button class="code sentence-code" data-copy="P37.6" title="Copy P37.6">P37.6</button>
-        <div class="sentence-text">For example, the majority of the viral peptide–host protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.</div>
+        <div class="sentence-text">For example, the majority of viral peptide–host protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.</div>
       </div>
       </div>
     </article>
@@ -1720,7 +1720,7 @@
       </div>
       <div class="sentence-row" id="P40.6">
         <button class="code sentence-code" data-copy="P40.6" title="Copy P40.6">P40.6</button>
-        <div class="sentence-text">However, that benchmark was narrow in scope, testing library-conditioned antibody optimization against the well-characterized SARS-CoV-2 receptor-binding domain rather than target-conditioned de novo design spanning diverse modalities <span class="cite">[@aintibody]</span>.</div>
+        <div class="sentence-text">That benchmark was still narrow in scope, testing library-conditioned antibody optimization against the well-characterized SARS-CoV-2 receptor-binding domain instead of target-conditioned de novo design spanning diverse modalities <span class="cite">[@aintibody]</span>.</div>
       </div>
       <div class="sentence-row" id="P40.7">
         <button class="code sentence-code" data-copy="P40.7" title="Copy P40.7">P40.7</button>
@@ -1744,7 +1744,7 @@
           <button class="code para-code" data-copy="P41" title="Copy P41">P41</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~81 words</span>
+        <span class="para-meta">4 sentences &middot; ~80 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P41.1">
@@ -1761,7 +1761,7 @@
       </div>
       <div class="sentence-row" id="P41.4">
         <button class="code sentence-code" data-copy="P41.4" title="Copy P41.4">P41.4</button>
-        <div class="sentence-text">Securing target engagement, however, is only the opening step; none of these architectures solves the harder problem of advancing a hit into a viable drug candidate.</div>
+        <div class="sentence-text">Securing target engagement is only the opening step; none of these architectures solves the harder problem of advancing a hit into a viable drug candidate.</div>
       </div>
       </div>
     </article>

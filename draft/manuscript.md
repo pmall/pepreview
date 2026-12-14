@@ -31,14 +31,14 @@ protein complexes as well as nucleic acids and small molecules \[@alphafold3;
 language models (PLMs), including ESMFold, ESMFold2, and the hybrid architecture
 Chai-1, has further broadened the folding landscape [@esm2; @esmc; @chai1].
 
-Adapting these architectures to de novo binder design reverses the task, turning
-structure predictors into generative workflows that explore the combinatorial
-space of $20^L$ possible sequences for a chain of length *L* to propose
-complementary partners against a target protein [@rfdiffusion; @boltzgen].
-Paired with computational filtering prior to wet-lab validation, these pipelines
-now narrow experimental testing from thousands or millions of variants \[@chai2;
-@rfantibody\] to tens of synthesized designs per target \[@chai2; @rfpeptides;
-@boltzgen; @protenix_v2\].
+De novo binder-design pipelines build on these folding models to propose
+complementary partners against a chosen target, searching the space of $20^L$
+possible sequences for an *L*-residue chain by diffusing binder structures,
+training co-folders on masked binders, or optimizing sequences through frozen
+predictors [@rfdiffusion; @boltzgen; @bindcraft]. Paired with computational
+filtering prior to wet-lab validation, these pipelines now narrow experimental
+testing from thousands or millions of variants [@chai2; @rfantibody] to tens of
+synthesized designs per target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
 
 This review surveys the mechanistic landscape of de novo binder design from a
 drug-discovery and protein-engineering perspective. We first examine the main
@@ -91,7 +91,7 @@ sequences, delivering high accuracy for well-sampled natural protein families.
 Its limits appear when natural homologs are scarce: both AlphaFold2 and
 AlphaFold3 show their weakest accuracy on shallow alignments and single-sequence
 inputs [@alphafold2; @alphafold3]. Searching an external sequence database is
-also a discrete, non-differentiable step, so errors measured on a predicted
+also a discrete, non-differentiable step, so gradients computed on a predicted
 structure cannot flow backward through the lookup to adjust an input sequence.
 
 A second approach replaces database search with a protein language model (PLM),
@@ -107,9 +107,9 @@ the language model has largely closed that gap even on protein complexes: ESMC,
 trained on roughly 2.8 billion sequences, drives ESMFold2 to match MSA-enabled
 AlphaFold3 on antibody–antigen complexes purely from single sequences, a parity
 corroborated by independent AtlasFold benchmarks [@esmc; @atlasfold]. Operating
-natively on single sequences through a differentiable network also allows errors
-computed from the folding trunk to flow backward through the PLM and adjust the
-input sequence directly [@esmc].
+natively on single sequences through a differentiable network also allows
+gradients computed from the folding trunk to flow backward through the PLM and
+adjust the input sequence directly [@esmc].
 
 Hybrid architectures combine observed and learned evolutionary inputs within one
 model. Chai-1 pairs an MSA track with a PLM track that can run independently or
@@ -131,7 +131,7 @@ simplified Pairformer in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix
 folding trunk in ESMFold and ESMFold2 [@esm2; @esmc]. From the pairwise map, the
 network outputs a distogram, giving a probability distribution over physical
 distances for every residue pair. Every step in the trunk is differentiable and
-executes in a single forward pass [@boltz1], so errors measured against a target
+executes in a single forward pass [@boltz1], so loss gradients computed from the
 distogram can flow backward directly through the trunk [@alphafold2]. In binder
 design, this lets optimization algorithms adjust a sequence toward desired
 interchain contacts in one pass without running an expensive 3D coordinate
@@ -152,7 +152,7 @@ regression, introduced in AlphaFold2's Invariant Point Attention (IPA) structure
 module and adopted in ESMFold, models each amino acid as a rigid triangular
 frame and arranges them into a folded backbone in one deterministic pass
 [@alphafold2; @esm2]. This formulation delivers fast prediction, clean local
-peptide geometry, and an unbroken differentiable path allowing errors on
+peptide geometry, and direct differentiability, allowing gradients from
 predicted 3D coordinates to flow straight back to the sequence, a property later
 exploited for gradient-based binder optimization [@alphafold2; @bindcraft].
 Rigid frames are defined strictly for the 20 canonical amino acids, so IPA-based
@@ -171,7 +171,7 @@ over multiple random seeds and relies on an internal confidence head to pick a
 top prediction [@alphafold3]. This approach carries two main limitations. First,
 iterative denoising typically requires hundreds to roughly 1,000 steps per
 structure [@frameflow], making sampling slow and backpropagating coordinate
-errors through the full denoising chain computationally impractical
+gradients through the full denoising chain computationally impractical
 [@boltzdesign1]. Second, allowing atoms to move without rigid residue templates
 introduces physical-validity errors, including steric clashes and chirality
 inversions documented on the PoseBusters benchmark [@posebusters; @alphafold3].
@@ -187,8 +187,8 @@ structure in far fewer steps. Introduced on protein monomers by FrameFlow
 [@frameflow], this formalism has been extended to target-conditioned protein
 complexes and D-peptides in models such as PPIFlow, OriginFlow, and D-Flow
 [@ppiflow; @originflow; @dflow]. Reducing coordinate generation to a handful of
-deterministic ODE steps can also make backpropagating coordinate errors through
-all-atom structures tractable again [@pxdesign].
+deterministic ODE steps can also make backpropagating coordinate gradients
+through all-atom structures tractable again [@pxdesign].
 
 ### Notable alternatives outside the two-stage pipeline
 
@@ -395,10 +395,11 @@ synthesis, so every design workflow depends on internal self-consistency checks
 and model-estimated confidence scores to select candidates for wet-lab testing.
 Standard filters pair self-consistency RMSD between generated and refolded
 coordinates with pLDDT [@alphafold2], ipTM, and iPAE [@alphafold_multimer].
-Recent pipelines also adopt ipSAE, which restricts ipTM to interchain residue
-pairs below a PAE threshold so disordered tails or chain trimming do not dilute
-interface scores [@ipsae]. These confidence heads are trained on solved bound
-complexes to estimate coordinate error, not to distinguish binders from
+Recent pipelines also adopt the interaction prediction score from aligned errors
+(ipSAE), which restricts ipTM to interchain residue pairs below a predicted
+aligned error (PAE) threshold so disordered tails or chain trimming do not
+dilute interface scores [@ipsae]. These confidence heads are trained on solved
+bound complexes to estimate coordinate error, not to distinguish binders from
 nonbinders or predict affinity, and three lines of evidence show why they fall
 short for candidate selection.
 
@@ -410,10 +411,10 @@ found a consistent selection gap [@atlasfold]. Confidence ranking missed an
 acceptable pose (DockQ > 0.23) already present in the sampled pool on 11 to 21%
 of antibody–antigen complexes (4.5% for Boltz-1) and 3 to 8% of general
 protein–protein interfaces [@atlasfold]. The FoldBench study documented a
-related failure mode for antibodies: a predictor can model the CDR-H3 binding
-loop accurately and still dock the antibody at the wrong site, with per-sample
-confidence scores failing to separate near-native poses from misdocked decoys
-[@foldbench].
+related failure mode for antibodies: a predictor can model the
+complementarity-determining region H3 (CDR-H3) binding loop accurately and still
+dock the antibody at the wrong site, with per-sample confidence scores failing
+to separate near-native poses from misdocked decoys [@foldbench].
 
 Second, confidence filters enrich active pools on unseen de novo designs
 [@mber], but their accuracy in predicting wet-lab binding varies sharply from
@@ -566,7 +567,7 @@ balanced [@latentx2]. Beyond co-optimizing these properties inside de novo
 generators, binder discovery does not have to start solely from a blank slate.
 Studying natural peptides offers a complementary source of starting points,
 because evolution has already selected them to modulate biological pathways
-inside living cells. For example, the majority of the viral peptide–host protein
+inside living cells. For example, the majority of viral peptide–host protein
 interfaces involve targets of known disease relevance [@vinland].
 
 ### Quantitative protein–protein affinity prediction
@@ -629,9 +630,9 @@ meta-analyses such as Overath et al. standardize computational scoring without
 removing assay heterogeneity among source studies [@overath_meta]. The AIntibody
 challenge proved that unified wet-lab benchmarking involving 29 organizations is
 feasible, combining uniform affinity kinetics with a five-assay developability
-panel [@aintibody]. However, that benchmark was narrow in scope, testing
+panel [@aintibody]. That benchmark was still narrow in scope, testing
 library-conditioned antibody optimization against the well-characterized
-SARS-CoV-2 receptor-binding domain rather than target-conditioned de novo design
+SARS-CoV-2 receptor-binding domain instead of target-conditioned de novo design
 spanning diverse modalities [@aintibody]. Extending blinded, multi-group
 prospective testing to novel targets and uncurated epitopes for peptides,
 minibinders, and antibodies is the logical next step. Pairing those trials with
@@ -647,9 +648,8 @@ spans several distinct architectural families, each built on different choices
 for evolutionary inputs and three-dimensional structure generation. On
 well-characterized targets with experimental structures, multiple approaches
 routinely yield nanomolar in vitro binders from modest synthesis budgets.
-Securing target engagement, however, is only the opening step; none of these
-architectures solves the harder problem of advancing a hit into a viable drug
-candidate.
+Securing target engagement is only the opening step; none of these architectures
+solves the harder problem of advancing a hit into a viable drug candidate.
 
 For drug discovery, the decisive question is no longer which model posts the
 highest primary hit rate. Published hit rates depend heavily on assay format,
