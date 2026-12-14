@@ -211,10 +211,11 @@ De novo binder design builds on folding architectures to generate an unknown
 partner chain for a chosen target protein. Practical pipelines address this
 through three distinct workflows that differ in how tightly they rely on
 co-folding models and whether they start from 3D geometry or from sequence (Fig
-2; Table 1). Decoupled pipelines diffuse a binder structure against a fixed
-target before assigning a sequence; unified all-atom models train a full
-co-folder on masked binders; and gradient-based workflows keep a co-folder
-frozen and optimize a binder sequence by backpropagation.
+2). Decoupled pipelines diffuse a binder structure against a fixed target before
+assigning a sequence; unified all-atom models train a full co-folder on masked
+binders; and gradient-based workflows keep a co-folder frozen and optimize a
+binder sequence by backpropagation. Table 1 summarizes representative open and
+commercial systems from all three workflows.
 
 ![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
 
