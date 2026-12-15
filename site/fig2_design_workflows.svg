@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 454" width="1000" height="454" role="img" aria-labelledby="fig2-title fig2-desc">
   <title id="fig2-title">Three Binder-Design Workflows</title>
-  <desc id="fig2-desc">Three horizontal binder-design workflows aligned on a three-column grid: binder initialization (3D noise, masked binder, or L by 20 continuous sequence matrix), full-width design workflow (structure generation with inverse folding against a fixed target, unified prediction-and-design all-atom diffusion, or gradient-based sequence optimization through a frozen co-folder), converging on 3D binder plus sequence, candidate filtering, and wet-lab assays.</desc>
+  <desc id="fig2-desc">Three horizontal binder-design workflows aligned on a three-column grid: binder initialization (3D noise, masked binder, or L by 20 continuous sequence matrix), full-width design workflow (structure generation with inverse folding against a fixed target, unified prediction-and-design all-atom diffusion, or gradient-based sequence optimization through a frozen folding model), converging on 3D binder plus sequence, candidate filtering, and wet-lab assays.</desc>
 
   <defs>
     <style>
@@ -135,7 +135,7 @@
   <!-- ROW 3: GRADIENT-BASED SEQUENCE OPTIMIZATION (y=310..396)  -->
   <!-- ========================================================= -->
   <text x="16" y="300" font-size="12" font-weight="700" letter-spacing="0.4" fill="#17323A">3. GRADIENT-BASED SEQUENCE OPTIMIZATION</text>
-  <text x="756" y="300" font-size="11" fill="#4D6A74" text-anchor="end">Frozen co-folder · Target free to adapt</text>
+  <text x="756" y="300" font-size="11" fill="#4D6A74" text-anchor="end">Frozen folding model · Target free to adapt</text>
 
   <!-- Col 1 Row 3: Continuous Sequence L x 20 (x=16..192, w=176) -->
   <rect x="16" y="310" width="176" height="86" rx="6" fill="#FFFFFF" stroke="#17323A" stroke-width="1.4"/>
@@ -174,7 +174,7 @@
   <!-- Col 2 Row 3: Frozen Predictor + Design Loss (uniform teal workflow cards) -->
   <rect x="224" y="310" width="262" height="86" rx="6" fill="#FFFFFF" stroke="#0D7372" stroke-width="1.6"/>
   <rect x="224" y="310" width="5" height="86" rx="2" fill="#0D7372"/>
-  <text x="357" y="340" font-size="14.5" font-weight="600" fill="#17323A" text-anchor="middle">Frozen Co-folder</text>
+  <text x="357" y="340" font-size="14.5" font-weight="600" fill="#17323A" text-anchor="middle">Frozen Folding Model</text>
   <text x="357" y="360" font-size="11.5" fill="#4D6A74" text-anchor="middle">Fixed prediction weights</text>
   <text x="357" y="381" class="mono" font-size="10" fill="#4D6A74" text-anchor="middle">IPA · Distogram · 2-step ODE</text>
 

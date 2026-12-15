@@ -57,7 +57,7 @@ De novo binder-design pipelines build on these folding models to propose
 complementary partners against a chosen target, searching the space of $20^L$
 possible sequences for an *L*-residue chain by diffusing binder structures,
 training co-folding models to generate masked binders, or optimizing sequences
-through frozen predictors [@rfdiffusion; @boltzgen; @bindcraft]. Paired with
+through frozen folding models [@rfdiffusion; @boltzgen; @bindcraft]. Paired with
 computational filtering prior to wet-lab validation, these pipelines now narrow
 experimental testing from thousands or millions of library variants to tens of
 synthesized designs per target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
@@ -92,8 +92,8 @@ protein language model (PLM). Center: Stage 1 builds a 1D per-residue strip and
 a 2D residue-pair contact grid, reading out a binned distance probability
 distribution (distogram) for each pair. Right: Stage 2 converts those
 representations into 3D coordinates via single-pass placement of rigid
-triangular backbone frames (IPA) or multi-step denoising of an individual atom
-cloud (all-atom diffusion).
+triangular backbone frames using Invariant Point Attention (IPA) or multi-step
+denoising of an individual atom cloud (all-atom diffusion).
 
 ### Evolutionary inputs: multiple sequence alignments and protein language models
 
@@ -181,15 +181,16 @@ into its final 3D coordinates step by step [@alphafold3]. Stochastic denoising
 draws a distribution of plausible structures over multiple random seeds and
 relies on an internal confidence head to pick a top prediction [@alphafold3].
 This approach carries two main limitations. First, iterative denoising typically
-requires hundreds to roughly 1,000 steps per structure [@frameflow], making
-sampling slow and backpropagating coordinate gradients through the full
-denoising chain computationally impractical [@boltzdesign1]. Second, moving
-individual atoms without rigid residue templates introduces physical-validity
-errors, including steric clashes and chirality inversions documented on the
-PoseBusters benchmark [@posebusters; @alphafold3]. Current models address
-stereochemistry either at inference time through explicit steering potentials
-during denoising, as in Boltz-1x [@boltz1], or during training by encoding
-stereochemical geometry directly, as in RoseTTAFold3 [@rosettafold3].
+requires hundreds of steps per structure, and up to roughly 1,000 in earlier
+diffusion generators [@frameflow], making sampling slow and backpropagating
+coordinate gradients through the full denoising chain computationally
+impractical [@boltzdesign1]. Second, moving individual atoms without rigid
+residue templates introduces physical-validity errors, including steric clashes
+and chirality inversions documented on the PoseBusters benchmark \[@posebusters;
+@alphafold3\]. Current models address stereochemistry either at inference time
+through explicit steering potentials during denoising, as in Boltz-1x [@boltz1],
+or during training by encoding stereochemical geometry directly, as in
+RoseTTAFold3 [@rosettafold3].
 
 Flow matching has recently emerged to ease diffusion's sampling cost by
 recasting coordinate generation as an ordinary differential equation (ODE) that
@@ -238,7 +239,7 @@ inverse folding. Row 2 trains a full all-atom co-folder on both structure
 prediction and masked binder design so target and binder coordinates are
 denoised together and the sequence is decoded from the generated geometry. Row 3
 optimizes a continuous *L* × 20 sequence probability matrix through a frozen
-structure predictor via backpropagation and temperature annealing.
+folding model via backpropagation and temperature annealing.
 
 ### Structure generation with inverse folding
 
@@ -380,10 +381,10 @@ preferences from ESM-2 in mBER [@mber].
 
 | System                                                                             | Input & trunk                                                  | Coordinate formalism                                    | Design workflow                                                                                            | Modalities                                                           | Openness                                     |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| RFdiffusion + ProteinMPNN [@rfdiffusion; @proteinmpnn]                             | MSA (RoseTTAFold fine-tuned)                                   | SE(3) frame diffusion                                   | Backbone diffusion, inverse folding, AlphaFold2 refolding filter                                           | Minibinders, protein scaffolds                                       | Open code and weights                        |
+| RFdiffusion + ProteinMPNN [@rfdiffusion; @proteinmpnn]                             | Fixed 3D target (RoseTTAFold fine-tuned)                       | SE(3) frame diffusion                                   | Backbone diffusion, inverse folding, AlphaFold2 refolding filter                                           | Minibinders, protein scaffolds                                       | Open code and weights                        |
 | RFdiffusion3 + LigandMPNN [@rfdiffusion3; @ligandmpnn]                             | Pre-trained 2-layer Pairformer (no RoseTTAFold predictor init) | All-atom U-Net diffusion (100 steps)                    | All-atom diffusion, inverse folding (AlphaDesign [@alphadesign] alternative)                               | Minibinders, enzymes, ligand binders                                 | Published architecture                       |
-| RFantibody [@rfantibody]                                                           | MSA (RoseTTAFold fine-tuned)                                   | SE(3) frame diffusion                                   | Epitope-conditioned CDR diffusion, ProteinMPNN                                                             | VHHs, scFvs, mAbs                                                    | Published architecture                       |
-| RFpeptides [@rfpeptides]                                                           | MSA (RFdiffusion with cyclic positional offset)                | SE(3) frame diffusion                                   | Cyclic backbone diffusion, ProteinMPNN, AfCycDesign filter                                                 | Macrocyclic peptides                                                 | Published architecture                       |
+| RFantibody [@rfantibody]                                                           | Fixed 3D target (RoseTTAFold fine-tuned)                       | SE(3) frame diffusion                                   | Epitope-conditioned CDR diffusion, ProteinMPNN                                                             | VHHs, scFvs, mAbs                                                    | Published architecture                       |
+| RFpeptides [@rfpeptides]                                                           | Fixed 3D target (RFdiffusion with cyclic positional offset)    | SE(3) frame diffusion                                   | Cyclic backbone diffusion, ProteinMPNN, AfCycDesign filter                                                 | Macrocyclic peptides                                                 | Published architecture                       |
 | PPIFlow [@ppiflow]                                                                 | Structure-conditioned flow network                             | ODE flow matching                                       | ODE flow-matching generation, inverse folding                                                              | Protein–protein binders                                              | Published architecture                       |
 | PXDesign-d / PXDesign-h [@pxdesign]                                                | MSA (Protenix Pairformer)                                      | DiT Cartesian diffusion (d) / 2-step ODE (h)            | Structure diffusion + inverse folding (d) or gradient optimization (h)                                     | Minibinders                                                          | Open Protenix platform                       |
 | Protenix-v2 [@protenix_v2]                                                         | MSA (Pairformer)                                               | All-atom diffusion                                      | All-atom diffusion generation, confidence ranking                                                          | Minibinders, VHHs, Fv, mAbs                                          | Open Protenix platform                       |
@@ -515,7 +516,7 @@ background [@protenix_v2; @pxdesign; @chai2]. Requiring orthogonal confirmation
 in a second assay lowers validated counts substantially. For example,
 BoltzProt-1 separates initial screening hits from binders verified by reversing
 sensor orientation and re-testing at an external vendor [@boltzprot1], and
-Germinal checked its antigen-binding fragment (Fab) hits with both SPR and BLI
+Germinal checked its antigen-binding fragment hits with both SPR and BLI
 [@germinal]. Apparent affinities are also inflated by multivalent avidity when
 binders are assayed as dimeric Fc fusions or on dense sensor surfaces, a caveat
 flagged on picomolar and sub-nanomolar hits in Protenix-v2, BindCraft, and
@@ -633,8 +634,8 @@ lack a single fixed conformation in solution; PDB-trained folding models produce
 static snapshots and can hallucinate artificial secondary structure in
 unstructured stretches unless mitigated during training [@alphafold3]. Recent
 campaigns have begun targeting flexible extracellular loops on G protein-coupled
-receptors (GPCRs) [@protenix_v2] and disordered regions, including NPM1. On
-NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed
+receptors [@protenix_v2] and disordered regions, including NPM1. On NPM1,
+BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed
 peptides, which does not confirm direct binding to the disordered region
 [@boltzgen]. Overall, reliable design against dynamic or structurally
 uncharacterized proteins is still an open problem.
@@ -681,7 +682,7 @@ highest primary hit rate. Published hit rates depend heavily on assay format,
 avidity, and target curation, so they rarely identify a single best tool, and
 finding one candidate suited for lead optimization matters far more than raising
 an average screening yield. What limits practical impact today is quantitative
-selection: current confidence filters cannot calculate protein–protein binding
+selection: current confidence filters cannot predict protein–protein binding
 affinity ($K_D$) reliably, and their accuracy fluctuates sharply from one target
 to another. Until scoring catches up with structure generation, discovery teams
 gain more from combining complementary workflows than from relying on any single
