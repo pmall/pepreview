@@ -6,27 +6,24 @@ submission.*
 
 ## Abstract
 
-AI-based protein structure prediction has made de novo design of peptides,
-macrocycles, minibinders, and antibodies practical, with multiple methods now
-delivering nanomolar in vitro binders from tens of tested designs. This review
-examines the folding architectures behind these systems, spanning multiple
-sequence alignments and protein language models, and traces how they shape three
-main design workflows: structure generation with inverse folding, unified
-co-folding models that jointly generate binder structure and sequence, and
-gradient-based sequence optimization through a frozen folding model. Despite
-this progress, selecting candidates and comparing methods is not
-straightforward. Structural confidence scores are unreliable proxies for
-binding, and published wet-lab hit rates vary too strongly with assay format,
-avidity, and target choice to permit direct comparisons between studies. From a
-drug-discovery perspective, primary hit rate is also a limited basis for
-choosing a single approach: once a workflow yields confirmed binders within a
-practical budget, finding one candidate viable for lead optimization matters
-more than raising average screening rates, which often favors combining
-complementary methods. Initial target binding is only the opening step toward a
-drug lead. Current pipelines focus mainly on static binding geometry, leaving
-quantitative affinity prediction, target flexibility, and developability largely
-outside design, so establishing which methods genuinely generalize will also
-require blinded prospective benchmarks on shared targets.
+AI-driven protein structure predictors now support the de novo design of
+peptides, macrocycles, minibinders, and antibodies against chosen protein
+targets. This review surveys the main architectural components of modern folding
+models, including how evolutionary context enters through multiple sequence
+alignments or protein language models and how residue representations are
+converted into three-dimensional coordinates. It then traces how these
+architectures give rise to three binder-design workflows: generating a binder
+structure against a fixed target before assigning a sequence, training a
+co-folding model to generate binder structure and sequence jointly, and
+optimizing a binder sequence by gradient descent through a frozen folding model.
+Next, the review evaluates internal structural confidence filters against
+experimental outcomes and examines why published wet-lab hit rates cannot be
+compared directly between studies. It also questions whether primary hit rate is
+the most relevant criterion for comparing design methods when therapeutic
+discovery ultimately seeks a single candidate suited for lead optimization.
+Finally, it outlines the technical and translational limits separating an in
+vitro binding hit from a drug lead, spanning quantitative affinity prediction,
+target dynamics, developability, and blinded prospective benchmarking.
 
 ## Introduction
 
@@ -670,7 +667,7 @@ screening hit rates toward outcomes that matter for lead discovery.
 
 ## Conclusions
 
-AI-based methods now make it practical to design de novo peptides, minibinders,
+AI-driven methods now make it practical to design de novo peptides, minibinders,
 and antibodies against chosen targets. This rapidly evolving landscape spans
 several distinct architectural families, each built on different choices for
 evolutionary inputs and three-dimensional structure generation. On
