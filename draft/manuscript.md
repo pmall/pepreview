@@ -55,22 +55,23 @@ without relying on an MSA [@esm2; @esmc; @chai1].
 
 De novo binder-design pipelines build on these folding models to propose
 complementary partners against a chosen target, searching the space of $20^L$
-possible sequences for an *L*-residue chain by diffusing binder structures,
-training co-folding models to generate masked binders, or optimizing sequences
-through frozen folding models [@rfdiffusion; @boltzgen; @bindcraft]. Paired with
-computational filtering prior to wet-lab validation, these pipelines now narrow
-experimental testing from thousands or millions of library variants to tens of
-synthesized designs per target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
+possible sequences for an *L*-residue chain by diffusing a 3D binder shape
+before sequence design, jointly generating binder geometry and sequence in a
+single model, or refining a sequence directly through gradient descent
+[@rfdiffusion; @boltzgen; @bindcraft]. Paired with computational filtering prior
+to wet-lab validation, these pipelines now narrow experimental testing from
+thousands or millions of library variants to tens of synthesized designs per
+target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
 
 This review surveys the mechanistic landscape of de novo binder design from a
-drug-discovery perspective. We first examine the main architectural approaches
-inside folding models and trace how they shape distinct binder-design workflows.
-We then assess why structural confidence filters and published wet-lab hit rates
-offer an incomplete guide to selecting candidates or comparing methods. The
-final section addresses the technical and translational challenges that still
-separate an in vitro binding hit from a viable drug lead, covering
-developability, quantitative affinity prediction, flexible or uncharacterized
-targets, and prospective validation.
+drug-discovery perspective. The first two sections examine the main
+architectural approaches inside folding models and trace how they shape distinct
+binder-design workflows. The third section assesses why structural confidence
+filters and published wet-lab hit rates offer an incomplete guide to selecting
+candidates or comparing methods. The final section addresses the technical and
+translational challenges that still separate an in vitro binding hit from a
+viable drug lead, covering developability, quantitative affinity prediction,
+flexible or uncharacterized targets, and prospective validation.
 
 ## 1. Protein Folding and Co-folding Architectures
 
