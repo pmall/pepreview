@@ -6,24 +6,24 @@ submission.*
 
 ## Abstract
 
-AI-driven protein structure predictors now support the de novo design of
-peptides, macrocycles, minibinders, and antibodies against chosen protein
-targets. This review surveys the main architectural components of modern folding
-models, including how evolutionary context enters through multiple sequence
-alignments or protein language models and how residue representations are
-converted into three-dimensional coordinates. It then traces how these
-architectures give rise to three binder-design workflows: generating a binder
-structure against a fixed target before assigning a sequence, training a
-co-folding model to generate binder structure and sequence jointly, and
-optimizing a binder sequence by gradient descent through a frozen folding model.
-Next, the review evaluates internal structural confidence filters against
-experimental outcomes and examines why published wet-lab hit rates cannot be
-compared directly between studies. It also questions whether primary hit rate is
-the most relevant criterion for comparing design methods when therapeutic
-discovery ultimately seeks a single candidate suited for lead optimization.
-Finally, it outlines the technical and translational limits separating an in
-vitro binding hit from a drug lead, spanning quantitative affinity prediction,
-target dynamics, developability, and blinded prospective benchmarking.
+AI-driven protein structure predictors now support de novo design of peptides,
+macrocycles, minibinders, and antibodies against chosen protein targets. This
+review surveys the main architectural components of modern folding models,
+including how evolutionary context enters through multiple sequence alignments
+or protein language models and how residue representations are converted into
+three-dimensional coordinates. It then traces how these architectures give rise
+to three binder-design workflows: generating a binder structure against a fixed
+target before assigning a sequence, training a co-folding model to generate
+binder structure and sequence jointly, and optimizing a binder sequence by
+gradient descent through a frozen folding model. Next, the review evaluates
+internal structural confidence filters against experimental outcomes and
+examines why published wet-lab hit rates cannot be compared directly between
+studies. It also questions whether primary hit rate is the most relevant
+criterion for comparing design methods when therapeutic discovery ultimately
+seeks viable candidates suited for lead optimization. Finally, it outlines the
+technical and translational limits separating an in vitro binding hit from a
+drug lead, spanning quantitative affinity prediction, target dynamics,
+developability, and blinded prospective benchmarking.
 
 ## Introduction
 
@@ -81,7 +81,7 @@ evolutionary context for the input sequence, a reasoning trunk infers which
 residues sit close together in space, and a coordinate module translates those
 geometric relationships into explicit atomic positions. Extending the same
 architecture to multiple interacting chains yields biomolecular co-folding,
-providing the foundation for the binder-design workflows in Section 2.
+providing the foundation for the binder-design workflows described in Section 2.
 
 ![Fig 1. Two-stage folding architecture.](fig1_cofolding_architecture.svg)
 
@@ -122,12 +122,12 @@ forces the network to internalize evolutionary constraints and implicit
 structural statistics into its weights. Given only the query sequence, a PLM
 outputs contextual per-residue representations that serve as a learned
 substitute for an alignment. The first generation of this approach, ESMFold
-built on the ESM-2 language model, showed that folding without MSAs or templates
-is feasible, though it lagged MSA-based AlphaFold2 in accuracy [@esm2]. Scaling
-the language model to ESMC, trained on roughly 2.8 billion sequences, largely
-closed that gap: the resulting ESMFold2 matches MSA-enabled AlphaFold3 on
-antibody–antigen complexes purely from single sequences, a parity corroborated
-by independent AtlasFold benchmarks [@esmc; @atlasfold].
+built on the ESM-2 language model, showed that folding without MSAs is feasible,
+though it lagged MSA-based AlphaFold2 in accuracy [@esm2]. Scaling the language
+model to ESMC, trained on roughly 2.8 billion sequences, largely closed that
+gap: the resulting ESMFold2 matches MSA-enabled AlphaFold3 on antibody–antigen
+complexes purely from single sequences, a parity corroborated by independent
+AtlasFold benchmarks [@esmc; @atlasfold].
 
 Hybrid architectures combine observed and learned evolutionary inputs within one
 model. Chai-1 pairs an MSA track with a PLM track that can run independently or
@@ -152,7 +152,7 @@ distances for every residue pair. Although the trunk typically recycles several
 times to refine its representations [@alphafold2], it runs once per complex
 [@boltz1], and every operation inside it is differentiable. Gradients from the
 distogram can therefore propagate straight back through the trunk without
-invoking coordinate generation, a path central to gradient-based sequence
+invoking coordinate generation, a property exploited by gradient-based sequence
 optimization in Section 2 [@boltzdesign1; @esmc].
 
 Extending this pipeline from folding a single chain to co-folding a multi-chain
@@ -164,17 +164,16 @@ alongside individual folds [@alphafold3].
 ### Stage 2: constructing 3D coordinates
 
 Stage 2 translates the trunk's per-residue and pairwise representations into 3D
-coordinates through three main formalisms. Deterministic coordinate regression,
-introduced in AlphaFold2's Invariant Point Attention (IPA) structure module and
-adopted in ESMFold, models amino acids as rigid triangular frames and arranges
-them into a folded backbone without iterative denoising [@alphafold2; @esm2].
-This formulation delivers fast prediction, clean local peptide geometry, and
-direct differentiability from predicted 3D coordinates back to the input
-sequence [@alphafold2]. Backbone frames and side-chain torsions are
-parameterized for the 20 canonical amino acids; ring closure can be added with a
-cyclic positional offset, as in AfCycDesign and RFpeptides \[@afcycdesign;
-@rfpeptides\], but extending this frame-and-torsion layout to modified residues,
-nucleic acids, or small molecules adds substantial complexity [@alphafold3].
+coordinates through three main formalisms. In deterministic coordinate
+regression, amino acids are represented as rigid triangular frames and arranged
+into a folded backbone without iterative denoising, an approach introduced in
+AlphaFold2's Invariant Point Attention (IPA) structure module and adopted in
+ESMFold [@alphafold2; @esm2]. This formulation delivers fast prediction, clean
+local peptide geometry, and direct differentiability from predicted 3D
+coordinates back to the input sequence [@alphafold2]. Backbone frames and
+side-chain torsions are parameterized for the 20 canonical amino acids, so
+extending this representation to modified residues, nucleic acids, or small
+molecules adds substantial complexity [@alphafold3].
 
 To model all of these components within a single coordinate module, AlphaFold3
 replaced rigid frames with all-atom diffusion [@alphafold3], a design shared by
@@ -448,13 +447,13 @@ precision, a ranking metric from 0 to 1 that summarizes precision over all score
 cutoffs and reaches 1.0 only when every true binder outranks every nonbinder
 [@overath_meta]. Among individual metrics, AlphaFold3's minimum ipSAE variant
 performed best overall with a median average precision of 0.54, yet per-target
-values ranged from roughly 0.1 on IL10Ra and a peptide–major histocompatibility
-complex to 1.0 on LTK [@overath_meta]. Both extremes occurred on targets with
-only two or three true binders, where moving a single molecule shifts the score
-dramatically; heterogeneous source assays, inconsistent binding definitions, and
-prior AlphaFold2 filtering also contributed to the spread [@overath_meta].
-Consistent with this target dependence, many experimental nonbinders in the
-Germinal antibody campaign cleared the same ipSAE cutoff as validated binders
+values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to 1.0 on LTK
+[@overath_meta]. Both extremes occurred on targets with only two or three true
+binders, where moving a single molecule shifts the score dramatically;
+heterogeneous source assays, inconsistent binding definitions, and prior
+AlphaFold2 filtering also contributed to the spread [@overath_meta]. Consistent
+with this target dependence, many experimental nonbinders in the Germinal
+antibody campaign cleared the same ipSAE cutoff as validated binders
 [@germinal], and PXDesign found that Protenix and AlphaFold2 filters selected
 largely different subsets of true positives with no universal threshold
 [@pxdesign]. This spread reflects both overfitting to common interface motifs in
@@ -482,9 +481,10 @@ Recent experimental campaigns spanning minibinders, nanobodies, antibodies, and
 macrocyclic peptides have shown that computational de novo design can recover
 nanomolar and occasionally picomolar binders from modest synthesis budgets.
 Table 2 summarizes representative studies by modality alongside their target
-scope, testing budgets, hit criteria, and main caveats. No two campaigns share a
-target panel, assay format, or positivity threshold, so headline hit rates act
-as context-dependent demonstrations instead of direct head-to-head rankings.
+scope, testing budgets, hit criteria, and main caveats. Target panels, assay
+formats, and positivity thresholds vary widely between campaigns, so headline
+hit rates act as context-dependent demonstrations instead of direct head-to-head
+rankings.
 
 **Table 2. Representative Wet-Lab De Novo Binder Campaigns and Assay Context.**
 
@@ -513,10 +513,10 @@ antibody; PDB, Protein Data Bank; scFv, single-chain variable fragment; SPR,
 surface plasmon resonance; VHH, nanobody.*
 
 Experimental protocols explain much of the apparent spread in published hit
-rates and affinities (Table 2). Hit definitions vary widely, and quoted yields
-reflect primary or confirmed in vitro binding, not lead-stage viability. Several
-studies call binders from a single permissive screen, such as qualitative
-surface plasmon resonance (SPR) signals without a numeric cutoff \[@bindcraft;
+rates and affinities. Hit definitions vary widely, and quoted yields reflect
+primary or confirmed in vitro binding, not lead-stage viability. Several studies
+call binders from a single permissive screen, such as qualitative surface
+plasmon resonance (SPR) signals without a numeric cutoff \[@bindcraft;
 @rfpeptides; @latentx1\] or small biolayer interferometry (BLI) shifts near
 background [@protenix_v2; @pxdesign; @chai2]. Requiring orthogonal confirmation
 in a second assay lowers validated counts substantially. For example,
@@ -530,11 +530,12 @@ Chai-2 [@protenix_v2; @bindcraft; @chai2]. Denominator choices matter just as
 much: excluding constructs that fail chemical synthesis or protein expression
 raises reported yields sharply in cyclic-peptide campaigns \[@rfpeptides;
 @latentx1\] and protein screens alike [@pxdesign]. Even identical molecules
-shift when re-tested under different laboratory protocols. AlphaProteo's
-yeast-display re-test of RFdiffusion's full published panels at 10- to 20-fold
-lower target concentrations cut hit rates roughly in half on IL-7Rα and to zero
-on TrkA [@alphaproteo; @rfdiffusion], and Latent-X1 measured RFpeptides' two top
-macrocycles 4.4- to 5-fold weaker in its own SPR assay [@latentx1; @rfpeptides].
+shift when re-tested under different laboratory protocols. When AlphaProteo
+re-tested RFdiffusion's full published panels by yeast display at 10- to 20-fold
+lower target concentrations, hit rates fell roughly in half on IL-7Rα and
+dropped to zero on TrkA [@alphaproteo; @rfdiffusion]; similarly, Latent-X1
+measured RFpeptides' two top macrocycles 4.4- to 5-fold weaker in its own SPR
+assay [@latentx1; @rfpeptides].
 
 Target and epitope curation introduce an equally large swing. Most campaigns
 test small panels of author-selected targets and epitopes, yet binding
@@ -543,21 +544,23 @@ Protenix-v2 yielded 4% and 48% hit rates [@protenix_v2]. On randomly sampled
 exposed hotspots in mBER's million-scale VHH screen, median per-design hit rates
 dropped to roughly 0.4%, two orders of magnitude below curated small-panel
 reports, even though its best individual sites reached 38% after ipTM filtering
-[@mber]. With assay choices and target selection shaping outcomes so strongly,
-wet-lab claims from commercial platforms whose architectures, weights, and
-filtering pipelines are withheld cannot be independently audited
+[@mber]. Since assay choices and target selection shape outcomes so strongly,
+published results alone cannot separate model capability from experimental
+setup; when commercial platforms also withhold their architectures, weights, and
+filtering pipelines, their claims cannot be independently audited
 [@bender_perspective]. This applies to AlphaProteo, Chai-2, Latent-X1 and
 Latent-X2, and API-only BoltzProt-1 \[@alphaproteo; @chai2; @latentx1;
 @latentx2; @boltzprot1\], as well as IsoDDE, which lacks a published technical
 description and is known through third-party comparisons [@opendde].
 
 Even under standardized assays and open benchmarks, primary hit rate would still
-be an incomplete criterion in drug discovery. Once a workflow delivers confirmed
-binders within manageable testing budgets, raising average hit rates brings
-diminishing returns. Campaign success turns on finding at least one candidate
-suited for lead optimization, making it more practical to combine complementary
-pipelines that recover distinct sets of true binders [@pxdesign] than to rely on
-a single headline rate.
+be an incomplete criterion for drug discovery. Once a workflow delivers
+confirmed binders within a manageable testing budget, a higher average hit rate
+from one model does not necessarily translate into better drug leads, since
+additional hits often share similar scaffolds or binding modes. Combining
+complementary pipelines that recover distinct sets of true binders [@pxdesign]
+can therefore yield a broader pool of viable lead candidates than selecting one
+model by its average hit rate.
 
 ## 4. From In Vitro Binding Hits to Drug Leads
 
@@ -597,10 +600,10 @@ targets down to 26.2 pM [@latentx2]. Its architecture is withheld, so
 independent researchers cannot examine how those competing objectives are
 balanced [@latentx2]. Beyond co-optimizing these properties inside de novo
 generators, binder discovery does not have to start solely from a blank slate.
-Studying natural peptides offers a complementary source of starting points,
-because evolution has already selected them to modulate biological pathways
-inside living cells. For example, the majority of the viral peptide–host protein
-interfaces involve targets of known disease relevance [@vinland].
+Studying natural peptides offers a complementary source of starting points, as
+evolution already selected them to modulate biological pathways inside living
+cells. For example, the majority of the viral peptide–host protein interfaces
+involve targets of known disease relevance [@vinland].
 
 ### Quantitative protein–protein affinity prediction
 
@@ -641,11 +644,11 @@ challenge because they lack a single fixed conformation in solution; PDB-trained
 folding models produce static snapshots and can hallucinate artificial secondary
 structure in unstructured stretches unless mitigated during training
 [@alphafold3]. Recent campaigns have begun targeting flexible extracellular
-loops on G protein-coupled receptors [@protenix_v2] and disordered regions,
-including NPM1. On NPM1, BoltzGen observed live-cell nucleolar co-localization
-for 1 of 5 designed peptides, which does not confirm direct binding to the
-disordered region [@boltzgen]. Overall, reliable design against dynamic or
-structurally uncharacterized proteins is still an open problem.
+loops on G protein-coupled receptors [@protenix_v2] and disordered regions. On
+NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed
+peptides, which does not confirm direct binding to the disordered region
+[@boltzgen]. Overall, reliable design against dynamic or structurally
+uncharacterized proteins is still an open problem.
 
 ### Blinded prospective benchmarks for de novo design
 
@@ -687,13 +690,13 @@ solves the harder problem of advancing a hit into a viable drug candidate.
 For drug discovery, the decisive question is no longer which model posts the
 highest primary hit rate. Published hit rates depend heavily on assay format,
 avidity, and target curation, so they rarely identify a single best tool, and
-finding one candidate suited for lead optimization matters far more than raising
-an average screening yield. What limits practical impact today is quantitative
-selection: current confidence filters cannot predict protein–protein binding
-affinity ($K_D$) reliably, and their accuracy fluctuates sharply from one target
-to another. Until scoring catches up with structure generation, discovery teams
-gain more from combining complementary workflows than from relying on any single
-method.
+recovering viable candidates suited for lead optimization matters far more than
+raising an average screening yield. What limits practical impact today is
+quantitative selection: current confidence filters cannot predict
+protein–protein binding affinity ($K_D$) reliably, and their accuracy fluctuates
+sharply from one target to another. Until scoring catches up with structure
+generation, discovery teams gain more from combining complementary workflows
+than from relying on any single method.
 
 Beyond candidate scoring, the gap between an in vitro binder and a therapeutic
 stems from how narrowly current design problems are framed. Most successful

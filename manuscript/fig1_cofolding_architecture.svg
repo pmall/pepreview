@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 436" width="1000" height="436" role="img" aria-labelledby="fig1-title fig1-desc">
-  <title id="fig1-title">Two-Stage Co-folding Architecture</title>
-  <desc id="fig1-desc">Two-stage co-folding architecture showing MSA lookup versus protein language model inputs, a unified reasoning trunk with pairwise distogram readout, and single-pass IPA rigid-frame regression versus iterative all-atom diffusion.</desc>
+  <title id="fig1-title">Two-Stage Folding Architecture</title>
+  <desc id="fig1-desc">Two-stage folding architecture showing MSA lookup versus protein language model evolutionary inputs joining into a reasoning trunk with pairwise distogram readout, feeding single-pass IPA rigid-frame regression versus iterative all-atom diffusion.</desc>
 
   <defs>
     <style>
@@ -39,22 +39,22 @@
     <rect x="20" y="46" width="260" height="170" rx="6" fill="#FFFFFF" stroke="#17323A" stroke-width="1.5"/>
     <rect x="20" y="46" width="260" height="5" rx="2" fill="#4D6A74"/>
     <text x="150" y="76" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">MSA Lookup</text>
-    <text x="150" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">Database retrieval · MSA-free binder</text>
+    <text x="150" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">Database retrieval · Homolog alignment</text>
 
     <!-- MSA Mini-Illustration Canvas (232 x 96) -->
     <rect x="34" y="108" width="232" height="96" rx="5" fill="#F5F7F7" stroke="#D3DFDF" stroke-width="1"/>
 
-    <!-- Target MSA block (4 aligned sequence rows) -->
-    <text x="44" y="121" font-size="9.5" font-weight="600" fill="#4D6A74">Target MSA</text>
+    <!-- Single-sequence Query MSA block (5 aligned sequence rows) -->
+    <text x="44" y="122" font-size="9.5" font-weight="600" fill="#4D6A74">Query MSA</text>
 
     <!-- Coevolving column highlights -->
-    <rect x="114" y="126" width="16" height="44" rx="2" fill="#E3EBEB" stroke="#0D7372" stroke-width="1"/>
-    <rect x="196" y="126" width="16" height="44" rx="2" fill="#E3EBEB" stroke="#0D7372" stroke-width="1"/>
+    <rect x="114" y="131" width="16" height="51" rx="2" fill="#E3EBEB" stroke="#0D7372" stroke-width="1"/>
+    <rect x="196" y="131" width="16" height="51" rx="2" fill="#E3EBEB" stroke="#0D7372" stroke-width="1"/>
     <!-- Coevolution coupling arc above highlighted columns (clear of label) -->
-    <path d="M 122 126 Q 163 112 204 126" fill="none" stroke="#0D7372" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <path d="M 122 131 Q 163 116 204 131" fill="none" stroke="#0D7372" stroke-width="1.2" stroke-dasharray="3 2"/>
 
-    <!-- Row 1 (query target) -->
-    <g transform="translate(44, 129)">
+    <!-- Row 1 (query sequence) -->
+    <g transform="translate(44, 134)">
       <rect x="0" y="0" width="14" height="6" rx="1" fill="#17323A"/>
       <rect x="18" y="0" width="16" height="6" rx="1" fill="#4D6A74"/>
       <rect x="38" y="0" width="14" height="6" rx="1" fill="#4D6A74"/>
@@ -67,8 +67,8 @@
       <rect x="170" y="0" width="20" height="6" rx="1" fill="#4D6A74"/>
       <rect x="194" y="0" width="18" height="6" rx="1" fill="#17323A"/>
     </g>
-    <!-- Row 2 -->
-    <g transform="translate(44, 138)">
+    <!-- Row 2 (homolog 1) -->
+    <g transform="translate(44, 143)">
       <rect x="0" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.8"/>
       <rect x="18" y="0" width="16" height="6" rx="1" fill="#4D6A74" opacity="0.6"/>
       <rect x="38" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
@@ -81,8 +81,8 @@
       <rect x="170" y="0" width="20" height="6" rx="1" fill="#4D6A74" opacity="0.6"/>
       <rect x="194" y="0" width="18" height="6" rx="1" fill="#4D6A74" opacity="0.75"/>
     </g>
-    <!-- Row 3 (correlated mutation pair in purple) -->
-    <g transform="translate(44, 147)">
+    <!-- Row 3 (homolog 2: correlated mutation pair in purple) -->
+    <g transform="translate(44, 152)">
       <rect x="0" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.65"/>
       <rect x="18" y="0" width="16" height="6" rx="1" fill="#4D6A74" opacity="0.55"/>
       <rect x="38" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.65"/>
@@ -95,8 +95,8 @@
       <rect x="170" y="0" width="20" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
       <rect x="194" y="0" width="18" height="6" rx="1" fill="#4D6A74" opacity="0.65"/>
     </g>
-    <!-- Row 4 (correlated mutation pair in gold) -->
-    <g transform="translate(44, 156)">
+    <!-- Row 4 (homolog 3: correlated mutation pair in gold) -->
+    <g transform="translate(44, 161)">
       <rect x="0" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
       <rect x="18" y="0" width="16" height="6" rx="1" fill="#4D6A74" opacity="0.65"/>
       <rect x="38" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
@@ -109,13 +109,22 @@
       <rect x="170" y="0" width="20" height="6" rx="1" fill="#4D6A74" opacity="0.55"/>
       <rect x="194" y="0" width="18" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
     </g>
+    <!-- Row 5 (homolog 4) -->
+    <g transform="translate(44, 170)">
+      <rect x="0" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.6"/>
+      <rect x="18" y="0" width="16" height="6" rx="1" fill="#4D6A74" opacity="0.45"/>
+      <rect x="38" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.6"/>
+      <rect x="56" y="0" width="12" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
+      <rect x="72" y="0" width="12" height="6" rx="1" fill="#0D7372"/>
+      <rect x="88" y="0" width="22" height="6" rx="1" fill="#4D6A74" opacity="0.55"/>
+      <rect x="114" y="0" width="18" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
+      <rect x="136" y="0" width="14" height="6" rx="1" fill="#4D6A74" opacity="0.6"/>
+      <rect x="154" y="0" width="12" height="6" rx="1" fill="#0D7372"/>
+      <rect x="170" y="0" width="20" height="6" rx="1" fill="#4D6A74" opacity="0.5"/>
+      <rect x="194" y="0" width="18" height="6" rx="1" fill="#4D6A74" opacity="0.55"/>
+    </g>
 
-    <!-- De novo binder: single sequence + empty dashed homolog zone -->
-    <line x1="44" y1="176" x2="256" y2="176" stroke="#D3DFDF" stroke-width="1"/>
-    <text x="44" y="188" font-size="9.5" font-weight="600" fill="#7A5195">De novo binder</text>
-    <rect x="128" y="181" width="66" height="6" rx="1.5" fill="#7A5195"/>
-    <rect x="128" y="190" width="66" height="8" rx="1.5" fill="none" stroke="#7A5195" stroke-width="1" stroke-dasharray="3 2"/>
-    <text x="200" y="197" font-size="9" fill="#4D6A74">no MSA</text>
+    <text x="150" y="197" font-size="9" font-weight="600" fill="#4D6A74" text-anchor="middle">Correlated mutations signal 3D proximity</text>
   </g>
 
   <!-- Card 1B: Protein Language Model (y=244..414, h=170) -->
@@ -123,7 +132,7 @@
     <rect x="20" y="244" width="260" height="170" rx="6" fill="#FFFFFF" stroke="#0D7372" stroke-width="1.8"/>
     <rect x="20" y="244" width="260" height="5" rx="2" fill="#0D7372"/>
     <text x="150" y="274" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">Protein Language Model</text>
-    <text x="150" y="293" font-size="11.5" fill="#4D6A74" text-anchor="middle">Native single-sequence · Learned priors</text>
+    <text x="150" y="293" font-size="11.5" fill="#4D6A74" text-anchor="middle">Single-sequence · Learned priors</text>
 
     <!-- PLM Mini-Illustration Canvas (232 x 96) -->
     <rect x="34" y="306" width="232" height="96" rx="5" fill="#F5F7F7" stroke="#D3DFDF" stroke-width="1"/>
@@ -155,9 +164,11 @@
     <text x="150" y="389.5" font-size="9.5" font-weight="600" fill="#F2F7F6" text-anchor="middle">Learned evolutionary embeddings</text>
   </g>
 
-  <!-- Symmetrical connectors Col 1 -> Stage 1 (x=280..340) -->
-  <path d="M 280 131 H 308 V 188 H 334" fill="none" stroke="#17323A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-fwd)"/>
-  <path d="M 280 329 H 308 V 272 H 334" fill="none" stroke="#17323A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-fwd)"/>
+  <!-- Symmetrical joining rail Col 1 -> Stage 1 (x=280..340), mirror of Stage 1 -> Stage 2 -->
+  <line x1="280" y1="131" x2="310" y2="131" stroke="#17323A" stroke-width="2"/>
+  <line x1="280" y1="329" x2="310" y2="329" stroke="#17323A" stroke-width="2"/>
+  <line x1="310" y1="131" x2="310" y2="329" stroke="#17323A" stroke-width="2"/>
+  <line x1="310" y1="230" x2="334" y2="230" stroke="#17323A" stroke-width="2" marker-end="url(#arr-fwd)"/>
 
   <!-- ========================================================= -->
   <!-- COLUMN 2: STAGE 1 REASONING TRUNK + DISTOGRAM (x=340..640)-->
@@ -168,7 +179,7 @@
     <!-- Top Trunk Header -->
     <text x="490" y="78" font-size="17" font-weight="700" fill="#F2F7F6" text-anchor="middle">Reasoning Trunk</text>
     <text x="490" y="99" font-size="11.5" fill="#E3EBEB" text-anchor="middle">Evoformer · Pairformer · Folding trunk</text>
-    <text x="490" y="117" font-size="11" font-weight="600" fill="#C2A14D" text-anchor="middle">Single forward pass</text>
+    <text x="490" y="117" font-size="11" font-weight="600" fill="#C2A14D" text-anchor="middle">Recycled trunk · Differentiable</text>
 
     <!-- Clear 1D amino-acid sequence representation with per-residue feature colors -->
     <g transform="translate(382, 132)">
@@ -274,12 +285,12 @@
   <!-- COLUMN 3: STAGE 2 COORDINATE MODULES (x=700..980, w=280)  -->
   <!-- ========================================================= -->
 
-  <!-- Card 2A: Single-Pass Regression (IPA) (y=46..216, h=170) -->
+  <!-- Card 2A: Deterministic Regression (IPA) (y=46..216, h=170) -->
   <g id="card-ipa">
     <rect x="700" y="46" width="280" height="170" rx="6" fill="#FFFFFF" stroke="#0D7372" stroke-width="1.8"/>
     <rect x="700" y="46" width="6" height="170" rx="2" fill="#0D7372"/>
-    <text x="843" y="76" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">Single-Pass Regression (IPA)</text>
-    <text x="843" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">One pass · Canonical protein frames</text>
+    <text x="843" y="76" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">Deterministic Regression (IPA)</text>
+    <text x="843" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">Direct regression · Canonical frames</text>
 
     <!-- IPA Mini-Illustration Canvas (248 x 96) -->
     <rect x="718" y="108" width="248" height="96" rx="5" fill="#F5F7F7" stroke="#D3DFDF" stroke-width="1"/>
@@ -304,8 +315,8 @@
       <circle cx="39" cy="58" r="1.8" fill="#17323A"/>
     </g>
 
-    <!-- Single-pass arrow -->
-    <text x="826" y="148" class="mono" font-size="9.5" font-weight="600" fill="#0D7372" text-anchor="middle">1 pass</text>
+    <!-- Deterministic arrow -->
+    <text x="826" y="148" class="mono" font-size="9.5" font-weight="600" fill="#0D7372" text-anchor="middle">Direct</text>
     <line x1="802" y1="158" x2="848" y2="158" stroke="#0D7372" stroke-width="2" marker-end="url(#arr-teal)"/>
 
     <!-- Right: Folded backbone of linked rigid residue triangles -->
@@ -367,7 +378,7 @@
     <line x1="825" y1="356" x2="848" y2="356" stroke="#7A5195" stroke-width="2" marker-end="url(#arr-purple)"/>
 
     <!-- Right: Bonded all-atom structure (peptide + side chains + small ring/ion) -->
-    <text x="908" y="320" font-size="9.5" font-weight="600" fill="#7A5195" text-anchor="middle">All-atom complex</text>
+    <text x="908" y="320" font-size="9.5" font-weight="600" fill="#7A5195" text-anchor="middle">All-atom structure</text>
     <g transform="translate(860, 326)">
       <!-- Bonds (peptide curve + side-chain branches) -->
       <line x1="12" y1="48" x2="24" y2="34" stroke="#17323A" stroke-width="1.5"/>
