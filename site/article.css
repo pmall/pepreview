@@ -49,7 +49,6 @@ body {
 .article-header h1 {
   margin: 0 0 0.75rem;
   color: var(--text-primary);
-  text-wrap: balance;
 }
 
 .article-subtitle {
@@ -71,7 +70,6 @@ body {
   padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  text-wrap: balance;
 }
 
 .article-section h3 {
@@ -80,7 +78,6 @@ body {
   font-weight: 600;
   color: var(--accent-primary);
   margin: 1.75rem 0 0.6rem;
-  text-wrap: balance;
 }
 
 .article p {
@@ -278,6 +275,9 @@ body {
   padding-left: 0.25rem;
   font-size: 0.875rem;
   line-height: 1.5;
+  text-align: left;
+  hyphens: none;
+  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -293,9 +293,11 @@ body {
 }
 
 .doi-link {
+  display: inline-block;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Small screens: keep tables readable without overflowing viewport */

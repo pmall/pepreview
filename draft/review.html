@@ -398,8 +398,8 @@
       <div class="sidebar-title">Review Map</div>
       <div class="stats">
         <span class="stat-pill progress">0 / 47 done</span>
-        <span class="stat-pill">204 sentences</span>
-        <span class="stat-pill">~5386 words</span>
+        <span class="stat-pill">205 sentences</span>
+        <span class="stat-pill">~5439 words</span>
       </div>
       <nav>
         <ul class="toc-list">
@@ -653,7 +653,7 @@
           <button class="code para-code" data-copy="P08" title="Copy P08">P08</button>
           
         </div>
-        <span class="para-meta">3 sentences &middot; ~72 words</span>
+        <span class="para-meta">3 sentences &middot; ~71 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P08.1">
@@ -666,7 +666,7 @@
       </div>
       <div class="sentence-row" id="P08.3">
         <button class="code sentence-code" data-copy="P08.3" title="Copy P08.3">P08.3</button>
-        <div class="sentence-text">Its limits appear when natural homologs are scarce: both AlphaFold2 and AlphaFold3 show their weakest accuracy on shallow alignments and single-sequence inputs <span class="cite">[@alphafold2; @alphafold3]</span>.</div>
+        <div class="sentence-text">Its limits appear when natural homologs are scarce: both AlphaFold2 and AlphaFold3 show degraded accuracy on shallow alignments <span class="cite">[@alphafold2; @alphafold3]</span> and single-sequence inputs <span class="cite">[@esm2]</span>.</div>
       </div>
       </div>
     </article>
@@ -736,7 +736,7 @@
           <button class="code para-code" data-copy="P11" title="Copy P11">P11</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~143 words</span>
+        <span class="para-meta">5 sentences &middot; ~151 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P11.1">
@@ -745,7 +745,7 @@
       </div>
       <div class="sentence-row" id="P11.2">
         <button class="code sentence-code" data-copy="P11.2" title="Copy P11.2">P11.2</button>
-        <div class="sentence-text">Depending on the model, this reasoning trunk is implemented as the Evoformer in AlphaFold2 <span class="cite">[@alphafold2]</span>, the simplified Pairformer in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix <span class="cite">[@alphafold3; @rosettafold3; @boltz1; @chai1; @protenix_v1]</span>, or the recurrent folding trunk in ESMFold and ESMFold2 <span class="cite">[@esm2; @esmc]</span>.</div>
+        <div class="sentence-text">Depending on the model, this reasoning trunk is implemented as the Evoformer in AlphaFold2 <span class="cite">[@alphafold2]</span>, a Pairformer-style trunk in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix <span class="cite">[@alphafold3; @rosettafold3; @boltz1; @chai1; @protenix_v1]</span>, or the recurrent folding trunk in ESMFold and ESMFold2 <span class="cite">[@esm2; @esmc]</span>.</div>
       </div>
       <div class="sentence-row" id="P11.3">
         <button class="code sentence-code" data-copy="P11.3" title="Copy P11.3">P11.3</button>
@@ -753,11 +753,11 @@
       </div>
       <div class="sentence-row" id="P11.4">
         <button class="code sentence-code" data-copy="P11.4" title="Copy P11.4">P11.4</button>
-        <div class="sentence-text">Every step in the trunk is differentiable and executes in a single forward pass, so gradients from the distogram propagate straight back through the trunk without invoking coordinate generation <span class="cite">[@alphafold2; @boltz1]</span>.</div>
+        <div class="sentence-text">Although the trunk typically recycles several times to refine its representations <span class="cite">[@alphafold2]</span>, it runs once per complex <span class="cite">[@boltz1]</span>, and every operation inside it is differentiable.</div>
       </div>
       <div class="sentence-row" id="P11.5">
         <button class="code sentence-code" data-copy="P11.5" title="Copy P11.5">P11.5</button>
-        <div class="sentence-text">This direct gradient path becomes central to gradient-based sequence optimization in Section 2 <span class="cite">[@boltzdesign1; @esmc]</span>.</div>
+        <div class="sentence-text">Gradients from the distogram can therefore propagate straight back through the trunk without invoking coordinate generation, a path central to gradient-based sequence optimization in Section 2 <span class="cite">[@boltzdesign1; @esmc]</span>.</div>
       </div>
       </div>
     </article>
@@ -791,7 +791,7 @@
           <button class="code para-code" data-copy="P13" title="Copy P13">P13</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~103 words</span>
+        <span class="para-meta">4 sentences &middot; ~118 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P13.1">
@@ -800,7 +800,7 @@
       </div>
       <div class="sentence-row" id="P13.2">
         <button class="code sentence-code" data-copy="P13.2" title="Copy P13.2">P13.2</button>
-        <div class="sentence-text">Single-pass regression, introduced in AlphaFold2&#x27;s Invariant Point Attention (IPA) structure module and adopted in ESMFold, models amino acids as rigid triangular frames and arranges them into a folded backbone in one deterministic pass <span class="cite">[@alphafold2; @esm2]</span>.</div>
+        <div class="sentence-text">Deterministic coordinate regression, introduced in AlphaFold2&#x27;s Invariant Point Attention (IPA) structure module and adopted in ESMFold, models amino acids as rigid triangular frames and arranges them into a folded backbone without iterative denoising <span class="cite">[@alphafold2; @esm2]</span>.</div>
       </div>
       <div class="sentence-row" id="P13.3">
         <button class="code sentence-code" data-copy="P13.3" title="Copy P13.3">P13.3</button>
@@ -808,7 +808,7 @@
       </div>
       <div class="sentence-row" id="P13.4">
         <button class="code sentence-code" data-copy="P13.4" title="Copy P13.4">P13.4</button>
-        <div class="sentence-text">Rigid frames are defined strictly for the 20 canonical amino acids, so IPA-based models cannot be extended to modified or cyclized peptides, nor to complexes containing nucleic acids or small molecules.</div>
+        <div class="sentence-text">Backbone frames and side-chain torsions are parameterized for the 20 canonical amino acids; ring closure can be added with a cyclic positional offset, as in AfCycDesign and RFpeptides <span class="cite">[@afcycdesign; @rfpeptides]</span>, but extending this frame-and-torsion layout to modified residues, nucleic acids, or small molecules adds substantial complexity <span class="cite">[@alphafold3]</span>.</div>
       </div>
       </div>
     </article>
@@ -819,7 +819,7 @@
           <button class="code para-code" data-copy="P14" title="Copy P14">P14</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~178 words</span>
+        <span class="para-meta">7 sentences &middot; ~179 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P14.1">
@@ -844,7 +844,7 @@
       </div>
       <div class="sentence-row" id="P14.6">
         <button class="code sentence-code" data-copy="P14.6" title="Copy P14.6">P14.6</button>
-        <div class="sentence-text">Second, moving individual atoms without rigid residue templates introduces physical-validity errors, including steric clashes and chirality inversions documented on the PoseBusters benchmark <span class="cite">[@posebusters; @alphafold3]</span>.</div>
+        <div class="sentence-text">Second, moving individual atoms without rigid residue templates introduces physical-validity errors, including steric clashes and ligand chirality violations (4.4% in AlphaFold3&#x27;s PoseBusters evaluation) <span class="cite">[@posebusters; @alphafold3]</span>.</div>
       </div>
       <div class="sentence-row" id="P14.7">
         <button class="code sentence-code" data-copy="P14.7" title="Copy P14.7">P14.7</button>
@@ -1005,7 +1005,7 @@
           <button class="code para-code" data-copy="P20" title="Copy P20">P20</button>
           
         </div>
-        <span class="para-meta">4 sentences &middot; ~123 words</span>
+        <span class="para-meta">4 sentences &middot; ~132 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P20.1">
@@ -1022,7 +1022,7 @@
       </div>
       <div class="sentence-row" id="P20.4">
         <button class="code sentence-code" data-copy="P20.4" title="Copy P20.4">P20.4</button>
-        <div class="sentence-text">Candidates are triaged on structural agreement and confidence, illustrated by AlphaProteo&#x27;s thresholds of interchain predicted aligned error (iPAE) below 10 Å, binder-aligned RMSD below 1 Å, and per-residue confidence (pLDDT) above 80 <span class="cite">[@alphaproteo]</span>.</div>
+        <div class="sentence-text">Candidates are triaged on structural agreement and confidence, illustrated by a widely used AlphaFold2 benchmark criterion also adopted in the AlphaProteo study: interchain predicted aligned error (iPAE) below 10 Å, binder-aligned RMSD below 1 Å, and per-residue confidence (pLDDT) above 80 <span class="cite">[@alphaproteo]</span>.</div>
       </div>
       </div>
     </article>
@@ -1147,7 +1147,7 @@
           <button class="code para-code" data-copy="P25" title="Copy P25">P25</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~117 words</span>
+        <span class="para-meta">5 sentences &middot; ~123 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P25.1">
@@ -1168,7 +1168,7 @@
       </div>
       <div class="sentence-row" id="P25.5">
         <button class="code sentence-code" data-copy="P25.5" title="Copy P25.5">P25.5</button>
-        <div class="sentence-text">The target can be folded from sequence alone <span class="cite">[@boltzdesign1]</span> or guided by an optional structural template, and in both cases its backbone and side chains can adapt to the emerging binder <span class="cite">[@bindcraft]</span>.</div>
+        <div class="sentence-text">The target can be folded from sequence alone, as in BoltzDesign1 <span class="cite">[@boltzdesign1]</span>, or supplied as a structural template, as in BindCraft <span class="cite">[@bindcraft]</span>, and in both cases its backbone and side chains can adapt to the emerging binder.</div>
       </div>
       </div>
     </article>
@@ -1207,7 +1207,7 @@
           <button class="code para-code" data-copy="P27" title="Copy P27">P27</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~140 words</span>
+        <span class="para-meta">7 sentences &middot; ~131 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P27.1">
@@ -1216,7 +1216,7 @@
       </div>
       <div class="sentence-row" id="P27.2">
         <button class="code sentence-code" data-copy="P27.2" title="Copy P27.2">P27.2</button>
-        <div class="sentence-text">AlphaFold2&#x27;s single-pass IPA structure module computes coordinates in one differentiable forward pass, so gradients from both the predicted structure and confidence heads propagate straight back to the binder sequence <span class="cite">[@alphafold2]</span>.</div>
+        <div class="sentence-text">AlphaFold2&#x27;s IPA structure module produces coordinates through deterministic regression, so gradients from both the predicted structure and confidence heads propagate straight back to the binder sequence <span class="cite">[@alphafold2]</span>.</div>
       </div>
       <div class="sentence-row" id="P27.3">
         <button class="code sentence-code" data-copy="P27.3" title="Copy P27.3">P27.3</button>
@@ -1228,7 +1228,7 @@
       </div>
       <div class="sentence-row" id="P27.5">
         <button class="code sentence-code" data-copy="P27.5" title="Copy P27.5">P27.5</button>
-        <div class="sentence-text">One workaround stops gradients before diffusion and optimizes interchain contacts through the trunk&#x27;s single-pass distogram and confidence heads.</div>
+        <div class="sentence-text">One workaround stops gradients before diffusion and optimizes interchain contacts through the trunk&#x27;s distogram and confidence heads.</div>
       </div>
       <div class="sentence-row" id="P27.6">
         <button class="code sentence-code" data-copy="P27.6" title="Copy P27.6">P27.6</button>
@@ -1236,7 +1236,7 @@
       </div>
       <div class="sentence-row" id="P27.7">
         <button class="code sentence-code" data-copy="P27.7" title="Copy P27.7">P27.7</button>
-        <div class="sentence-text">A second workaround replaces multi-step stochastic diffusion with a deterministic two-step ODE decoder inspired by flow matching, restoring coordinate-level backpropagation in PXDesign-h <span class="cite">[@pxdesign]</span>.</div>
+        <div class="sentence-text">A second workaround replaces multi-step stochastic diffusion with a two-step ODE sampler, restoring coordinate-level backpropagation in PXDesign-h <span class="cite">[@pxdesign]</span>.</div>
       </div>
       </div>
     </article>
@@ -1264,7 +1264,7 @@
       </div>
       <div class="sentence-row" id="P28.4">
         <button class="code sentence-code" data-copy="P28.4" title="Copy P28.4">P28.4</button>
-        <div class="sentence-text">MSA-based predictors such as AlphaFold-Multimer can still fold the emerging binder without an alignment, but single-sequence input is their weakest regime <span class="cite">[@alphafold2]</span>.</div>
+        <div class="sentence-text">MSA-based predictors such as AlphaFold-Multimer can still fold the emerging binder without an alignment, but single-sequence input is their weakest regime <span class="cite">[@alphafold_multimer; @esm2]</span>.</div>
       </div>
       <div class="sentence-row" id="P28.5">
         <button class="code sentence-code" data-copy="P28.5" title="Copy P28.5">P28.5</button>
@@ -1366,7 +1366,7 @@
           <button class="code para-code" data-copy="P32" title="Copy P32">P32</button>
           
         </div>
-        <span class="para-meta">7 sentences &middot; ~209 words</span>
+        <span class="para-meta">7 sentences &middot; ~216 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P32.1">
@@ -1383,11 +1383,11 @@
       </div>
       <div class="sentence-row" id="P32.4">
         <button class="code sentence-code" data-copy="P32.4" title="Copy P32.4">P32.4</button>
-        <div class="sentence-text">AlphaFold3 ipSAE performed best overall with a median average precision of 0.54, yet per-target values ranged from roughly 0.1 on IL10Ra and a peptide–major histocompatibility complex to 1.0 on LTK <span class="cite">[@overath_meta]</span>.</div>
+        <div class="sentence-text">Among individual metrics, AlphaFold3&#x27;s minimum ipSAE variant performed best overall with a median average precision of 0.54, yet per-target values ranged from roughly 0.1 on IL10Ra and a peptide–major histocompatibility complex to 1.0 on LTK <span class="cite">[@overath_meta]</span>.</div>
       </div>
       <div class="sentence-row" id="P32.5">
         <button class="code sentence-code" data-copy="P32.5" title="Copy P32.5">P32.5</button>
-        <div class="sentence-text">Both extremes occurred on targets with only two or three true binders, where moving a single molecule shifts the score dramatically; differences in source assays and older design models also contributed to the spread <span class="cite">[@overath_meta]</span>.</div>
+        <div class="sentence-text">Both extremes occurred on targets with only two or three true binders, where moving a single molecule shifts the score dramatically; heterogeneous source assays, inconsistent binding definitions, and prior AlphaFold2 filtering also contributed to the spread <span class="cite">[@overath_meta]</span>.</div>
       </div>
       <div class="sentence-row" id="P32.6">
         <button class="code sentence-code" data-copy="P32.6" title="Copy P32.6">P32.6</button>
@@ -1529,7 +1529,7 @@
           <button class="code para-code" data-copy="P37" title="Copy P37">P37</button>
           
         </div>
-        <span class="para-meta">5 sentences &middot; ~134 words</span>
+        <span class="para-meta">5 sentences &middot; ~137 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P37.1">
@@ -1550,7 +1550,7 @@
       </div>
       <div class="sentence-row" id="P37.5">
         <button class="code sentence-code" data-copy="P37.5" title="Copy P37.5">P37.5</button>
-        <div class="sentence-text">This applies to AlphaProteo, Chai-2, Latent-X1 and Latent-X2, and API-only BoltzProt-1 <span class="cite">[@alphaproteo; @chai2; @latentx1; @latentx2; @boltzprot1]</span>, as well as the unpublished IsoDDE model, known only from third-party scaling plots <span class="cite">[@opendde]</span>.</div>
+        <div class="sentence-text">This applies to AlphaProteo, Chai-2, Latent-X1 and Latent-X2, and API-only BoltzProt-1 <span class="cite">[@alphaproteo; @chai2; @latentx1; @latentx2; @boltzprot1]</span>, as well as IsoDDE, which lacks a published technical description and is known through third-party comparisons <span class="cite">[@opendde]</span>.</div>
       </div>
       </div>
     </article>
@@ -1644,7 +1644,7 @@
           <button class="code para-code" data-copy="P41" title="Copy P41">P41</button>
           
         </div>
-        <span class="para-meta">6 sentences &middot; ~123 words</span>
+        <span class="para-meta">6 sentences &middot; ~124 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P41.1">
@@ -1669,7 +1669,7 @@
       </div>
       <div class="sentence-row" id="P41.6">
         <button class="code sentence-code" data-copy="P41.6" title="Copy P41.6">P41.6</button>
-        <div class="sentence-text">For example, the majority of viral peptide–host protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.</div>
+        <div class="sentence-text">For example, the majority of the viral peptide–host protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.</div>
       </div>
       </div>
     </article>
@@ -1722,7 +1722,7 @@
           <button class="code para-code" data-copy="P43" title="Copy P43">P43</button>
           
         </div>
-        <span class="para-meta">8 sentences &middot; ~198 words</span>
+        <span class="para-meta">9 sentences &middot; ~211 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P43.1">
@@ -1735,26 +1735,30 @@
       </div>
       <div class="sentence-row" id="P43.3">
         <button class="code sentence-code" data-copy="P43.3" title="Copy P43.3">P43.3</button>
-        <div class="sentence-text">Where no experimental structure exists, current pipelines typically design directly against predicted target models, though how reliably this works is largely untested, a caveat Germinal raised after designing against AlphaFold3 predictions <span class="cite">[@germinal]</span>.</div>
+        <div class="sentence-text">Where no experimental structure exists, current pipelines typically design directly against predicted target models.</div>
       </div>
       <div class="sentence-row" id="P43.4">
         <button class="code sentence-code" data-copy="P43.4" title="Copy P43.4">P43.4</button>
-        <div class="sentence-text">In such cases, engineering stabilized target mutants to enable experimental structure determination can serve as a practical upstream step before launching a binder campaign.</div>
+        <div class="sentence-text">How reliably this works on truly uncharacterized proteins is largely untested, and Germinal noted after designing against AlphaFold3 models that outcomes depend on the fidelity of the predicted target structure <span class="cite">[@germinal]</span>.</div>
       </div>
       <div class="sentence-row" id="P43.5">
         <button class="code sentence-code" data-copy="P43.5" title="Copy P43.5">P43.5</button>
-        <div class="sentence-text">Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution; PDB-trained folding models produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training <span class="cite">[@alphafold3]</span>.</div>
+        <div class="sentence-text">In such cases, engineering stabilized target mutants to enable experimental structure determination can serve as a practical upstream step before launching a binder campaign.</div>
       </div>
       <div class="sentence-row" id="P43.6">
         <button class="code sentence-code" data-copy="P43.6" title="Copy P43.6">P43.6</button>
-        <div class="sentence-text">Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors <span class="cite">[@protenix_v2]</span> and disordered regions, including NPM1.</div>
+        <div class="sentence-text">Flexible loops and intrinsically disordered regions pose a deeper challenge because they lack a single fixed conformation in solution; PDB-trained folding models produce static snapshots and can hallucinate artificial secondary structure in unstructured stretches unless mitigated during training <span class="cite">[@alphafold3]</span>.</div>
       </div>
       <div class="sentence-row" id="P43.7">
         <button class="code sentence-code" data-copy="P43.7" title="Copy P43.7">P43.7</button>
-        <div class="sentence-text">On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region <span class="cite">[@boltzgen]</span>.</div>
+        <div class="sentence-text">Recent campaigns have begun targeting flexible extracellular loops on G protein-coupled receptors <span class="cite">[@protenix_v2]</span> and disordered regions, including NPM1.</div>
       </div>
       <div class="sentence-row" id="P43.8">
         <button class="code sentence-code" data-copy="P43.8" title="Copy P43.8">P43.8</button>
+        <div class="sentence-text">On NPM1, BoltzGen observed live-cell nucleolar co-localization for 1 of 5 designed peptides, which does not confirm direct binding to the disordered region <span class="cite">[@boltzgen]</span>.</div>
+      </div>
+      <div class="sentence-row" id="P43.9">
+        <button class="code sentence-code" data-copy="P43.9" title="Copy P43.9">P43.9</button>
         <div class="sentence-text">Overall, reliable design against dynamic or structurally uncharacterized proteins is still an open problem.</div>
       </div>
       </div>

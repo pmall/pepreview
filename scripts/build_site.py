@@ -385,6 +385,19 @@ def render_inline(text: str, cites: CitationManager) -> str:
         s,
     )
     s = html.escape(s)
+    # Keep short hyphenated identifiers together (e.g., PXDesign-h, Boltz-1x,
+    # Protenix-v2, ESM-2, PD-L1, CDR-H3, D-Flow, IL-7Rα) so lines never split
+    # awkwardly on a 1–2 character suffix or prefix.
+    s = re.sub(
+        r"\b([A-Za-z0-9]+)-([A-Za-z0-9]{1,2}|[A-Z][a-z0-9αβγ]{1,3}|[0-9]+[A-Za-zαβγ]*)\b",
+        r"\1&#8209;\2",
+        s,
+    )
+    s = re.sub(
+        r"\b([A-Z]{1,2}|[A-Za-z])-([A-Za-z0-9αβγ]+)\b",
+        r"\1&#8209;\2",
+        s,
+    )
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"\*([^*]+?)\*", r"<em>\1</em>", s)
 

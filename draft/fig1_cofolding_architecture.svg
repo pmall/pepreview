@@ -179,7 +179,7 @@
     <!-- Top Trunk Header -->
     <text x="490" y="78" font-size="17" font-weight="700" fill="#F2F7F6" text-anchor="middle">Reasoning Trunk</text>
     <text x="490" y="99" font-size="11.5" fill="#E3EBEB" text-anchor="middle">Evoformer · Pairformer · Folding trunk</text>
-    <text x="490" y="117" font-size="11" font-weight="600" fill="#C2A14D" text-anchor="middle">Single forward pass</text>
+    <text x="490" y="117" font-size="11" font-weight="600" fill="#C2A14D" text-anchor="middle">Recycled trunk · Differentiable</text>
 
     <!-- Clear 1D amino-acid sequence representation with per-residue feature colors -->
     <g transform="translate(382, 132)">
@@ -285,12 +285,12 @@
   <!-- COLUMN 3: STAGE 2 COORDINATE MODULES (x=700..980, w=280)  -->
   <!-- ========================================================= -->
 
-  <!-- Card 2A: Single-Pass Regression (IPA) (y=46..216, h=170) -->
+  <!-- Card 2A: Deterministic Regression (IPA) (y=46..216, h=170) -->
   <g id="card-ipa">
     <rect x="700" y="46" width="280" height="170" rx="6" fill="#FFFFFF" stroke="#0D7372" stroke-width="1.8"/>
     <rect x="700" y="46" width="6" height="170" rx="2" fill="#0D7372"/>
-    <text x="843" y="76" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">Single-Pass Regression (IPA)</text>
-    <text x="843" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">One pass · Canonical protein frames</text>
+    <text x="843" y="76" font-size="15" font-weight="600" fill="#17323A" text-anchor="middle">Deterministic Regression (IPA)</text>
+    <text x="843" y="95" font-size="11.5" fill="#4D6A74" text-anchor="middle">Direct regression · Canonical frames</text>
 
     <!-- IPA Mini-Illustration Canvas (248 x 96) -->
     <rect x="718" y="108" width="248" height="96" rx="5" fill="#F5F7F7" stroke="#D3DFDF" stroke-width="1"/>
@@ -315,8 +315,8 @@
       <circle cx="39" cy="58" r="1.8" fill="#17323A"/>
     </g>
 
-    <!-- Single-pass arrow -->
-    <text x="826" y="148" class="mono" font-size="9.5" font-weight="600" fill="#0D7372" text-anchor="middle">1 pass</text>
+    <!-- Deterministic arrow -->
+    <text x="826" y="148" class="mono" font-size="9.5" font-weight="600" fill="#0D7372" text-anchor="middle">Direct</text>
     <line x1="802" y1="158" x2="848" y2="158" stroke="#0D7372" stroke-width="2" marker-end="url(#arr-teal)"/>
 
     <!-- Right: Folded backbone of linked rigid residue triangles -->

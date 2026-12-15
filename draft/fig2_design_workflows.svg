@@ -240,6 +240,6 @@
   <!-- Card 3: Wet-Lab Assays -->
   <rect x="804" y="308" width="168" height="76" rx="6" fill="#123B3F"/>
   <text x="888" y="333" font-size="13.5" font-weight="700" fill="#F2F7F6" text-anchor="middle">Wet-Lab Assays</text>
-  <text x="888" y="352" font-size="10.5" font-weight="600" fill="#C2A14D" text-anchor="middle">Tens of designs / target</text>
+  <text x="888" y="352" font-size="10.5" font-weight="600" fill="#C2A14D" text-anchor="middle">Tens to hundreds / target</text>
   <text x="888" y="370" class="mono" font-size="9.5" fill="#E3EBEB" text-anchor="middle">SPR · BLI · Display</text>
 </svg>
