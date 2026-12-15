@@ -49,6 +49,7 @@ body {
 .article-header h1 {
   margin: 0 0 0.75rem;
   color: var(--text-primary);
+  text-wrap: balance;
 }
 
 .article-subtitle {
@@ -70,6 +71,7 @@ body {
   padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
+  text-wrap: balance;
 }
 
 .article-section h3 {
@@ -78,10 +80,20 @@ body {
   font-weight: 600;
   color: var(--accent-primary);
   margin: 1.75rem 0 0.6rem;
+  text-wrap: balance;
 }
 
 .article p {
   margin: 0 0 1rem;
+}
+
+.article-section > p,
+.abstract-section p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+  text-wrap: pretty;
 }
 
 /* Abstract callout */
@@ -157,6 +169,11 @@ body {
   font-size: var(--size-caption);
   line-height: var(--leading-caption);
   color: var(--text-secondary);
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+  text-wrap: pretty;
 }
 
 .article-figure figcaption strong {
@@ -200,6 +217,8 @@ body {
   border-bottom: 1.5px solid var(--border-strong);
   overflow-wrap: break-word;
   hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
 }
 
 .data-table tbody td {
@@ -210,6 +229,8 @@ body {
   overflow-wrap: break-word;
   word-wrap: break-word;
   hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
 }
 
 .data-table tbody tr:nth-child(even) td {
@@ -274,11 +295,16 @@ body {
 .doi-link {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 /* Small screens: keep tables readable without overflowing viewport */
 @media (max-width: 680px) {
+  .article-section > p,
+  .abstract-section p,
+  .article-figure figcaption {
+    text-align: left;
+  }
   .data-table {
     font-size: 0.7rem;
   }
