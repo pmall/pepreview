@@ -46,12 +46,12 @@ accuracy. AlphaFold2 marked this turning point at the 14th Critical Assessment
 of Structure Prediction (CASP14), using coevolutionary signals in multiple
 sequence alignments (MSAs) to predict single-chain folds to a median Cα
 root-mean-square deviation (RMSD) of 0.96 Å at 95% residue coverage
-[@alphafold2]. AlphaFold-Multimer [@alphafold_multimer], AlphaFold3, and open
-MSA-based models extended structure prediction to multi-chain protein complexes
-[@alphafold3; @rosettafold3; @boltz1; @protenix_v1]. A parallel family built on
-protein language models (PLMs), including ESMFold and ESMFold2 alongside the
-hybrid architecture Chai-1, enabled accurate prediction without relying on an
-MSA [@esm2; @esmc; @chai1].
+[@alphafold2]. AlphaFold-Multimer, AlphaFold3, and open MSA-based models
+extended structure prediction to multi-chain protein complexes
+[@alphafold_multimer; @alphafold3; @rosettafold3; @boltz1; @protenix_v1]. A
+parallel family built on protein language models (PLMs), including ESMFold and
+ESMFold2 alongside the hybrid architecture Chai-1, enabled accurate prediction
+without relying on an MSA [@esm2; @esmc; @chai1].
 
 De novo binder-design pipelines build on these folding models to propose
 complementary partners against a chosen target, searching the space of $20^L$
