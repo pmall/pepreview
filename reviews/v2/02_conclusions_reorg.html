@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V2 Review (2/3) — Section 3.2, Section 4.1, Section 4.5 &amp; Conclusions</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --accent-primary: #0D7372;
+  --border-subtle:  #D3DFDF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 50rem;
+  margin: 2.5rem auto;
+  padding: 2.75rem 3.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+header {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  margin: 0 0 0.4rem;
+}
+
+h1 {
+  font-size: 1.55rem;
+  line-height: 1.3;
+  color: var(--text-strong);
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.legend {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.18rem;
+  color: var(--text-strong);
+  margin: 2.25rem 0 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.02rem;
+  color: var(--text-strong);
+  margin: 1.2rem 0 0.6rem;
+  font-weight: 600;
+}
+
+.context-note {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin: 0 0 1rem;
+}
+
+p {
+  margin: 0 0 1.1rem;
+}
+
+strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.cite {
+  color: var(--text-secondary);
+  font-size: 0.92em;
+}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">V2 Review · Bucket 2 (v3) · Minimal-Change Surgical Pass</p>
+      <h1>Section 3.2, Section 4.1, Section 4.5 &amp; Conclusions</h1>
+      <p class="legend">Updated text from <code>manuscript/manuscript.md</code> addressing comments #16–#20. Only new or revised text relative to the original V2 draft is shown in <strong>bold</strong>.</p>
+    </header>
+
+    <section>
+      <h2>Section 3.2 — Reading wet-lab campaigns critically (closing paragraph · validated)</h2>
+      <p>
+        Even under standardized assays and open benchmarks, primary hit rate would still
+        be an incomplete criterion for drug discovery. Once a workflow delivers
+        confirmed binders within a manageable testing budget, <strong>recovering viable
+        candidates suited for lead optimization matters more than raising an average
+        screening yield,</strong> since additional hits <strong>from one model</strong> often share similar
+        scaffolds or binding modes. Combining complementary pipelines that recover
+        distinct sets of true binders <span class="cite">[@pxdesign]</span> can therefore yield a broader pool of
+        viable lead candidates than selecting one model by its average hit rate.
+      </p>
+    </section>
+
+    <section>
+      <h2>Section 4.1 — The translational gap (closing paragraphs)</h2>
+      <p class="context-note">AIntibody 2.9 pM HIC example (#16) untouched; only the three natural-peptide sentences at the end of paragraph 3 were moved into Section 4.5 (#17).</p>
+      <p>
+        Clinical translation simultaneously demands high expression, solubility, thermal
+        stability, low self-association, minimal immunogenicity, suitable
+        pharmacokinetics, and the intended functional modulation beyond passive binding
+        <span class="cite">[@bender_perspective; @latentx2]</span>. The blinded AIntibody antibody challenge
+        offered a concrete illustration of this trade-off: on its out-of-library
+        engineering task, 30.4% of computational designs did not bind, and the
+        highest-affinity binder in the competition (2.9 pM) failed to elute from a
+        hydrophobic interaction chromatography column, indicating poor developability
+        <span class="cite">[@aintibody]</span>. Despite these requirements, nearly all open generative frameworks
+        optimize and filter exclusively for predicted binding geometry, leaving
+        developability and immunogenicity to downstream screening.
+      </p>
+      <p>
+        Early results from closed platforms suggest that joint optimization of binding
+        and drug-like properties is achievable. Latent-X2, for instance, reports de novo
+        macrocycles and antibodies whose developability and low-immunogenicity profiles
+        match or exceed approved therapeutics, including binders on 9 of 18 antibody
+        targets down to 26.2 pM <span class="cite">[@latentx2]</span>. Its architecture is withheld, so
+        independent researchers cannot examine how those competing objectives are
+        balanced <span class="cite">[@latentx2]</span>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Section 4.5 — Dedicated subsection at the end of Section 4 (#17)</h2>
+      <p class="context-note">Preserves the manually validated V2 natural-peptide sentences (unbolded) and adds only the 20<sup>L</sup> natural-selection parallel and closing caveat.</p>
+      <h3><strong>Complementary starting points from natural peptides</strong></h3>
+      <p>
+        <strong>Generating a functional, drug-like binder de novo asks computational models to
+        search an enormous space of 20<sup><em>L</em></sup> possible sequences and filter it toward
+        properties that are difficult to infer from static structure alone. This raises
+        the question of whether binder discovery always has to start from a blank slate,
+        since searching this vast sequence space for active, cell-compatible binders is
+        precisely what nature has already carried out through evolution.</strong>
+        Studying natural peptides <strong>therefore</strong> offers a complementary source of starting
+        points, as <strong>natural selection already optimized</strong> them to modulate biological
+        pathways inside living cells. For example, the majority of viral peptide–host
+        protein interfaces involve targets of known disease relevance <span class="cite">[@vinland]</span>.
+        <strong>Advancing linear natural peptides into therapeutics still demands solutions to
+        proteolytic instability, delivery, or immunogenicity</strong> <span class="cite">[@vinland]</span><strong>, and computational
+        design frameworks can support that optimization.</strong>
+      </p>
+    </section>
+
+    <section>
+      <h2>Conclusions</h2>
+      <p class="context-note">Preserves the validated V2 opening and closing paragraphs (unbolded) with surgical edits for #18, #19, and #20. Zero citations.</p>
+      <p>
+        AI-driven methods now make it practical to design de novo peptides, minibinders,
+        and antibodies against chosen targets<strong>, turning computational binder design into
+        a rapidly expanding area of drug discovery. Multiple architectural families and
+        design workflows now coexist,</strong> each built on different choices for evolutionary
+        inputs and three-dimensional structure generation<strong>, with distinct strengths and
+        limitations.</strong> On well-characterized targets with experimental structures,
+        multiple approaches routinely yield nanomolar in vitro binders from modest
+        synthesis budgets. <strong>Such</strong> target engagement is only the opening step; none of
+        these architectures solves the harder problem of advancing a hit into a viable
+        drug candidate. <strong>Comparing methods and ranking initial hits also exposes shared
+        bottlenecks, since published hit rates depend heavily on assay setup and target
+        curation, structural confidence filters vary sharply between targets, and
+        quantitative prediction of protein–protein binding affinity is still
+        unsolved. For now, the prospect that AI-driven binder design will accelerate the
+        discovery of new therapeutics rests more on early promise than on formal
+        demonstration.</strong>
+      </p>
+      <p>
+        <strong>Closing</strong> the gap between an in vitro binder and a therapeutic <strong>requires expanding
+        how the design problem itself is framed.</strong> Most successful campaigns start from
+        static experimental structures <strong>optimized</strong> for binding geometry alone, leaving
+        flexible or uncharacterized targets out of reach<strong>;</strong> biological function,
+        developability, and immunogenicity <strong>are deferred</strong> to downstream screening.
+        Progress toward viable leads will depend on <strong>reliable affinity prediction, models
+        that incorporate</strong> conformational dynamics <strong>alongside</strong> drug-like properties, <strong>and</strong>
+        openly shared architectures <strong>tested in</strong> blinded, multi-target prospective
+        benchmarks to establish which methods genuinely generalize. <strong>Beyond single-model
+        de novo generation, combining complementary workflows or building on natural
+        sequences selected by evolution offers practical starting points for lead
+        optimization. Integrating these computational and experimental approaches is
+        what will ultimately determine how far AI-driven binder design fulfills its
+        translational promise.</strong>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

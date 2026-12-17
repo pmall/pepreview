@@ -1,0 +1,102 @@
+# V2 Review Triage (Jerome Amaudrut)
+
+Source: `reviews/v2/AI-Driven Design of Protein-Based Binders_JA.docx` (21
+comments, 0 tracked changes).
+
+## Bucket 1: Abstract & Introduction
+
+Status: **Locked in** (review in `reviews/v2/01_abstract_intro.html`).
+
+- **#0 (Abstract):** Kept the opening intact (moved the single *"then"* from S3
+  to S4); replaced *"Next ... Finally"* and removed the hit-rate pertinence
+  argument, using plain descriptive prose (*"The review then examines how
+  confidence filters compare with experimental outcomes and summarizes wet-lab
+  hit rates reported under varied assay protocols and target panels. It
+  concludes by outlining the technical and translational gaps separating an in
+  vitro binding hit from a drug lead, focusing on the limitations of static
+  structure models and the lack of blinded prospective wet-lab benchmarks."*).
+  Changed *"limits"* to *"gaps"* to avoid repeating *"limits/limitations"*, and
+  kept tone strictly observational (no *"not yet"* or *"need"*).
+- **#0 (Introduction roadmap):** Restored original V2 Intro paragraph 4 verbatim
+  (Jerome left no comment on it, and it already frames Section 3's scope and
+  lists Section 4's topics in balanced proportion).
+- **#1 (Introduction):** Replaced *"from thousands or millions of library
+  variants to tens of synthesized"* with *"by many orders of magnitude, down to
+  tens of synthesized"*.
+
+## Bucket 2: Conclusions & Section 3/4 Reorganization
+
+Status: **Locked in** (review in `reviews/v2/02_conclusions_reorg.html`).
+
+### Editorial Decisions
+
+1. **Section 3.2 (#19, minimal touch):** Keep the validated closing paragraph
+   intact; fold in only the core clause from old Conclusions para 2
+   (*"recovering viable candidates suited for lead optimization matters more
+   than raising an average screening yield"*) without adding a cheap opener.
+1. **Section 4.1 (#16, #17):** Keep AIntibody 2.9 pM HIC untouched; remove only
+   the three misplaced natural-peptide sentences at the end of paragraph 3.
+1. **New Section 4.5 (`### Complementary starting points from natural peptides`,
+   #17):** Dedicated 1-paragraph subsection at the end of Section 4 (matching
+   the 1-paragraph form of 4.2–4.4). Keeps `[@vinland]` strictly in the body
+   (zero citations in Conclusions), develops the $20^L$ AI-vs.-natural-selection
+   parallel, and grounds it in verified Vinland numbers plus its developability
+   caveats.
+1. **`## Conclusions` (2 citation-free paragraphs preserving validated V2 prose,
+   #18–#20):**
+   - **Paragraph 1 (Summary, #18 + condensed #19):** Preserves validated V2
+     opening structure while adding Jerome's missing beats (rapid
+     momentum/trade-offs, hit-rate/filter/unsolved-$K_D$ summary, closer to
+     promise than formal demonstration).
+   - **Paragraph 2 (Perspectives, #20):** Preserves validated V2 closing
+     paragraph, framed explicitly around priority technical fronts (calibrated
+     $K_D$, conformational dynamics + drug-like properties in design, open
+     architectures + blinded multi-target benchmarks) and complementary routes
+     (combining workflows + evolutionarily selected natural peptides), with zero
+     citations.
+
+## Bucket 3: Precision Points in Sections 1–3 (Deliberate One by One)
+
+Status: **Pending**.
+
+### Section 1
+
+- **#2 (Sec 1 intro):** Empty comment on opening sentence—likely accidental
+  (skip).
+- **#3 (Sec 1.2, Evoformer / Pairformer / recurrent folding trunk):** Clarify
+  whether these are three names for the same thing or briefly state the
+  architectural difference.
+- **#4 (Sec 1.2, `distogram`):** Make the inline definition clearer in the main
+  text (not only in Fig 1).
+- **#5 (Sec 1.3, `three main formalisms`):** Signpost the three formalisms
+  explicitly (*First..., Second..., Third...*).
+- **#6 (Sec 1.3, `without iterative denoising`):** Jargon; define denoising
+  plainly on first mention since *"denoiser"* is reused throughout.
+- **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** Explicitly explain what
+  IPA does with the rigid frames.
+- **#8 (Sec 1.3, `its final 3D coordinates step by step`):** Clarify what
+  determines that the coordinates are final (fixed denoising schedule +
+  confidence-head selection, not energy convergence).
+
+### Section 2
+
+- **#9 & #10 (Sec 2 intro & Sec 2.1):** Expand the one-sentence overview of the
+  three workflows slightly using the subsection openers.
+- **#11 (Sec 2.2, training on predicted structures distilled from
+  AF2/Boltz-1):** Jerome questions training on non-experimental data (*"IA
+  sloch"*); decide whether to briefly explain self-distillation +
+  error-propagation caveat or omit.
+- **#12 (Sec 2.2, BoltzGen 14-atom backbone stacking):** *"Pas clair pour moi."*
+  Decide whether to simplify conceptually or rewrite more intuitively.
+- **#13 (Sec 2.2, BoltzGen refolding with Boltz-2):** Clarify the
+  self-consistency logic (conditioned generation vs. unconditional refolding of
+  the decoded sequence) and its distinction from experimental validation.
+
+### Section 3
+
+- **#14 (Sec 3.1, average precision):** *"a ranking metric from 0 to 1"* -> *"a
+  ranking metric ranging from 0 to 1"*.
+- **#15 (Sec 3.1, overfitting to common interface motifs):** Jerome asks whether
+  overfitting is actually measured or treated in the field; decide whether to
+  add 1–2 sentences on low-homology splits vs. unmeasured interface-motif
+  overfitting.

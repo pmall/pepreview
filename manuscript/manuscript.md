@@ -11,19 +11,16 @@ macrocycles, minibinders, and antibodies against chosen protein targets. This
 review surveys the main architectural components of modern folding models,
 including how evolutionary context enters through multiple sequence alignments
 or protein language models and how residue representations are converted into
-three-dimensional coordinates. It then traces how these architectures give rise
-to three binder-design workflows: generating a binder structure against a fixed
+three-dimensional coordinates. It traces how these architectures give rise to
+three binder-design workflows: generating a binder structure against a fixed
 target before assigning a sequence, training a co-folding model to generate
 binder structure and sequence jointly, and optimizing a binder sequence by
-gradient descent through a frozen folding model. Next, the review evaluates
-internal structural confidence filters against experimental outcomes and
-examines why published wet-lab hit rates cannot be compared directly between
-studies. It also questions whether primary hit rate is the most relevant
-criterion for comparing design methods when therapeutic discovery ultimately
-seeks viable candidates suited for lead optimization. Finally, it outlines the
-technical and translational limits separating an in vitro binding hit from a
-drug lead, spanning quantitative affinity prediction, target dynamics,
-developability, and blinded prospective benchmarking.
+gradient descent through a frozen folding model. The review then examines how
+confidence filters compare with experimental outcomes and summarizes wet-lab hit
+rates reported under varied assay protocols and target panels. It concludes by
+outlining the technical and translational gaps separating an in vitro binding
+hit from a drug lead, focusing on the limitations of static structure models and
+the lack of blinded prospective wet-lab benchmarks.
 
 ## Introduction
 
@@ -59,9 +56,9 @@ possible sequences for an *L*-residue chain by diffusing a 3D binder shape
 before sequence design, jointly generating binder geometry and sequence in a
 single model, or refining a sequence directly through gradient descent
 [@rfdiffusion; @boltzgen; @bindcraft]. Paired with computational filtering prior
-to wet-lab validation, these pipelines now narrow experimental testing from
-thousands or millions of library variants to tens of synthesized designs per
-target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
+to wet-lab validation, these pipelines now narrow experimental testing by many
+orders of magnitude, down to tens of synthesized designs per target \[@chai2;
+@rfpeptides; @boltzgen; @protenix_v2\].
 
 This review surveys the mechanistic landscape of de novo binder design from a
 drug-discovery perspective. The first two sections examine the main
@@ -555,12 +552,12 @@ description and is known through third-party comparisons [@opendde].
 
 Even under standardized assays and open benchmarks, primary hit rate would still
 be an incomplete criterion for drug discovery. Once a workflow delivers
-confirmed binders within a manageable testing budget, a higher average hit rate
-from one model does not necessarily translate into better drug leads, since
-additional hits often share similar scaffolds or binding modes. Combining
-complementary pipelines that recover distinct sets of true binders [@pxdesign]
-can therefore yield a broader pool of viable lead candidates than selecting one
-model by its average hit rate.
+confirmed binders within a manageable testing budget, recovering viable
+candidates suited for lead optimization matters more than raising an average
+screening yield, since additional hits from one model often share similar
+scaffolds or binding modes. Combining complementary pipelines that recover
+distinct sets of true binders [@pxdesign] can therefore yield a broader pool of
+viable lead candidates than selecting one model by its average hit rate.
 
 ## 4. From In Vitro Binding Hits to Drug Leads
 
@@ -598,12 +595,7 @@ macrocycles and antibodies whose developability and low-immunogenicity profiles
 match or exceed approved therapeutics, including binders on 9 of 18 antibody
 targets down to 26.2 pM [@latentx2]. Its architecture is withheld, so
 independent researchers cannot examine how those competing objectives are
-balanced [@latentx2]. Beyond co-optimizing these properties inside de novo
-generators, binder discovery does not have to start solely from a blank slate.
-Studying natural peptides offers a complementary source of starting points, as
-evolution already selected them to modulate biological pathways inside living
-cells. For example, the majority of the viral peptide–host protein interfaces
-involve targets of known disease relevance [@vinland].
+balanced [@latentx2].
 
 ### Quantitative protein–protein affinity prediction
 
@@ -676,40 +668,54 @@ full reporting of ordered constructs, orthogonal binding confirmation, measured
 affinities, and developability profiles will shift benchmarking from raw
 screening hit rates toward outcomes that matter for lead discovery.
 
+### Complementary starting points from natural peptides
+
+Generating a functional, drug-like binder de novo asks computational models to
+search an enormous space of $20^L$ possible sequences and filter it toward
+properties that are difficult to infer from static structure alone. This raises
+the question of whether binder discovery always has to start from a blank slate,
+since searching this vast sequence space for active, cell-compatible binders is
+precisely what nature has already carried out through evolution. Studying
+natural peptides therefore offers a complementary source of starting points, as
+natural selection already optimized them to modulate biological pathways inside
+living cells. For example, the majority of viral peptide–host protein interfaces
+involve targets of known disease relevance [@vinland]. Advancing linear natural
+peptides into therapeutics still demands solutions to proteolytic instability,
+delivery, or immunogenicity [@vinland], and computational design frameworks can
+support that optimization.
+
 ## Conclusions
 
 AI-driven methods now make it practical to design de novo peptides, minibinders,
-and antibodies against chosen targets. This rapidly evolving landscape spans
-several distinct architectural families, each built on different choices for
-evolutionary inputs and three-dimensional structure generation. On
-well-characterized targets with experimental structures, multiple approaches
-routinely yield nanomolar in vitro binders from modest synthesis budgets.
-Securing target engagement is only the opening step; none of these architectures
-solves the harder problem of advancing a hit into a viable drug candidate.
+and antibodies against chosen targets, turning computational binder design into
+a rapidly expanding area of drug discovery. Multiple architectural families and
+design workflows now coexist, each built on different choices for evolutionary
+inputs and three-dimensional structure generation, with distinct strengths and
+limitations. On well-characterized targets with experimental structures,
+multiple approaches routinely yield nanomolar in vitro binders from modest
+synthesis budgets. Such target engagement is only the opening step; none of
+these architectures solves the harder problem of advancing a hit into a viable
+drug candidate. Comparing methods and ranking initial hits also exposes shared
+bottlenecks, since published hit rates depend heavily on assay setup and target
+curation, structural confidence filters vary sharply between targets, and
+quantitative prediction of protein–protein binding affinity is still unsolved.
+For now, the prospect that AI-driven binder design will accelerate the discovery
+of new therapeutics rests more on early promise than on formal demonstration.
 
-For drug discovery, the decisive question is no longer which model posts the
-highest primary hit rate. Published hit rates depend heavily on assay format,
-avidity, and target curation, so they rarely identify a single best tool, and
-recovering viable candidates suited for lead optimization matters far more than
-raising an average screening yield. What limits practical impact today is
-quantitative selection: current confidence filters cannot predict
-protein–protein binding affinity ($K_D$) reliably, and their accuracy fluctuates
-sharply from one target to another. Until scoring catches up with structure
-generation, discovery teams gain more from combining complementary workflows
-than from relying on any single method.
-
-Beyond candidate scoring, the gap between an in vitro binder and a therapeutic
-stems from how narrowly current design problems are framed. Most successful
-campaigns start from static experimental structures and optimize for binding
-geometry alone, leaving flexible or uncharacterized targets out of reach and
-deferring biological function, developability, and immunogenicity to downstream
-screening. Progress toward viable leads will depend on bringing conformational
-dynamics and drug-like properties into design, paired with openly shared
-architectures and blinded, multi-target prospective benchmarks to establish
-which methods genuinely generalize. In its current state, computational de novo
-design is best seen as an evolving complement to experimental protein
-engineering and drug development, with much of its translational promise still
-ahead.
+Closing the gap between an in vitro binder and a therapeutic requires expanding
+how the design problem itself is framed. Most successful campaigns start from
+static experimental structures optimized for binding geometry alone, leaving
+flexible or uncharacterized targets out of reach; biological function,
+developability, and immunogenicity are deferred to downstream screening.
+Progress toward viable leads will depend on reliable affinity prediction, models
+that incorporate conformational dynamics alongside drug-like properties, and
+openly shared architectures tested in blinded, multi-target prospective
+benchmarks to establish which methods genuinely generalize. Beyond single-model
+de novo generation, combining complementary workflows or building on natural
+sequences selected by evolution offers practical starting points for lead
+optimization. Integrating these computational and experimental approaches is
+what will ultimately determine how far AI-driven binder design fulfills its
+translational promise.
 
 ## References
 
