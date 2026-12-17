@@ -677,8 +677,8 @@ the question of whether binder discovery always has to start from a blank slate,
 since searching this vast sequence space for active, cell-compatible binders is
 precisely what nature has already carried out through evolution. Studying
 natural peptides therefore offers a complementary source of starting points, as
-natural selection already optimized them to modulate biological pathways inside
-living cells. For example, the majority of viral peptide–host protein interfaces
+natural selection optimized them to modulate biological pathways inside living
+cells. For example, the majority of viral peptide–host protein interfaces
 involve targets of known disease relevance [@vinland]. Advancing linear natural
 peptides into therapeutics still demands solutions to proteolytic instability,
 delivery, or immunogenicity [@vinland], and computational design frameworks can
@@ -689,7 +689,7 @@ support that optimization.
 AI-driven methods now make it practical to design de novo peptides, minibinders,
 and antibodies against chosen targets, turning computational binder design into
 a rapidly expanding area of drug discovery. Multiple architectural families and
-design workflows now coexist, each built on different choices for evolutionary
+design workflows coexist, each built on different choices for evolutionary
 inputs and three-dimensional structure generation, with distinct strengths and
 limitations. On well-characterized targets with experimental structures,
 multiple approaches routinely yield nanomolar in vitro binders from modest
@@ -703,19 +703,19 @@ For now, the prospect that AI-driven binder design will accelerate the discovery
 of new therapeutics rests more on early promise than on formal demonstration.
 
 Closing the gap between an in vitro binder and a therapeutic requires expanding
-how the design problem itself is framed. Most successful campaigns start from
-static experimental structures optimized for binding geometry alone, leaving
-flexible or uncharacterized targets out of reach; biological function,
-developability, and immunogenicity are deferred to downstream screening.
-Progress toward viable leads will depend on reliable affinity prediction, models
-that incorporate conformational dynamics alongside drug-like properties, and
-openly shared architectures tested in blinded, multi-target prospective
-benchmarks to establish which methods genuinely generalize. Beyond single-model
-de novo generation, combining complementary workflows or building on natural
-sequences selected by evolution offers practical starting points for lead
-optimization. Integrating these computational and experimental approaches is
-what will ultimately determine how far AI-driven binder design fulfills its
-translational promise.
+how the design problem is framed as well as how candidates and methods are
+tested. Most successful campaigns start from static experimental structures and
+optimize for binding geometry alone, leaving flexible or uncharacterized targets
+out of reach; biological function, developability, and immunogenicity are
+deferred to downstream screening. Progress toward viable leads will depend on
+reliable affinity prediction, models that incorporate conformational dynamics
+alongside drug-like properties, and openly shared architectures tested in
+blinded, multi-target prospective benchmarks to establish which methods
+genuinely generalize. Beyond single-model de novo generation, combining
+complementary workflows or building on natural sequences selected by evolution
+offers practical starting points for lead optimization. Integrating
+computational design with experimental protein engineering will ultimately
+determine how far AI-driven binder design fulfills its translational promise.
 
 ## References
 
