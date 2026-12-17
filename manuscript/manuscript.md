@@ -140,17 +140,21 @@ Stage 1 analyzes the input sequence together with its evolutionary context to
 build two internal descriptions needed for folding: a per-residue profile
 capturing each amino acid's local environment, and a pairwise map recording how
 every pair of positions relates in space (Fig 1). Depending on the model, this
-reasoning trunk is implemented as the Evoformer in AlphaFold2 [@alphafold2], a
-Pairformer-style trunk in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix
-[@alphafold3; @rosettafold3; @boltz1; @chai1; @protenix_v1], or the recurrent
-folding trunk in ESMFold and ESMFold2 [@esm2; @esmc]. From the pairwise map, the
-network outputs a distogram, giving a probability distribution over physical
-distances for every residue pair. Although the trunk typically recycles several
-times to refine its representations [@alphafold2], it runs once per complex
-[@boltz1], and every operation inside it is differentiable. Gradients from the
-distogram can therefore propagate straight back through the trunk without
-invoking coordinate generation, a property exploited by gradient-based sequence
-optimization in Section 2 [@boltzdesign1; @esmc].
+reasoning trunk takes three closely related forms: AlphaFold2's Evoformer
+[@alphafold2], its simpler Pairformer successor adopted by AlphaFold3,
+RoseTTAFold3, Boltz, Chai-1, and Protenix \[@alphafold3; @rosettafold3; @boltz1;
+@chai1; @protenix_v1\], or the PLM-based recurrent folding trunk in ESMFold and
+ESMFold2 [@esm2; @esmc]. All three build the same per-residue and pairwise
+representations; Pairformer streamlines the original Evoformer by reducing MSA
+processing inside the trunk, and ESMFold's folding trunk adapts that layout
+directly to language-model embeddings. From the pairwise map, the network
+predicts a distogram, a matrix that assigns each pair of residues a probability
+distribution over discrete physical distance bins. Although the trunk typically
+recycles several times to refine its representations [@alphafold2], it runs once
+per complex [@boltz1], and every operation inside it is differentiable.
+Gradients from the distogram can therefore propagate straight back through the
+trunk without invoking coordinate generation, a property exploited by
+gradient-based sequence optimization in Section 2 [@boltzdesign1; @esmc].
 
 Extending this pipeline from folding a single chain to co-folding a multi-chain
 protein complex requires no architectural change to the trunk. Supplying
@@ -161,35 +165,35 @@ alongside individual folds [@alphafold3].
 ### Stage 2: constructing 3D coordinates
 
 Stage 2 translates the trunk's per-residue and pairwise representations into 3D
-coordinates through three main formalisms. In deterministic coordinate
-regression, amino acids are represented as rigid triangular frames and arranged
-into a folded backbone without iterative denoising, an approach introduced in
-AlphaFold2's Invariant Point Attention (IPA) structure module and adopted in
-ESMFold [@alphafold2; @esm2]. This formulation delivers fast prediction, clean
-local peptide geometry, and direct differentiability from predicted 3D
-coordinates back to the input sequence [@alphafold2]. Backbone frames and
-side-chain torsions are parameterized for the 20 canonical amino acids, so
-extending this representation to modified residues, nucleic acids, or small
-molecules adds substantial complexity [@alphafold3].
+coordinates. AlphaFold2 introduced this step through its Invariant Point
+Attention (IPA) structure module, later adopted in ESMFold [@alphafold2; @esm2].
+IPA represents each amino acid as a rigid triangular backbone frame and directly
+predicts the rotations and translations that assemble those frames into a folded
+structure in a single deterministic pass. This formulation delivers fast
+prediction, clean local peptide geometry, and direct differentiability from
+predicted 3D coordinates back to the input sequence [@alphafold2]. Backbone
+frames and side-chain torsions are parameterized for the 20 canonical amino
+acids, so extending this representation to modified residues, nucleic acids, or
+small molecules adds substantial complexity [@alphafold3].
 
 To model all of these components within a single coordinate module, AlphaFold3
 replaced rigid frames with all-atom diffusion [@alphafold3], a design shared by
 RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2 \[@rosettafold3; @boltz1;
 @chai1; @protenix_v1; @esmc\]. Instead of placing pre-built amino-acid frames,
-the module starts from a random cloud of individual atoms and nudges every atom
-into its final 3D coordinates step by step [@alphafold3]. Stochastic denoising
-draws a distribution of plausible structures over multiple random seeds and
-relies on an internal confidence head to pick a top prediction [@alphafold3].
-This approach carries two main limitations. First, iterative denoising typically
-requires hundreds of steps per structure, and up to roughly 1,000 in earlier
-diffusion generators [@frameflow], making sampling slow and backpropagating
-coordinate gradients through the full denoising chain computationally
-impractical [@boltzdesign1]. Second, moving individual atoms without rigid
-residue templates introduces physical-validity errors, including steric clashes
-and ligand chirality violations (4.4% in AlphaFold3's PoseBusters evaluation)
-[@posebusters; @alphafold3]. Current models address stereochemistry either at
-inference time through explicit steering potentials during denoising, as in
-Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
+the module starts from a cloud of randomly positioned atoms and nudges them into
+a folded 3D structure over a fixed number of denoising steps [@alphafold3].
+Stochastic denoising draws a distribution of plausible structures over multiple
+random seeds and relies on an internal confidence head to pick a top prediction
+[@alphafold3]. This approach carries two main limitations. First, iterative
+denoising typically requires hundreds of steps per structure, and up to roughly
+1,000 in earlier diffusion generators [@frameflow], making sampling slow and
+backpropagating coordinate gradients through the full denoising chain
+computationally impractical [@boltzdesign1]. Second, moving individual atoms
+without rigid residue templates introduces physical-validity errors, including
+steric clashes and ligand chirality violations (4.4% in AlphaFold3's PoseBusters
+evaluation) [@posebusters; @alphafold3]. Current models address stereochemistry
+either at inference time through explicit steering potentials during denoising,
+as in Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
 directly, as in RoseTTAFold3 [@rosettafold3].
 
 Flow matching has recently emerged to ease diffusion's sampling cost by

@@ -63,20 +63,27 @@ Status: **Pending**.
 
 - **#2 (Sec 1 intro):** Empty comment on opening sentence—likely accidental
   (skip).
-- **#3 (Sec 1.2, Evoformer / Pairformer / recurrent folding trunk):** Clarify
-  whether these are three names for the same thing or briefly state the
-  architectural difference.
-- **#4 (Sec 1.2, `distogram`):** Make the inline definition clearer in the main
-  text (not only in Fig 1).
-- **#5 (Sec 1.3, `three main formalisms`):** Signpost the three formalisms
-  explicitly (*First..., Second..., Third...*).
-- **#6 (Sec 1.3, `without iterative denoising`):** Jargon; define denoising
-  plainly on first mention since *"denoiser"* is reused throughout.
-- **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** Explicitly explain what
-  IPA does with the rigid frames.
-- **#8 (Sec 1.3, `its final 3D coordinates step by step`):** Clarify what
-  determines that the coordinates are final (fixed denoising schedule +
-  confidence-head selection, not energy convergence).
+- **#3 (Sec 1.2, Evoformer / Pairformer / recurrent folding trunk):** **Done** —
+  explained as three closely related forms (Evoformer, its simpler Pairformer
+  successor reducing MSA processing in the trunk, and ESMFold's folding trunk
+  adapting that layout to PLM embeddings).
+- **#4 (Sec 1.2, `distogram`):** **Done** — made the inline definition explicit
+  (*"predicts a distogram, a matrix that assigns each pair of residues a
+  probability distribution over discrete physical distance bins"*).
+- **#5 (Sec 1.3, `three main formalisms`):** **Done** — dropped *"through three
+  main formalisms"* so Section 1.3 flows logically from IPA to all-atom
+  diffusion to flow matching without hand-holding.
+- **#6 (Sec 1.3, `without iterative denoising`):** **Done** — removed the
+  premature reference to denoising and *"In deterministic coordinate
+  regression,"* from Paragraph 1.
+- **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** **Done** — stated plainly
+  that IPA predicts rotations and translations assembling each amino acid's
+  rigid triangular backbone frame into a folded structure in a single
+  deterministic pass.
+- **#8 (Sec 1.3, `its final 3D coordinates step by step`):** **Done** —
+  clarified as *"starts from a cloud of randomly positioned atoms and nudges
+  every atom into a folded 3D structure over a fixed number of denoising
+  steps"*.
 
 ### Section 2
 
