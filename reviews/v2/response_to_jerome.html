@@ -164,7 +164,7 @@ code {
       </p>
       <div class="stats">
         <span class="stat-pill">21/21 remarks addressed</span>
-        <span class="stat-pill">5,612 main-text prose words</span>
+        <span class="stat-pill">5,556 main-text prose words</span>
         <span class="stat-pill">158-word abstract</span>
         <span class="stat-pill">50 references · 2 figures · 2 tables</span>
       </div>
@@ -255,7 +255,7 @@ code {
           <p class="body">
             Removed <em>"without iterative denoising"</em> and <em>"In deterministic coordinate
             regression,"</em> from the IPA paragraph, and explicitly defined <em>denoising</em> on
-            first use in the all-atom diffusion paragraph (<em>"refines them into a folded 3D
+            first use in the all-atom diffusion paragraph (<em>"nudges them into a folded 3D
             structure over a fixed number of iterative steps, a process known as
             denoising"</em>).
           </p>
@@ -278,11 +278,10 @@ code {
             <span class="topic">Section 1.3 — "final 3D coordinates step by step"</span>
           </div>
           <p class="body">
-            Clarified both the stopping rule and what is optimized at each step: the module
-            refines a cloud of randomly positioned atoms over a fixed number of iterative
-            steps (denoising), using a network trained to recover native structures from
-            perturbed coordinates to estimate cleaner positions at each step and nudge atoms
-            toward them, before an internal confidence head picks a top prediction.
+            Clarified that no convergence criterion decides when coordinates are final: the
+            module starts from a cloud of randomly positioned atoms and nudges them into a
+            folded 3D structure over a fixed number of iterative steps, after which an
+            internal confidence head selects a top prediction from multiple random seeds.
           </p>
         </li>
       </ul>
@@ -369,13 +368,10 @@ code {
             <span class="topic">Section 3.1 — is interface-motif overfitting measured or treated?</span>
           </div>
           <p class="body">
-            Added two sentences explaining that recent campaigns try to check for target
+            Added a concise sentence noting that recent campaigns check for target-level
             memorization by testing on low-homology proteins below 30% sequence identity to
-            bound PDB complexes (BoltzGen, Protenix-v2) or to limit overfitting to a single
-            predictor by rotating through multiple weight sets during optimization
-            (BindCraft, PXDesign-h), while explicitly noting that overfitting to recurring
-            local interface geometries is rarely measured directly, making it hard to
-            separate genuine generalization from motif memorization.
+            bound PDB complexes (BoltzGen, Protenix-v2), while overfitting to recurring local
+            interface geometries is rarely measured directly.
           </p>
         </li>
         <li>

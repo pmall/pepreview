@@ -39,7 +39,7 @@ addressed in `manuscript/manuscript.md` (and synced to
 - **#6 (Section 1.3 — premature *"without iterative denoising"* jargon):**
   Removed *"without iterative denoising"* and *"In deterministic coordinate
   regression,"* from the IPA paragraph, and explicitly defined *denoising* on
-  first use in the all-atom diffusion paragraph (*"refines them into a folded 3D
+  first use in the all-atom diffusion paragraph (*"nudges them into a folded 3D
   structure over a fixed number of iterative steps, a process known as
   denoising"*).
 - **#7 (Section 1.3 — clarify what IPA does with rigid frames):** Stated
@@ -47,12 +47,11 @@ addressed in `manuscript/manuscript.md` (and synced to
   frame and directly predicts the rotations and translations that assemble those
   frames into a folded structure through deterministic regression (consistent
   with Section 2.3 and Table 1).
-- **#8 (Section 1.3 — *"final 3D coordinates step by step"*):** Clarified both
-  the stopping rule and what is optimized at each step: the module refines a
-  cloud of randomly positioned atoms over a fixed number of iterative steps
-  (denoising), using a network trained to recover native structures from
-  perturbed coordinates to estimate cleaner positions at each step and nudge
-  atoms toward them, before an internal confidence head picks a top prediction.
+- **#8 (Section 1.3 — *"final 3D coordinates step by step"*):** Clarified that
+  no convergence criterion decides when coordinates are final: the module starts
+  from a cloud of randomly positioned atoms and nudges them into a folded 3D
+  structure over a fixed number of iterative steps, after which an internal
+  confidence head selects a top prediction from multiple random seeds.
 
 ## Section 2 — Workflows for De Novo Binder Design
 
@@ -93,13 +92,10 @@ addressed in `manuscript/manuscript.md` (and synced to
 - **#14 (Section 3.1 — average precision):** Changed *"a ranking metric from 0
   to 1"* to *"a ranking metric ranging from 0 to 1"*.
 - **#15 (Section 3.1 — is interface-motif overfitting measured or treated?):**
-  Added two sentences explaining that recent campaigns try to check for target
+  Added a concise sentence noting that recent campaigns check for target-level
   memorization by testing on low-homology proteins below 30% sequence identity
-  to bound PDB complexes (BoltzGen, Protenix-v2) or to limit overfitting to a
-  single predictor by rotating through multiple weight sets during optimization
-  (BindCraft, PXDesign-h), while explicitly noting that overfitting to recurring
-  local interface geometries is rarely measured directly, making it hard to
-  separate genuine generalization from motif memorization.
+  to bound PDB complexes (BoltzGen, Protenix-v2), while overfitting to recurring
+  local interface geometries is rarely measured directly.
 - **#19 (Section 3.2 — move primary hit-rate reflection out of Conclusions):**
   Folded the core point (*"recovering viable candidates suited for lead
   optimization matters more than raising an average screening yield"*) into the

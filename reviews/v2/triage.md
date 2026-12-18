@@ -80,7 +80,7 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
 - **#6 (Sec 1.3, `without iterative denoising`):** **Done** — removed the
   premature reference to denoising and *"In deterministic coordinate
   regression,"* from Paragraph 1, and explicitly defined *denoising* on first
-  use in Paragraph 2 (*"refines them into a folded 3D structure over a fixed
+  use in Paragraph 2 (*"nudges them into a folded 3D structure over a fixed
   number of iterative steps, a process known as denoising"*).
 - **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** **Done** — stated plainly
   that IPA predicts rotations and translations assembling each amino acid's
@@ -88,11 +88,10 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
   regression (avoiding "single pass" imprecision, consistent with Sec 2.3 and
   Table 1).
 - **#8 (Sec 1.3, `its final 3D coordinates step by step`):** **Done** —
-  clarified as refining a cloud of randomly positioned atoms over a fixed number
-  of iterative steps (denoising), with an explicit sentence explaining what is
-  optimized at each step (*"Trained to recover native structures from perturbed
-  coordinates, the network estimates cleaner atomic positions at each step and
-  nudges every atom toward them"*), followed by confidence-head selection.
+  clarified that there is no convergence test deciding when coordinates are
+  final: the module nudges randomly positioned atoms into a folded 3D structure
+  over a fixed number of iterative steps (denoising), and an internal confidence
+  head picks a top prediction across random seeds.
 
 ### Section 2
 
@@ -127,10 +126,7 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
 - **#14 (Sec 3.1, average precision):** **Done** — *"a ranking metric from 0 to
   1"* -> *"a ranking metric ranging from 0 to 1"*.
 - **#15 (Sec 3.1, overfitting to common interface motifs):** **Done** — added
-  two sentences noting current safeguards (checking for target memorization on
-  low-homology proteins below 30% sequence identity to bound PDB complexes in
-  BoltzGen and Protenix-v2, and limiting single-predictor overfitting by
-  rotating through multiple weight sets in BindCraft and PXDesign-h) alongside
-  the gap Jerome flagged (overfitting to recurring local interface geometries is
-  rarely measured directly, leaving generalization hard to separate from motif
-  memorization).
+  one sentence noting that recent campaigns check for target-level memorization
+  on low-homology proteins (\<30% sequence identity to bound PDB complexes in
+  BoltzGen and Protenix-v2), while overfitting to recurring local interface
+  geometries is rarely measured directly.

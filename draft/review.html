@@ -398,8 +398,8 @@
       <div class="sidebar-title">Review Map</div>
       <div class="stats">
         <span class="stat-pill progress">0 / 48 done</span>
-        <span class="stat-pill">214 sentences</span>
-        <span class="stat-pill">~5737 words</span>
+        <span class="stat-pill">212 sentences</span>
+        <span class="stat-pill">~5682 words</span>
       </div>
       <nav>
         <ul class="toc-list">
@@ -824,7 +824,7 @@
           <button class="code para-code" data-copy="P14" title="Copy P14">P14</button>
           
         </div>
-        <span class="para-meta">8 sentences &middot; ~211 words</span>
+        <span class="para-meta">7 sentences &middot; ~187 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P14.1">
@@ -833,30 +833,26 @@
       </div>
       <div class="sentence-row" id="P14.2">
         <button class="code sentence-code" data-copy="P14.2" title="Copy P14.2">P14.2</button>
-        <div class="sentence-text">Instead of placing pre-built amino-acid frames, the module starts from a cloud of randomly positioned atoms and refines them into a folded 3D structure over a fixed number of iterative steps, a process known as denoising <span class="cite">[@alphafold3]</span>.</div>
+        <div class="sentence-text">Instead of placing pre-built amino-acid frames, the module starts from a cloud of randomly positioned atoms and nudges them into a folded 3D structure over a fixed number of iterative steps, a process known as denoising <span class="cite">[@alphafold3]</span>.</div>
       </div>
       <div class="sentence-row" id="P14.3">
         <button class="code sentence-code" data-copy="P14.3" title="Copy P14.3">P14.3</button>
-        <div class="sentence-text">Trained to recover native structures from perturbed coordinates, the network estimates cleaner atomic positions at each step and nudges every atom toward them <span class="cite">[@alphafold3]</span>.</div>
+        <div class="sentence-text">Stochastic denoising draws a distribution of plausible structures over multiple random seeds and relies on an internal confidence head to pick a top prediction <span class="cite">[@alphafold3]</span>.</div>
       </div>
       <div class="sentence-row" id="P14.4">
         <button class="code sentence-code" data-copy="P14.4" title="Copy P14.4">P14.4</button>
-        <div class="sentence-text">Stochastic denoising draws a distribution of plausible structures over multiple random seeds and relies on an internal confidence head to pick a top prediction <span class="cite">[@alphafold3]</span>.</div>
+        <div class="sentence-text">This approach carries two main limitations.</div>
       </div>
       <div class="sentence-row" id="P14.5">
         <button class="code sentence-code" data-copy="P14.5" title="Copy P14.5">P14.5</button>
-        <div class="sentence-text">This approach carries two main limitations.</div>
+        <div class="sentence-text">First, iterative denoising typically requires hundreds of steps per structure, and up to roughly 1,000 in earlier diffusion models <span class="cite">[@frameflow]</span>, making sampling slow and backpropagating coordinate gradients through the full denoising chain computationally impractical <span class="cite">[@boltzdesign1]</span>.</div>
       </div>
       <div class="sentence-row" id="P14.6">
         <button class="code sentence-code" data-copy="P14.6" title="Copy P14.6">P14.6</button>
-        <div class="sentence-text">First, iterative denoising typically requires hundreds of steps per structure, and up to roughly 1,000 in earlier diffusion models <span class="cite">[@frameflow]</span>, making sampling slow and backpropagating coordinate gradients through the full denoising chain computationally impractical <span class="cite">[@boltzdesign1]</span>.</div>
+        <div class="sentence-text">Second, moving individual atoms without rigid residue templates introduces physical-validity errors, including steric clashes and ligand chirality violations (4.4% in AlphaFold3&#x27;s PoseBusters evaluation) <span class="cite">[@posebusters; @alphafold3]</span>.</div>
       </div>
       <div class="sentence-row" id="P14.7">
         <button class="code sentence-code" data-copy="P14.7" title="Copy P14.7">P14.7</button>
-        <div class="sentence-text">Second, moving individual atoms without rigid residue templates introduces physical-validity errors, including steric clashes and ligand chirality violations (4.4% in AlphaFold3&#x27;s PoseBusters evaluation) <span class="cite">[@posebusters; @alphafold3]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P14.8">
-        <button class="code sentence-code" data-copy="P14.8" title="Copy P14.8">P14.8</button>
         <div class="sentence-text">Current models address stereochemistry either at inference time through explicit steering potentials during denoising, as in Boltz-1x <span class="cite">[@boltz1]</span>, or during training by encoding stereochemical geometry directly, as in RoseTTAFold3 <span class="cite">[@rosettafold3]</span>.</div>
       </div>
       </div>
@@ -1403,7 +1399,7 @@
           <button class="code para-code" data-copy="P33" title="Copy P33">P33</button>
           
         </div>
-        <span class="para-meta">9 sentences &middot; ~279 words</span>
+        <span class="para-meta">8 sentences &middot; ~248 words</span>
       </header>
       <div class="sentences">
       <div class="sentence-row" id="P33.1">
@@ -1432,15 +1428,11 @@
       </div>
       <div class="sentence-row" id="P33.7">
         <button class="code sentence-code" data-copy="P33.7" title="Copy P33.7">P33.7</button>
-        <div class="sentence-text">This spread reflects both overfitting to common interface motifs in structural training sets and genuine biophysical differences between protein surfaces.</div>
+        <div class="sentence-text">This spread may reflect both overfitting to common interface motifs in structural training sets and genuine biophysical differences between protein surfaces.</div>
       </div>
       <div class="sentence-row" id="P33.8">
         <button class="code sentence-code" data-copy="P33.8" title="Copy P33.8">P33.8</button>
-        <div class="sentence-text">Recent campaigns try to check for target memorization by testing on low-homology proteins below 30% sequence identity to bound PDB complexes <span class="cite">[@boltzgen; @protenix_v2]</span>, or to limit overfitting to a single predictor by rotating through multiple weight sets during optimization <span class="cite">[@bindcraft; @pxdesign]</span>.</div>
-      </div>
-      <div class="sentence-row" id="P33.9">
-        <button class="code sentence-code" data-copy="P33.9" title="Copy P33.9">P33.9</button>
-        <div class="sentence-text">Even with these safeguards, overfitting to recurring local interface geometries is rarely measured directly, making it hard to separate genuine generalization from motif memorization.</div>
+        <div class="sentence-text">Recent campaigns check for target-level memorization by testing on low-homology proteins below 30% sequence identity to bound PDB complexes <span class="cite">[@boltzgen; @protenix_v2]</span>, but overfitting to recurring local interface geometries is rarely measured directly.</div>
       </div>
       </div>
     </article>

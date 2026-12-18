@@ -160,15 +160,12 @@ strong {
         antibody campaign cleared the same ipSAE cutoff as validated binders
         <span class="cite">[@germinal]</span>, and PXDesign found that Protenix and AlphaFold2 filters selected
         largely different subsets of true positives with no universal threshold
-        <span class="cite">[@pxdesign]</span>. This spread reflects both overfitting to common interface motifs in
+        <span class="cite">[@pxdesign]</span>. This spread <strong>may reflect</strong> both overfitting to common interface motifs in
         structural training sets and genuine biophysical differences between protein
-        surfaces. <strong>Recent campaigns try to check for target memorization by testing on
+        surfaces. <strong>Recent campaigns check for target-level memorization by testing on
         low-homology proteins below 30% sequence identity to bound PDB complexes
-        <span class="cite">[@boltzgen; @protenix_v2]</span>, or to limit overfitting to a single predictor by
-        rotating through multiple weight sets during optimization <span class="cite">[@bindcraft; @pxdesign]</span>.
-        Even with these safeguards, overfitting to recurring local interface geometries is rarely
-        measured directly, making it hard to separate genuine generalization from motif
-        memorization.</strong>
+        <span class="cite">[@boltzgen; @protenix_v2]</span>, but overfitting to recurring local interface
+        geometries is rarely measured directly.</strong>
       </p>
       <p>
         Third, replacing structure-prediction confidence with a binary classifier that

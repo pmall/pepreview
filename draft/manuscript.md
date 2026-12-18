@@ -180,24 +180,21 @@ To model all of these components within a single coordinate module, AlphaFold3
 replaced rigid frames with all-atom diffusion [@alphafold3], a design shared by
 RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2 \[@rosettafold3; @boltz1;
 @chai1; @protenix_v1; @esmc\]. Instead of placing pre-built amino-acid frames,
-the module starts from a cloud of randomly positioned atoms and refines them
-into a folded 3D structure over a fixed number of iterative steps, a process
-known as denoising [@alphafold3]. Trained to recover native structures from
-perturbed coordinates, the network estimates cleaner atomic positions at each
-step and nudges every atom toward them [@alphafold3]. Stochastic denoising draws
-a distribution of plausible structures over multiple random seeds and relies on
-an internal confidence head to pick a top prediction [@alphafold3]. This
-approach carries two main limitations. First, iterative denoising typically
-requires hundreds of steps per structure, and up to roughly 1,000 in earlier
-diffusion models [@frameflow], making sampling slow and backpropagating
-coordinate gradients through the full denoising chain computationally
-impractical [@boltzdesign1]. Second, moving individual atoms without rigid
-residue templates introduces physical-validity errors, including steric clashes
-and ligand chirality violations (4.4% in AlphaFold3's PoseBusters evaluation)
-[@posebusters; @alphafold3]. Current models address stereochemistry either at
-inference time through explicit steering potentials during denoising, as in
-Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
-directly, as in RoseTTAFold3 [@rosettafold3].
+the module starts from a cloud of randomly positioned atoms and nudges them into
+a folded 3D structure over a fixed number of iterative steps, a process known as
+denoising [@alphafold3]. Stochastic denoising draws a distribution of plausible
+structures over multiple random seeds and relies on an internal confidence head
+to pick a top prediction [@alphafold3]. This approach carries two main
+limitations. First, iterative denoising typically requires hundreds of steps per
+structure, and up to roughly 1,000 in earlier diffusion models [@frameflow],
+making sampling slow and backpropagating coordinate gradients through the full
+denoising chain computationally impractical [@boltzdesign1]. Second, moving
+individual atoms without rigid residue templates introduces physical-validity
+errors, including steric clashes and ligand chirality violations (4.4% in
+AlphaFold3's PoseBusters evaluation) [@posebusters; @alphafold3]. Current models
+address stereochemistry either at inference time through explicit steering
+potentials during denoising, as in Boltz-1x [@boltz1], or during training by
+encoding stereochemical geometry directly, as in RoseTTAFold3 [@rosettafold3].
 
 Alongside diffusion, flow matching provides a distinct framework currently
 explored for 3D coordinate prediction, formulating the transition from random
@@ -473,15 +470,12 @@ Consistent with this target dependence, many experimental nonbinders in the
 Germinal antibody campaign cleared the same ipSAE cutoff as validated binders
 [@germinal], and PXDesign found that Protenix and AlphaFold2 filters selected
 largely different subsets of true positives with no universal threshold
-[@pxdesign]. This spread reflects both overfitting to common interface motifs in
-structural training sets and genuine biophysical differences between protein
-surfaces. Recent campaigns try to check for target memorization by testing on
+[@pxdesign]. This spread may reflect both overfitting to common interface motifs
+in structural training sets and genuine biophysical differences between protein
+surfaces. Recent campaigns check for target-level memorization by testing on
 low-homology proteins below 30% sequence identity to bound PDB complexes
-[@boltzgen; @protenix_v2], or to limit overfitting to a single predictor by
-rotating through multiple weight sets during optimization \[@bindcraft;
-@pxdesign\]. Even with these safeguards, overfitting to recurring local
-interface geometries is rarely measured directly, making it hard to separate
-genuine generalization from motif memorization.
+[@boltzgen; @protenix_v2], but overfitting to recurring local interface
+geometries is rarely measured directly.
 
 Third, replacing structure-prediction confidence with a binary classifier that
 predicts protein–protein binding directly can substantially raise wet-lab yield
