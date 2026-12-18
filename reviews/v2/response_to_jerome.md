@@ -38,8 +38,10 @@ addressed in `manuscript/manuscript.md` (and synced to
   *prediction* / *the coordinate module* instead of *generation*.
 - **#6 (Section 1.3 — premature *"without iterative denoising"* jargon):**
   Removed *"without iterative denoising"* and *"In deterministic coordinate
-  regression,"* from the IPA paragraph so denoising is introduced cleanly in the
-  all-atom diffusion paragraph instead.
+  regression,"* from the IPA paragraph, and explicitly defined *denoising* on
+  first use in the all-atom diffusion paragraph (*"nudges them into a folded 3D
+  structure over a fixed number of iterative steps, a process known as
+  denoising"*).
 - **#7 (Section 1.3 — clarify what IPA does with rigid frames):** Stated
   explicitly that IPA represents each amino acid as a rigid triangular backbone
   frame and directly predicts the rotations and translations that assemble those

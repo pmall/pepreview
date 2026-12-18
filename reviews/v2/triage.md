@@ -79,7 +79,9 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
   a distinct framework currently explored for coordinate prediction..."*).
 - **#6 (Sec 1.3, `without iterative denoising`):** **Done** — removed the
   premature reference to denoising and *"In deterministic coordinate
-  regression,"* from Paragraph 1.
+  regression,"* from Paragraph 1, and explicitly defined *denoising* on first
+  use in Paragraph 2 (*"nudges them into a folded 3D structure over a fixed
+  number of iterative steps, a process known as denoising"*).
 - **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** **Done** — stated plainly
   that IPA predicts rotations and translations assembling each amino acid's
   rigid triangular backbone frame into a folded structure in a single

@@ -237,8 +237,8 @@ strong {
         RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2 <span class="cite">[@rosettafold3; @boltz1;
         @chai1; @protenix_v1; @esmc]</span>. Instead of placing pre-built amino-acid frames,
         the module starts from a <strong>cloud of randomly positioned atoms</strong> and nudges <strong>them</strong>
-        into <strong>a folded 3D structure over a fixed number of denoising steps</strong>
-        <span class="cite">[@alphafold3]</span>. Stochastic denoising draws a distribution of plausible structures
+        into <strong>a folded 3D structure over a fixed number of iterative steps, a process
+        known as denoising</strong> <span class="cite">[@alphafold3]</span>. Stochastic denoising draws a distribution of plausible structures
         over multiple random seeds and relies on an internal confidence head to pick a
         top prediction <span class="cite">[@alphafold3]</span>. This approach carries two main limitations. First,
         iterative denoising typically requires hundreds of steps per structure, and up
