@@ -39,16 +39,20 @@ addressed in `manuscript/manuscript.md` (and synced to
 - **#6 (Section 1.3 — premature *"without iterative denoising"* jargon):**
   Removed *"without iterative denoising"* and *"In deterministic coordinate
   regression,"* from the IPA paragraph, and explicitly defined *denoising* on
-  first use in the all-atom diffusion paragraph (*"nudges them into a folded 3D
+  first use in the all-atom diffusion paragraph (*"refines them into a folded 3D
   structure over a fixed number of iterative steps, a process known as
   denoising"*).
 - **#7 (Section 1.3 — clarify what IPA does with rigid frames):** Stated
   explicitly that IPA represents each amino acid as a rigid triangular backbone
   frame and directly predicts the rotations and translations that assemble those
-  frames into a folded structure in a single deterministic pass.
-- **#8 (Section 1.3 — *"final 3D coordinates step by step"*):** Clarified that
-  the module starts from a cloud of randomly positioned atoms and nudges them
-  into a folded 3D structure over a fixed number of denoising steps.
+  frames into a folded structure through deterministic regression (consistent
+  with Section 2.3 and Table 1).
+- **#8 (Section 1.3 — *"final 3D coordinates step by step"*):** Clarified both
+  the stopping rule and what is optimized at each step: the module refines a
+  cloud of randomly positioned atoms over a fixed number of iterative steps
+  (denoising), using a network trained to recover native structures from
+  perturbed coordinates to estimate cleaner positions at each step and nudge
+  atoms toward them, before an internal confidence head picks a top prediction.
 
 ## Section 2 — Workflows for De Novo Binder Design
 
@@ -59,20 +63,23 @@ addressed in `manuscript/manuscript.md` (and synced to
   Workflow 3), and lightly de-duplicated the opening sentences of Sections
   2.1–2.3.
 - **#11 (Section 2.2 — training on non-experimental structures / *"IA
-  sloch"*):** Clarified as *"high-confidence structures distilled from
-  AlphaFold2 and Boltz-1"* (verified against BoltzGen Appendix B.1 confidence
-  thresholds: AFDB lDDT, Boltz-1 ipTM/iPDE/PDE filters), signaling both quality
-  filtering and the standard distillation concept without drifting off-topic.
+  sloch"*):** Confirmed directly from BoltzGen Methods (*"experimental
+  structures from the PDB, as well as self-distilled structures from AlphaFold2
+  (AFDB), as well as Boltz-1"*) and refined the prose to *"confidence-filtered
+  structures distilled from AlphaFold2 and Boltz-1"* (reflecting BoltzGen
+  Appendix B.1 cutoffs: global lDDT ≥ 0.5 on AFDB and strict ipTM/iPDE/PDE
+  filters on Boltz-1 predictions).
 - **#12 (Section 2.2 — BoltzGen 14-atom backbone stacking, *"Pas clair pour
   moi"*):** Unified both RFdiffusion3 (Section 2.1) and BoltzGen (Section 2.2,
   split into its own paragraph) around a **fixed set of 14 placeholder
   positions** (4 backbone + 10 side chain) to handle unknown sequences. Drew the
   core contrast directly: RFdiffusion3 collapses unused placeholders onto Cβ/Cα
-  and delegates sequence assignment to inverse folding, whereas BoltzGen uses no
-  inverse-folding step and is trained to stack unused placeholders onto the four
-  backbone atoms in a predefined pattern per amino acid so counting them after
-  diffusion recovers the binder sequence directly, illustrated with a plain-text
-  threonine example (3 on N, 4 on O, leaving 3 side-chain positions).
+  and delegates sequence assignment to inverse folding, whereas unified models
+  make inverse folding optional and BoltzGen needs no inverse-folding step
+  because it is trained to stack unused placeholders onto the four backbone
+  atoms in a predefined pattern per amino acid so counting them after diffusion
+  recovers the binder sequence directly, illustrated with a plain-text threonine
+  example (3 on N, 4 on O, leaving 3 side-chain positions).
 - **#13 (Section 2.2 — BoltzGen refolding with Boltz-2, *"validation"*):**
   Clarified in three crisp sentences that BoltzGen's conditioning forces a
   binder to form at the target interface, so the pipeline uses Boltz-2 to refold
@@ -86,13 +93,13 @@ addressed in `manuscript/manuscript.md` (and synced to
 - **#14 (Section 3.1 — average precision):** Changed *"a ranking metric from 0
   to 1"* to *"a ranking metric ranging from 0 to 1"*.
 - **#15 (Section 3.1 — is interface-motif overfitting measured or treated?):**
-  Added two sentences explaining that recent campaigns try to limit memorization
-  by testing on low-homology targets (below 30% sequence identity to bound PDB
-  complexes in BoltzGen and Protenix-v2) or rotating through multiple predictor
-  weight sets during optimization (BindCraft, PXDesign-h, RFOptimization), while
-  explicitly noting that overfitting to recurring local interface geometries is
-  rarely measured directly, making it hard to separate genuine generalization
-  from motif memorization.
+  Added two sentences explaining that recent campaigns try to check for target
+  memorization by testing on low-homology proteins below 30% sequence identity
+  to bound PDB complexes (BoltzGen, Protenix-v2) or to limit overfitting to a
+  single predictor by rotating through multiple weight sets during optimization
+  (BindCraft, PXDesign-h), while explicitly noting that overfitting to recurring
+  local interface geometries is rarely measured directly, making it hard to
+  separate genuine generalization from motif memorization.
 - **#19 (Section 3.2 — move primary hit-rate reflection out of Conclusions):**
   Folded the core point (*"recovering viable candidates suited for lead
   optimization matters more than raising an average screening yield"*) into the

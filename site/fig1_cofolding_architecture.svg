@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 436" width="1000" height="436" role="img" aria-labelledby="fig1-title fig1-desc">
   <title id="fig1-title">Two-Stage Folding Architecture</title>
-  <desc id="fig1-desc">Two-stage folding architecture showing MSA lookup versus protein language model evolutionary inputs joining into a reasoning trunk with pairwise distogram readout, feeding single-pass IPA rigid-frame regression versus iterative all-atom diffusion.</desc>
+  <desc id="fig1-desc">Two-stage folding architecture showing MSA lookup versus protein language model evolutionary inputs joining into a reasoning trunk with pairwise distogram readout, feeding deterministic IPA rigid-frame regression versus iterative all-atom diffusion.</desc>
 
   <defs>
     <style>

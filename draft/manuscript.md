@@ -169,7 +169,7 @@ coordinates. AlphaFold2 introduced this step through its Invariant Point
 Attention (IPA) structure module, later adopted in ESMFold [@alphafold2; @esm2].
 IPA represents each amino acid as a rigid triangular backbone frame and directly
 predicts the rotations and translations that assemble those frames into a folded
-structure in a single deterministic pass. This formulation delivers fast
+structure through deterministic regression. This formulation delivers fast
 prediction, clean local peptide geometry, and direct differentiability from
 predicted 3D coordinates back to the input sequence [@alphafold2]. Backbone
 frames and side-chain torsions are parameterized for the 20 canonical amino
@@ -180,21 +180,24 @@ To model all of these components within a single coordinate module, AlphaFold3
 replaced rigid frames with all-atom diffusion [@alphafold3], a design shared by
 RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2 \[@rosettafold3; @boltz1;
 @chai1; @protenix_v1; @esmc\]. Instead of placing pre-built amino-acid frames,
-the module starts from a cloud of randomly positioned atoms and nudges them into
-a folded 3D structure over a fixed number of iterative steps, a process known as
-denoising [@alphafold3]. Stochastic denoising draws a distribution of plausible
-structures over multiple random seeds and relies on an internal confidence head
-to pick a top prediction [@alphafold3]. This approach carries two main
-limitations. First, iterative denoising typically requires hundreds of steps per
-structure, and up to roughly 1,000 in earlier diffusion models [@frameflow],
-making sampling slow and backpropagating coordinate gradients through the full
-denoising chain computationally impractical [@boltzdesign1]. Second, moving
-individual atoms without rigid residue templates introduces physical-validity
-errors, including steric clashes and ligand chirality violations (4.4% in
-AlphaFold3's PoseBusters evaluation) [@posebusters; @alphafold3]. Current models
-address stereochemistry either at inference time through explicit steering
-potentials during denoising, as in Boltz-1x [@boltz1], or during training by
-encoding stereochemical geometry directly, as in RoseTTAFold3 [@rosettafold3].
+the module starts from a cloud of randomly positioned atoms and refines them
+into a folded 3D structure over a fixed number of iterative steps, a process
+known as denoising [@alphafold3]. Trained to recover native structures from
+perturbed coordinates, the network estimates cleaner atomic positions at each
+step and nudges every atom toward them [@alphafold3]. Stochastic denoising draws
+a distribution of plausible structures over multiple random seeds and relies on
+an internal confidence head to pick a top prediction [@alphafold3]. This
+approach carries two main limitations. First, iterative denoising typically
+requires hundreds of steps per structure, and up to roughly 1,000 in earlier
+diffusion models [@frameflow], making sampling slow and backpropagating
+coordinate gradients through the full denoising chain computationally
+impractical [@boltzdesign1]. Second, moving individual atoms without rigid
+residue templates introduces physical-validity errors, including steric clashes
+and ligand chirality violations (4.4% in AlphaFold3's PoseBusters evaluation)
+[@posebusters; @alphafold3]. Current models address stereochemistry either at
+inference time through explicit steering potentials during denoising, as in
+Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
+directly, as in RoseTTAFold3 [@rosettafold3].
 
 Alongside diffusion, flow matching provides a distinct framework currently
 explored for 3D coordinate prediction, formulating the transition from random
@@ -230,7 +233,7 @@ through three distinct workflows that differ in how tightly they rely on
 co-folding models and whether they start from 3D geometry or from sequence (Fig
 2). The first workflow splits design into two sequential tasks, generating a 3D
 binder shape against a fixed target structure before finding an amino-acid
-sequence that folds into that shape. The second removes the separate
+sequence that folds into that shape. The second avoids requiring a separate
 sequence-assignment step by training a full all-atom co-folding model on both
 structure prediction and masked binder generation, producing binder geometry and
 sequence jointly. The third trains no generative model at all, freezing a
@@ -297,19 +300,19 @@ a designed sequence will fold accurately [@proteinmpnn].
 
 ### Unified prediction-and-design all-atom models
 
-Unified all-atom models remove the inverse-folding step by combining standard
-structure prediction and masked binder generation inside a single co-folding
-architecture. BoltzGen implements this approach on Boltz-2's Pairformer trunk
-and all-atom diffusion module, training jointly on experimental Protein Data
-Bank (PDB) complexes and high-confidence structures distilled from AlphaFold2
-and Boltz-1 [@boltzgen]. During training, the model alternates between
-co-folding when all sequences are supplied and binder generation when a partner
-chain or interface is masked.
+Unified all-atom models make the inverse-folding step optional by combining
+standard structure prediction and masked binder generation inside a single
+co-folding architecture. BoltzGen implements this approach on Boltz-2's
+Pairformer trunk and all-atom diffusion module, training jointly on experimental
+Protein Data Bank (PDB) complexes and confidence-filtered structures distilled
+from AlphaFold2 and Boltz-1 [@boltzgen]. During training, the model alternates
+between co-folding when all sequences are supplied and binder generation when a
+partner chain or interface is masked.
 
 Diffusing all-atom coordinates for a binder with no known sequence poses the
 same variable-size problem as in RFdiffusion3, and BoltzGen adopts the same 14
 placeholder positions per unknown residue [@boltzgen]. Unlike RFdiffusion3,
-BoltzGen uses no inverse-folding step and relies on the final arrangement of
+BoltzGen needs no inverse-folding step and relies on the final arrangement of
 those 14 positions to encode each residue's amino-acid identity. The model is
 trained to stack unused placeholders onto the four backbone atoms in a
 predefined pattern for each amino acid; counting the stacked placeholders after
@@ -472,13 +475,13 @@ Germinal antibody campaign cleared the same ipSAE cutoff as validated binders
 largely different subsets of true positives with no universal threshold
 [@pxdesign]. This spread reflects both overfitting to common interface motifs in
 structural training sets and genuine biophysical differences between protein
-surfaces. Recent campaigns try to limit memorization by testing on low-homology
-targets, such as proteins below 30% sequence identity to bound PDB complexes
-[@boltzgen; @protenix_v2], or by rotating through multiple predictor weight sets
-during optimization [@bindcraft; @pxdesign; @rfoptimization]. Even with these
-safeguards, overfitting to recurring local interface geometries is rarely
-measured directly, making it hard to separate genuine generalization from motif
-memorization.
+surfaces. Recent campaigns try to check for target memorization by testing on
+low-homology proteins below 30% sequence identity to bound PDB complexes
+[@boltzgen; @protenix_v2], or to limit overfitting to a single predictor by
+rotating through multiple weight sets during optimization \[@bindcraft;
+@pxdesign\]. Even with these safeguards, overfitting to recurring local
+interface geometries is rarely measured directly, making it hard to separate
+genuine generalization from motif memorization.
 
 Third, replacing structure-prediction confidence with a binary classifier that
 predicts protein–protein binding directly can substantially raise wet-lab yield

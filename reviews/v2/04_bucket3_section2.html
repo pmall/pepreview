@@ -127,7 +127,7 @@ strong {
         co-folding models and whether they start from 3D geometry or from sequence (Fig
         2). <strong>The first workflow splits design into two sequential tasks, generating a 3D
         binder shape against a fixed target structure before finding an amino-acid
-        sequence that folds into that shape. The second removes the separate
+        sequence that folds into that shape. The second avoids requiring a separate
         sequence-assignment step by training a full all-atom co-folding model on both
         structure prediction and masked binder generation, producing binder geometry and
         sequence jointly. The third trains no generative model at all, freezing a
@@ -198,11 +198,11 @@ strong {
 
       <h3>Unified prediction-and-design all-atom models</h3>
       <p>
-        <strong>Unified all-atom models remove the inverse-folding step by combining standard
+        <strong>Unified all-atom models make the inverse-folding step optional by combining standard
         structure prediction and masked binder generation inside a single co-folding
         architecture.</strong> BoltzGen implements this approach on Boltz-2's Pairformer
         trunk and all-atom diffusion module, training jointly on experimental Protein
-        Data Bank (PDB) complexes and <strong>high-confidence</strong> structures distilled from AlphaFold2 and
+        Data Bank (PDB) complexes and <strong>confidence-filtered</strong> structures distilled from AlphaFold2 and
         Boltz-1 <span class="cite">[@boltzgen]</span>. During training,
         the model alternates between co-folding when all sequences are supplied and binder
         <strong>generation</strong> when a partner chain or interface is masked.
@@ -211,7 +211,7 @@ strong {
         <strong>Diffusing all-atom coordinates for a binder with no known sequence poses the
         same variable-size problem as in RFdiffusion3, and BoltzGen adopts the same 14
         placeholder positions per unknown residue <span class="cite">[@boltzgen]</span>. Unlike RFdiffusion3,
-        BoltzGen uses no inverse-folding step and relies on the final arrangement of those 14
+        BoltzGen needs no inverse-folding step and relies on the final arrangement of those 14
         positions to encode each residue's amino-acid identity. The model is trained to
         stack unused placeholders onto the four backbone atoms in a predefined pattern
         for each amino acid; counting the stacked placeholders after diffusion then

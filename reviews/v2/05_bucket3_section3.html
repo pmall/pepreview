@@ -162,11 +162,11 @@ strong {
         largely different subsets of true positives with no universal threshold
         <span class="cite">[@pxdesign]</span>. This spread reflects both overfitting to common interface motifs in
         structural training sets and genuine biophysical differences between protein
-        surfaces. <strong>Recent campaigns try to limit memorization by testing on low-homology
-        targets, such as proteins below 30% sequence identity to bound PDB complexes
-        <span class="cite">[@boltzgen; @protenix_v2]</span>, or by rotating through multiple predictor weight sets
-        during optimization <span class="cite">[@bindcraft; @pxdesign; @rfoptimization]</span>. Even with these
-        safeguards, overfitting to recurring local interface geometries is rarely
+        surfaces. <strong>Recent campaigns try to check for target memorization by testing on
+        low-homology proteins below 30% sequence identity to bound PDB complexes
+        <span class="cite">[@boltzgen; @protenix_v2]</span>, or to limit overfitting to a single predictor by
+        rotating through multiple weight sets during optimization <span class="cite">[@bindcraft; @pxdesign]</span>.
+        Even with these safeguards, overfitting to recurring local interface geometries is rarely
         measured directly, making it hard to separate genuine generalization from motif
         memorization.</strong>
       </p>

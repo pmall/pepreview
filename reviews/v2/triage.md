@@ -80,16 +80,19 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
 - **#6 (Sec 1.3, `without iterative denoising`):** **Done** — removed the
   premature reference to denoising and *"In deterministic coordinate
   regression,"* from Paragraph 1, and explicitly defined *denoising* on first
-  use in Paragraph 2 (*"nudges them into a folded 3D structure over a fixed
+  use in Paragraph 2 (*"refines them into a folded 3D structure over a fixed
   number of iterative steps, a process known as denoising"*).
 - **#7 (Sec 1.3, `Invariant Point Attention (IPA)`):** **Done** — stated plainly
   that IPA predicts rotations and translations assembling each amino acid's
-  rigid triangular backbone frame into a folded structure in a single
-  deterministic pass.
+  rigid triangular backbone frame into a folded structure through deterministic
+  regression (avoiding "single pass" imprecision, consistent with Sec 2.3 and
+  Table 1).
 - **#8 (Sec 1.3, `its final 3D coordinates step by step`):** **Done** —
-  clarified as *"starts from a cloud of randomly positioned atoms and nudges
-  every atom into a folded 3D structure over a fixed number of denoising
-  steps"*.
+  clarified as refining a cloud of randomly positioned atoms over a fixed number
+  of iterative steps (denoising), with an explicit sentence explaining what is
+  optimized at each step (*"Trained to recover native structures from perturbed
+  coordinates, the network estimates cleaner atomic positions at each step and
+  nudges every atom toward them"*), followed by confidence-head selection.
 
 ### Section 2
 
@@ -99,19 +102,20 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
   and *"pre-trained structure predictor"* for Workflow 3), and lightly
   de-duplicated the openers of Sec 2.1–2.3.
 - **#11 (Sec 2.2, training on predicted structures distilled from
-  AF2/Boltz-1):** **Done** — tightened to *"high-confidence structures distilled
-  from AlphaFold2 and Boltz-1"* (verified against BoltzGen Appendix B.1
-  confidence filters: pLDDT/ipTM/iPDE thresholds), signaling quality filtering
-  and the standard ML distillation term without drifting off-topic.
+  AF2/Boltz-1):** **Done** — tightened to *"confidence-filtered structures
+  distilled from AlphaFold2 and Boltz-1"* (verified against BoltzGen Appendix
+  B.1: AFDB lDDT ≥ 0.5 and Boltz-1 ipTM/iPDE/PDE cutoffs), signaling quality
+  filtering and the standard ML distillation term without drifting off-topic.
 - **#12 (Sec 2.2, BoltzGen 14-atom backbone stacking):** **Done** — unified both
   RFdiffusion3 (Sec 2.1) and BoltzGen (Sec 2.2, split into its own paragraph)
   around *"14 placeholder positions"* (4 backbone + 10 side chain), framed the
   core divergence directly (RFdiffusion3 collapses unused placeholders onto
-  Cβ/Cα and delegates sequence assignment to inverse folding; BoltzGen uses no
-  inverse-folding step and is trained to stack unused placeholders onto the four
-  backbone atoms in a predefined pattern per amino acid so counting them after
-  diffusion recovers the sequence), closing with the plain-text threonine
-  example (3 on N, 4 on O, 3 side-chain positions).
+  Cβ/Cα and delegates sequence assignment to inverse folding; unified models
+  make inverse folding optional, and BoltzGen needs no inverse-folding step
+  because it is trained to stack unused placeholders onto the four backbone
+  atoms in a predefined pattern per amino acid so counting them after diffusion
+  recovers the sequence), closing with the plain-text threonine example (3 on N,
+  4 on O, 3 side-chain positions).
 - **#13 (Sec 2.2, BoltzGen refolding with Boltz-2):** **Done** — explained in
   three clear sentences: conditioning forces a binder to form at the interface,
   so Boltz-2 runs unconditioned structure prediction on the decoded sequence and
@@ -123,9 +127,10 @@ Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
 - **#14 (Sec 3.1, average precision):** **Done** — *"a ranking metric from 0 to
   1"* -> *"a ranking metric ranging from 0 to 1"*.
 - **#15 (Sec 3.1, overfitting to common interface motifs):** **Done** — added
-  two sentences noting current safeguards (low-homology target panels below 30%
-  sequence identity to bound PDB complexes in BoltzGen and Protenix-v2, and
-  rotating through multiple predictor weight sets in BindCraft, PXDesign-h, and
-  RFOptimization) alongside the gap Jerome flagged (overfitting to recurring
-  local interface geometries is rarely measured directly, leaving generalization
-  hard to separate from motif memorization).
+  two sentences noting current safeguards (checking for target memorization on
+  low-homology proteins below 30% sequence identity to bound PDB complexes in
+  BoltzGen and Protenix-v2, and limiting single-predictor overfitting by
+  rotating through multiple weight sets in BindCraft and PXDesign-h) alongside
+  the gap Jerome flagged (overfitting to recurring local interface geometries is
+  rarely measured directly, leaving generalization hard to separate from motif
+  memorization).
