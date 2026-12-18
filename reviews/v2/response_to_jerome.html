@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Response to V2 Review Remarks — Jerome Amaudrut (V3 Release)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --accent-primary: #0D7372;
+  --accent-soft:    #E6F2F2;
+  --border-subtle:  #D3DFDF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 52rem;
+  margin: 2.5rem auto;
+  padding: 2.75rem 3.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+header {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  margin: 0 0 0.4rem;
+}
+
+h1 {
+  font-size: 1.55rem;
+  line-height: 1.3;
+  color: var(--text-strong);
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.stat-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--accent-soft);
+  color: var(--text-strong);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+}
+
+h2 {
+  font-size: 1.15rem;
+  color: var(--text-strong);
+  margin: 2rem 0 0.9rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.35rem;
+}
+
+ul.remarks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ul.remarks li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #EEF3F3;
+}
+
+ul.remarks li:last-child {
+  border-bottom: none;
+}
+
+.remark-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.topic {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.body {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #F1F5F5;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+}
+
+@media print {
+  body { background: #FFFFFF; }
+  .page { margin: 0; border: none; padding: 0; max-width: none; }
+}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">V2 → V3 Revision Summary · Jerome Amaudrut Review</p>
+      <h1>Point-by-Point Response to V2 Review Remarks</h1>
+      <p class="subtitle">
+        Summary of all 21 comments (<code>#0</code>–<code>#20</code>) from
+        <code>AI-Driven Design of Protein-Based Binders_JA.docx</code> and how each
+        was addressed in V3 (<code>manuscript.docx</code> and published HTML).
+      </p>
+      <div class="stats">
+        <span class="stat-pill">21/21 remarks addressed</span>
+        <span class="stat-pill">5,579 main-text prose words</span>
+        <span class="stat-pill">158-word abstract</span>
+        <span class="stat-pill">50 references · 2 figures · 2 tables</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>Abstract &amp; Introduction</h2>
+      <ul class="remarks">
+        <li>
+          <div class="remark-head">
+            <span class="tag">#0</span>
+            <span class="topic">Abstract — remove argumentative hit-rate phrasing and lighten transitions</span>
+          </div>
+          <p class="body">
+            Removed the hit-rate pertinence argument and the <em>"Next … Finally"</em> cadence;
+            rewrote the second half of the Abstract in plain descriptive prose covering
+            confidence filters, wet-lab hit rates under varied protocols, static structure
+            limits, and the lack of blinded prospective wet-lab benchmarks. Kept the
+            Introduction roadmap paragraph intact.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#1</span>
+            <span class="topic">Introduction — "by many orders of magnitude"</span>
+          </div>
+          <p class="body">
+            Replaced <em>"from thousands or millions of library variants to tens of synthesized"</em>
+            with <em>"by many orders of magnitude, down to tens of synthesized"</em>.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Section 1 — Protein Folding and Co-folding Architectures</h2>
+      <ul class="remarks">
+        <li>
+          <div class="remark-head">
+            <span class="tag">#2</span>
+            <span class="topic">Section 1 intro — empty comment</span>
+          </div>
+          <p class="body">
+            Empty comment on the opening sentence; no change needed.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#3</span>
+            <span class="topic">Section 1.2 — Evoformer, Pairformer, and ESMFold's recurrent folding trunk</span>
+          </div>
+          <p class="body">
+            Clarified that all three are closely related forms building the same per-residue
+            and pairwise representations: Pairformer streamlines AlphaFold2's Evoformer by
+            reducing MSA processing inside the trunk, and ESMFold's folding trunk adapts
+            that layout directly to PLM outputs.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#4</span>
+            <span class="topic">Section 1.2 — define <code>distogram</code> inline</span>
+          </div>
+          <p class="body">
+            Added an explicit inline definition (<em>"a matrix that assigns each pair of residues
+            a probability distribution over discrete physical distance bins"</em>).
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#5</span>
+            <span class="topic">Section 1.3 — "three main formalisms" &amp; flow-matching framing</span>
+          </div>
+          <p class="body">
+            Dropped <em>"through three main formalisms"</em> so Stage 2 flows directly from IPA
+            to all-atom diffusion, and reframed flow matching as a distinct framework
+            currently explored alongside diffusion for 3D coordinate prediction (replacing
+            stochastic exploration with straighter ODE trajectories that cut sampling steps
+            sharply). Also aligned Section 1 terminology around coordinate <em>prediction</em> /
+            <em>the coordinate module</em> instead of <em>generation</em>.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#6</span>
+            <span class="topic">Section 1.3 — premature "without iterative denoising" jargon</span>
+          </div>
+          <p class="body">
+            Removed <em>"without iterative denoising"</em> and <em>"In deterministic coordinate
+            regression,"</em> from the IPA paragraph so denoising is introduced cleanly in the
+            all-atom diffusion paragraph instead.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#7</span>
+            <span class="topic">Section 1.3 — clarify what IPA does with rigid frames</span>
+          </div>
+          <p class="body">
+            Stated explicitly that IPA represents each amino acid as a rigid triangular
+            backbone frame and directly predicts the rotations and translations that assemble
+            those frames into a folded structure in a single deterministic pass.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#8</span>
+            <span class="topic">Section 1.3 — "final 3D coordinates step by step"</span>
+          </div>
+          <p class="body">
+            Clarified that the module starts from a cloud of randomly positioned atoms and
+            nudges them into a folded 3D structure over a fixed number of denoising steps.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Section 2 — Workflows for De Novo Binder Design</h2>
+      <ul class="remarks">
+        <li>
+          <div class="remark-head">
+            <span class="tag">#9 &amp; #10</span>
+            <span class="topic">Section 2 intro &amp; Section 2.1 opener — rushing through the three workflows</span>
+          </div>
+          <p class="body">
+            Expanded the single semicolon sentence into three distinct sentences drawn from
+            the subsection openers (using <em>"masked binder generation"</em> for Workflow 2 and
+            <em>"pre-trained structure predictor"</em> for Workflow 3), and lightly de-duplicated
+            the opening sentences of Sections 2.1–2.3.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#11</span>
+            <span class="topic">Section 2.2 — training on non-experimental structures ("IA sloch")</span>
+          </div>
+          <p class="body">
+            Clarified as <em>"high-confidence structures distilled from AlphaFold2 and Boltz-1"</em>
+            (verified against BoltzGen Appendix B.1 confidence thresholds: AFDB lDDT, Boltz-1
+            ipTM/iPDE/PDE filters), signaling both quality filtering and the standard
+            distillation concept without drifting off-topic.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#12</span>
+            <span class="topic">Section 2.2 — BoltzGen 14-atom backbone stacking ("Pas clair pour moi")</span>
+          </div>
+          <p class="body">
+            Unified both RFdiffusion3 (Section 2.1) and BoltzGen (Section 2.2, split into its
+            own paragraph) around a <strong>fixed set of 14 placeholder positions</strong>
+            (4 backbone + 10 side chain) to handle unknown sequences. Drew the core contrast
+            directly: RFdiffusion3 collapses unused placeholders onto Cβ/Cα and delegates
+            sequence assignment to inverse folding, whereas BoltzGen uses no inverse-folding
+            step and is trained to stack unused placeholders onto the four backbone atoms in
+            a predefined pattern per amino acid so counting them after diffusion recovers the
+            binder sequence directly, illustrated with a plain-text threonine example (3 on
+            N, 4 on O, leaving 3 side-chain positions).
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#13</span>
+            <span class="topic">Section 2.2 — BoltzGen refolding with Boltz-2 ("validation")</span>
+          </div>
+          <p class="body">
+            Clarified in three crisp sentences that BoltzGen's conditioning forces a binder
+            to form at the target interface, so the pipeline uses Boltz-2 to refold the
+            target and the decoded binder without conditioning; explicitly framed this step
+            as a computational self-consistency check (discarding candidates where Boltz-2
+            fails to reproduce BoltzGen's complex and supplying confidence scores for ranking
+            before experimental testing), not experimental validation.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Section 3 — Candidate Selection and Experimental Evidence</h2>
+      <ul class="remarks">
+        <li>
+          <div class="remark-head">
+            <span class="tag">#14</span>
+            <span class="topic">Section 3.1 — average precision</span>
+          </div>
+          <p class="body">
+            Changed <em>"a ranking metric from 0 to 1"</em> to <em>"a ranking metric ranging from 0 to 1"</em>.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#15</span>
+            <span class="topic">Section 3.1 — is interface-motif overfitting measured or treated?</span>
+          </div>
+          <p class="body">
+            Added two sentences explaining that recent campaigns try to limit memorization by
+            testing on low-homology targets (below 30% sequence identity to bound PDB
+            complexes in BoltzGen and Protenix-v2) or rotating through multiple predictor
+            weight sets during optimization (BindCraft, PXDesign-h, RFOptimization), while
+            explicitly noting that overfitting to recurring local interface geometries is
+            rarely measured directly, making it hard to separate genuine generalization from
+            motif memorization.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#19</span>
+            <span class="topic">Section 3.2 — move primary hit-rate reflection out of Conclusions</span>
+          </div>
+          <p class="body">
+            Folded the core point (<em>"recovering viable candidates suited for lead optimization
+            matters more than raising an average screening yield"</em>) into the closing paragraph
+            of Section 3.2 and summarized it concisely in Conclusions.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Section 4 &amp; Conclusions</h2>
+      <ul class="remarks">
+        <li>
+          <div class="remark-head">
+            <span class="tag">#16</span>
+            <span class="topic">Section 4.1 — AIntibody 2.9 pM hydrophobic hit</span>
+          </div>
+          <p class="body">
+            Kept the AIntibody example intact as a concrete illustration of why high affinity
+            alone does not produce a viable therapeutic candidate.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#17</span>
+            <span class="topic">Section 4.1 → new Section 4.5 — natural peptides &amp; 20<sup>L</sup> parallel</span>
+          </div>
+          <p class="body">
+            Removed the three misplaced natural-peptide sentences from Section 4.1 and
+            created a dedicated closing subsection (<strong>4.5 Complementary starting points
+            from natural peptides</strong>) developing the parallel between AI exploration of
+            20<sup>L</sup> sequence space and evolutionary selection in living cells,
+            grounded in verified Vinland data and developability caveats.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#18</span>
+            <span class="topic">Conclusions — missing concise synthesis</span>
+          </div>
+          <p class="body">
+            Revised Paragraph 1 of Conclusions to open with a crisp synthesis of the review's
+            main takeaways: rapid momentum and architectural trade-offs, variable hit rates
+            and imperfect filters, unsolved quantitative <em>K</em><sub>D</sub> prediction,
+            and the gap between promise and formal demonstration in accelerating drug
+            discovery.
+          </p>
+        </li>
+        <li>
+          <div class="remark-head">
+            <span class="tag">#20</span>
+            <span class="topic">Conclusions — perspectives, priorities, and natural-peptide role</span>
+          </div>
+          <p class="body">
+            Framed Paragraph 2 of Conclusions cleanly around priority technical fronts
+            (calibrated affinity prediction, conformational dynamics and drug-like properties
+            during design, open architectures and blinded multi-target benchmarks) alongside
+            complementary routes combining computational workflows with evolutionarily
+            selected natural peptides, keeping Conclusions completely citation-free.
+          </p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
