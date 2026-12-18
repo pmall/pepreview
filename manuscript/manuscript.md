@@ -147,13 +147,13 @@ RoseTTAFold3, Boltz, Chai-1, and Protenix \[@alphafold3; @rosettafold3; @boltz1;
 ESMFold2 [@esm2; @esmc]. All three build the same per-residue and pairwise
 representations; Pairformer streamlines the original Evoformer by reducing MSA
 processing inside the trunk, and ESMFold's folding trunk adapts that layout
-directly to language-model embeddings. From the pairwise map, the network
-predicts a distogram, a matrix that assigns each pair of residues a probability
+directly to PLM outputs. From the pairwise map, the network predicts a
+distogram, a matrix that assigns each pair of residues a probability
 distribution over discrete physical distance bins. Although the trunk typically
 recycles several times to refine its representations [@alphafold2], it runs once
 per complex [@boltz1], and every operation inside it is differentiable.
 Gradients from the distogram can therefore propagate straight back through the
-trunk without invoking coordinate generation, a property exploited by
+trunk without invoking the coordinate module, a property exploited by
 gradient-based sequence optimization in Section 2 [@boltzdesign1; @esmc].
 
 Extending this pipeline from folding a single chain to co-folding a multi-chain
@@ -186,7 +186,7 @@ Stochastic denoising draws a distribution of plausible structures over multiple
 random seeds and relies on an internal confidence head to pick a top prediction
 [@alphafold3]. This approach carries two main limitations. First, iterative
 denoising typically requires hundreds of steps per structure, and up to roughly
-1,000 in earlier diffusion generators [@frameflow], making sampling slow and
+1,000 in earlier diffusion models [@frameflow], making sampling slow and
 backpropagating coordinate gradients through the full denoising chain
 computationally impractical [@boltzdesign1]. Second, moving individual atoms
 without rigid residue templates introduces physical-validity errors, including
@@ -196,15 +196,16 @@ either at inference time through explicit steering potentials during denoising,
 as in Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
 directly, as in RoseTTAFold3 [@rosettafold3].
 
-Flow matching has recently emerged to ease diffusion's sampling cost by
-recasting coordinate generation as an ordinary differential equation (ODE) that
-follows straighter trajectories from random noise to the folded structure in far
-fewer steps. Introduced on protein monomers by FrameFlow [@frameflow], this
-formalism has been extended to target-conditioned protein binders and D-peptides
-in models such as PPIFlow, OriginFlow, and D-Flow \[@ppiflow; @originflow;
-@dflow\]. Reducing coordinate generation to a handful of deterministic ODE steps
-can also make backpropagating coordinate gradients through all-atom structures
-tractable again [@pxdesign].
+Alongside diffusion, flow matching provides a distinct framework currently
+explored for 3D coordinate prediction, formulating the transition from random
+positions to a folded structure as a deterministic ordinary differential
+equation (ODE). It replaces stochastic exploration with straighter trajectories
+that cut the number of sampling steps sharply. Introduced on protein monomers by
+FrameFlow [@frameflow], this formalism has been extended to target-conditioned
+protein binders and D-peptides in models such as PPIFlow, OriginFlow, and D-Flow
+[@ppiflow; @originflow; @dflow]. Reducing coordinate prediction to a handful of
+ODE steps also makes backpropagating coordinate gradients through all-atom
+structures tractable again [@pxdesign].
 
 ### Notable alternatives outside the two-stage pipeline
 

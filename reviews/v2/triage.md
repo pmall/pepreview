@@ -72,7 +72,9 @@ Status: **Pending**.
   probability distribution over discrete physical distance bins"*).
 - **#5 (Sec 1.3, `three main formalisms`):** **Done** — dropped *"through three
   main formalisms"* so Section 1.3 flows logically from IPA to all-atom
-  diffusion to flow matching without hand-holding.
+  diffusion to flow matching without hand-holding, and added a bridging opener
+  to the flow-matching paragraph (*"Alongside diffusion, flow matching provides
+  a distinct framework currently explored for coordinate prediction..."*).
 - **#6 (Sec 1.3, `without iterative denoising`):** **Done** — removed the
   premature reference to denoising and *"In deterministic coordinate
   regression,"* from Paragraph 1.

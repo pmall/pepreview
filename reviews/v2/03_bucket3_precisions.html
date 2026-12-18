@@ -70,19 +70,29 @@ h1 {
 }
 
 h2 {
-  font-size: 1.18rem;
+  font-size: 1.28rem;
   color: var(--text-strong);
-  margin: 2.25rem 0 0.85rem;
+  margin: 2.25rem 0 0.9rem;
   font-weight: 600;
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 0.3rem;
+  padding-bottom: 0.35rem;
 }
 
-.context-note {
-  font-size: 0.88rem;
+h3 {
+  font-size: 1.08rem;
+  color: var(--text-strong);
+  margin: 1.85rem 0 0.65rem;
+  font-weight: 600;
+}
+
+.fig-caption {
+  font-size: 0.92rem;
   color: var(--text-secondary);
-  font-style: italic;
-  margin: 0 0 1rem;
+  background: #F8FAFA;
+  border-left: 3px solid var(--accent-primary);
+  padding: 0.75rem 1rem;
+  margin: 1.25rem 0 1.5rem;
+  border-radius: 0 4px 4px 0;
 }
 
 p {
@@ -104,12 +114,80 @@ strong {
   <main class="page">
     <header>
       <p class="eyebrow">V2 Review · Bucket 3 · Precision Points (Live Tracker)</p>
-      <h1>Sections 1–3 Precision Edits</h1>
-      <p class="legend">Updated live from <code>manuscript/manuscript.md</code> as each Bucket 3 comment is decided. Only changes relative to the V2 draft are shown in <strong>bold</strong>.</p>
+      <h1>Section 1 Full Read-Through (#3–#8 + Flow-Matching Linker)</h1>
+      <p class="legend">Synced live from <code>manuscript/manuscript.md</code>. All changes relative to the V2 baseline are shown in <strong>bold</strong>.</p>
     </header>
 
     <section>
-      <h2>Section 1.2 — Stage 1: reasoning trunks, distograms, and co-folding (#3, #4)</h2>
+      <h2>1. Protein Folding and Co-folding Architectures</h2>
+      <p>
+        Most contemporary protein folding models predict a three-dimensional structure
+        from an amino-acid sequence through a two-stage architecture (Fig 1). Given
+        evolutionary context for the input sequence, a reasoning trunk infers which
+        residues sit close together in space, and a coordinate module translates those
+        geometric relationships into explicit atomic positions. Extending the same
+        architecture to multiple interacting chains yields biomolecular co-folding,
+        providing the foundation for the binder-design workflows described in Section 2.
+      </p>
+      <p class="fig-caption">
+        <strong>Fig 1. Two-stage folding architecture.</strong> Left: evolutionary context enters the
+        folding trunk either as a query multiple sequence alignment (MSA), where
+        correlated mutations among aligned homologs mark proximal positions, or as
+        contextual self-attention embeddings computed from a single sequence by a
+        protein language model (PLM). Center: Stage 1 builds a 1D per-residue strip and
+        a 2D residue-pair contact grid, reading out a binned distance probability
+        distribution (distogram) for each pair. Right: Stage 2 converts those
+        representations into 3D coordinates via deterministic placement of rigid
+        triangular backbone frames using Invariant Point Attention (IPA) or multi-step
+        denoising of an individual atom cloud (all-atom diffusion).
+      </p>
+
+      <h3>Evolutionary inputs: multiple sequence alignments and protein language models</h3>
+      <p>
+        Protein folding models draw on a foundational principle of structural biology:
+        residues in physical contact inside a folded protein experience coupled
+        selective pressure, leaving correlated mutation patterns among homologous
+        sequences <span class="cite">[@alphafold2]</span>. Contemporary architectures supply this evolutionary
+        context to the folding trunk in two main forms, either observed directly from
+        sequence databases or learned into the parameters of a pre-trained network.
+      </p>
+      <p>
+        The classical approach searches large sequence databases at inference time to
+        assemble an MSA of natural homologs, a strategy used by AlphaFold2, AlphaFold3,
+        RoseTTAFold3, Boltz, and Protenix <span class="cite">[@alphafold2; @alphafold3; @rosettafold3;
+        @boltz1; @protenix_v1]</span>. An MSA provides empirical residue frequencies and
+        coevolutionary couplings directly from observed sequences, delivering high
+        accuracy for well-sampled natural protein families. Its limits appear when
+        natural homologs are scarce: both AlphaFold2 and AlphaFold3 show degraded
+        accuracy on shallow alignments <span class="cite">[@alphafold2; @alphafold3]</span> and single-sequence
+        inputs <span class="cite">[@esm2]</span>.
+      </p>
+      <p>
+        The alternative replaces database search with a PLM, a transformer network
+        pre-trained on billions of natural sequences to predict masked amino acids from
+        their surrounding sequence context. Learning to reconstruct masked residues
+        forces the network to internalize evolutionary constraints and implicit
+        structural statistics into its weights. Given only the query sequence, a PLM
+        outputs contextual per-residue representations that serve as a learned
+        substitute for an alignment. The first generation of this approach, ESMFold
+        built on the ESM-2 language model, showed that folding without MSAs is feasible,
+        though it lagged MSA-based AlphaFold2 in accuracy <span class="cite">[@esm2]</span>. Scaling the language
+        model to ESMC, trained on roughly 2.8 billion sequences, largely closed that
+        gap: the resulting ESMFold2 matches MSA-enabled AlphaFold3 on antibody–antigen
+        complexes purely from single sequences, a parity corroborated by independent
+        AtlasFold benchmarks <span class="cite">[@esmc; @atlasfold]</span>.
+      </p>
+      <p>
+        Hybrid architectures combine observed and learned evolutionary inputs within one
+        model. Chai-1 pairs an MSA track with a PLM track that can run independently or
+        jointly, preserving its accuracy on antibody–protein interfaces even in
+        single-sequence mode where paired cross-chain coevolution is weak <span class="cite">[@chai1]</span>.
+        ESMFold2 similarly retains an optional MSA encoder alongside its PLM encoder
+        <span class="cite">[@esmc]</span>, showing that database alignments and learned priors can complement one
+        another depending on sequence depth.
+      </p>
+
+      <h3>Stage 1: reasoning trunks, distograms, and co-folding</h3>
       <p>
         Stage 1 analyzes the input sequence together with its evolutionary context to
         build two internal descriptions needed for folding: a per-residue profile
@@ -122,19 +200,24 @@ strong {
         ESMFold2 <span class="cite">[@esm2; @esmc]</span>. <strong>All three build the same per-residue and pairwise
         representations; Pairformer streamlines the original Evoformer by reducing MSA
         processing inside the trunk, and ESMFold's folding trunk adapts that layout
-        directly to language-model embeddings.</strong> From the pairwise map, the network
+        directly to PLM outputs.</strong> From the pairwise map, the network
         <strong>predicts</strong> a distogram, <strong>a matrix that assigns each pair of residues a probability
         distribution over discrete physical distance bins.</strong> Although the trunk typically
         recycles several times to refine its representations <span class="cite">[@alphafold2]</span>, it runs once
         per complex <span class="cite">[@boltz1]</span>, and every operation inside it is differentiable. Gradients
         from the distogram can therefore propagate straight back through the trunk
-        without invoking coordinate generation, a property exploited by gradient-based
+        without invoking <strong>the coordinate module</strong>, a property exploited by gradient-based
         sequence optimization in Section 2 <span class="cite">[@boltzdesign1; @esmc]</span>.
       </p>
-    </section>
+      <p>
+        Extending this pipeline from folding a single chain to co-folding a multi-chain
+        protein complex requires no architectural change to the trunk. Supplying
+        multiple interacting chains fills the same pairwise map with both intrachain and
+        interchain residue pairs, allowing the network to infer binding interfaces
+        alongside individual folds <span class="cite">[@alphafold3]</span>.
+      </p>
 
-    <section>
-      <h2>Section 1.3 — Stage 2: constructing 3D coordinates (#5, #6, #7, #8)</h2>
+      <h3>Stage 2: constructing 3D coordinates</h3>
       <p>
         Stage 2 translates the trunk's per-residue and pairwise representations into 3D
         coordinates. <strong>AlphaFold2 introduced this step through its Invariant Point
@@ -157,7 +240,45 @@ strong {
         into <strong>a folded 3D structure over a fixed number of denoising steps</strong>
         <span class="cite">[@alphafold3]</span>. Stochastic denoising draws a distribution of plausible structures
         over multiple random seeds and relies on an internal confidence head to pick a
-        top prediction <span class="cite">[@alphafold3]</span>.
+        top prediction <span class="cite">[@alphafold3]</span>. This approach carries two main limitations. First,
+        iterative denoising typically requires hundreds of steps per structure, and up
+        to roughly 1,000 in earlier diffusion <strong>models</strong> <span class="cite">[@frameflow]</span>, making sampling
+        slow and backpropagating coordinate gradients through the full denoising chain
+        computationally impractical <span class="cite">[@boltzdesign1]</span>. Second, moving individual atoms
+        without rigid residue templates introduces physical-validity errors, including
+        steric clashes and ligand chirality violations (4.4% in AlphaFold3's PoseBusters
+        evaluation) <span class="cite">[@posebusters; @alphafold3]</span>. Current models address stereochemistry
+        either at inference time through explicit steering potentials during denoising,
+        as in Boltz-1x <span class="cite">[@boltz1]</span>, or during training by encoding stereochemical geometry
+        directly, as in RoseTTAFold3 <span class="cite">[@rosettafold3]</span>.
+      </p>
+      <p>
+        <strong>Alongside diffusion, flow matching provides a distinct framework currently
+        explored for 3D coordinate prediction, formulating the transition from random
+        positions to a folded structure as a deterministic</strong> ordinary differential
+        equation (ODE)<strong>. It replaces stochastic exploration with straighter
+        trajectories that cut the number of sampling steps sharply.</strong> Introduced on protein monomers by FrameFlow <span class="cite">[@frameflow]</span>,
+        this formalism has been extended to target-conditioned protein binders and
+        D-peptides in models such as PPIFlow, OriginFlow, and D-Flow
+        <span class="cite">[@ppiflow; @originflow; @dflow]</span>. Reducing coordinate <strong>prediction</strong> to a
+        handful of ODE steps <strong>also makes</strong> backpropagating coordinate gradients through
+        all-atom structures tractable again <span class="cite">[@pxdesign]</span>.
+      </p>
+
+      <h3>Notable alternatives outside the two-stage pipeline</h3>
+      <p>
+        Not every folding architecture separates pairwise reasoning from coordinate
+        construction. Early RoseTTAFold and RoseTTAFold2 maintained three parallel
+        tracks (1D sequence, 2D pairwise distance, and 3D coordinates) that exchanged
+        information throughout the network, allowing spatial motifs or target geometry
+        to be supplied directly as input coordinates <span class="cite">[@rosettafold; @rosettafold2]</span>. ESM3
+        departs even further from the folding-trunk layout, encoding sequence,
+        structure, and function as discrete tokens inside one multimodal masked language
+        model so any modality can be prompted or generated jointly <span class="cite">[@esm3]</span>. In practice,
+        neither lineage stayed outside the two-stage paradigm for high-accuracy
+        structure prediction: both groups converged back on a dedicated reasoning trunk
+        paired with all-atom diffusion in RoseTTAFold3 and ESMFold2 <span class="cite">[@rosettafold3;
+        @esmc]</span>.
       </p>
     </section>
   </main>
