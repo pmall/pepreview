@@ -89,17 +89,30 @@ Status: **Pending**.
 
 ### Section 2
 
-- **#9 & #10 (Sec 2 intro & Sec 2.1):** Expand the one-sentence overview of the
-  three workflows slightly using the subsection openers.
+- **#9 & #10 (Sec 2 intro & Sec 2.1):** **Done** — expanded the one-sentence
+  overview into three crisp sentences drawn from the subsection openers (using
+  *"masked binder generation"* consistently across Sec 2, Fig 2, and Table 1,
+  and *"pre-trained structure predictor"* for Workflow 3), and lightly
+  de-duplicated the openers of Sec 2.1–2.3.
 - **#11 (Sec 2.2, training on predicted structures distilled from
-  AF2/Boltz-1):** Jerome questions training on non-experimental data (*"IA
-  sloch"*); decide whether to briefly explain self-distillation +
-  error-propagation caveat or omit.
-- **#12 (Sec 2.2, BoltzGen 14-atom backbone stacking):** *"Pas clair pour moi."*
-  Decide whether to simplify conceptually or rewrite more intuitively.
-- **#13 (Sec 2.2, BoltzGen refolding with Boltz-2):** Clarify the
-  self-consistency logic (conditioned generation vs. unconditional refolding of
-  the decoded sequence) and its distinction from experimental validation.
+  AF2/Boltz-1):** **Done** — tightened to *"high-confidence structures distilled
+  from AlphaFold2 and Boltz-1"* (verified against BoltzGen Appendix B.1
+  confidence filters: pLDDT/ipTM/iPDE thresholds), signaling quality filtering
+  and the standard ML distillation term without drifting off-topic.
+- **#12 (Sec 2.2, BoltzGen 14-atom backbone stacking):** **Done** — unified both
+  RFdiffusion3 (Sec 2.1) and BoltzGen (Sec 2.2, split into its own paragraph)
+  around *"14 placeholder positions"* (4 backbone + 10 side chain), framed the
+  core divergence directly (RFdiffusion3 collapses unused placeholders onto
+  Cβ/Cα and delegates sequence assignment to inverse folding; BoltzGen uses no
+  inverse-folding step and is trained to stack unused placeholders onto the four
+  backbone atoms in a predefined pattern per amino acid so counting them after
+  diffusion recovers the sequence), closing with the plain-text threonine
+  example (3 on N, 4 on O, 3 side-chain positions).
+- **#13 (Sec 2.2, BoltzGen refolding with Boltz-2):** **Done** — explained in
+  three clear sentences: conditioning forces a binder to form at the interface,
+  so Boltz-2 runs unconditioned structure prediction on the decoded sequence and
+  target strictly as a computational self-consistency check and ranking filter
+  before experimental testing.
 
 ### Section 3
 

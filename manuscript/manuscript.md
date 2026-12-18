@@ -228,11 +228,15 @@ De novo binder design builds on folding architectures to generate an unknown
 partner chain for a chosen target protein. Practical pipelines address this
 through three distinct workflows that differ in how tightly they rely on
 co-folding models and whether they start from 3D geometry or from sequence (Fig
-2). Decoupled pipelines diffuse a binder structure against a fixed target before
-assigning a sequence; unified all-atom models train a full co-folder on masked
-binders; and gradient-based workflows keep a structure predictor frozen and
-optimize a binder sequence by backpropagation. Table 1 summarizes representative
-open and commercial systems from all three workflows.
+2). The first workflow splits design into two sequential tasks, generating a 3D
+binder shape against a fixed target structure before finding an amino-acid
+sequence that folds into that shape. The second removes the separate
+sequence-assignment step by training a full all-atom co-folding model on both
+structure prediction and masked binder generation, producing binder geometry and
+sequence jointly. The third trains no generative model at all, freezing a
+pre-trained structure predictor and using gradient descent to optimize a binder
+sequence directly against the target. Table 1 summarizes representative open and
+commercial systems from all three workflows.
 
 ![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
 
@@ -241,33 +245,34 @@ binder of length *L* from its starting input (left) through a target-conditioned
 workflow (center) to filtering and wet-lab assays (right). Row 1 diffuses binder
 coordinates against a fixed 3D target and assigns a sequence afterward by
 inverse folding. Row 2 trains a full all-atom co-folder on both structure
-prediction and masked binder design so target and binder coordinates are
+prediction and masked binder generation so target and binder coordinates are
 denoised together and the sequence is decoded from the generated geometry. Row 3
 optimizes a continuous *L* × 20 sequence probability matrix through a frozen
 folding model via backpropagation and temperature annealing.
 
 ### Structure generation with inverse folding
 
-The first workflow splits binder design into two sequential tasks: generate a 3D
-binder shape against a fixed target structure, then find an amino-acid sequence
-that folds into that shape. RFdiffusion established this approach by fine-tuning
-early three-track RoseTTAFold into a denoising network [@rfdiffusion]. Using
-RoseTTAFold's 3D track to hold the target coordinates fixed, the model
-iteratively denoises *L* random rigid backbone frames into a folded binder
-scaffold on the target surface [@rfdiffusion]. Since every amino acid shares the
-same rigid backbone triangle, diffusion requires no sequence in advance,
-yielding a clean canonical backbone with no side chains and no amino-acid
-identities.
+Decoupled pipelines generate a 3D binder scaffold against a fixed target
+conformation before assigning a sequence. RFdiffusion established this approach
+by fine-tuning early three-track RoseTTAFold into a denoising network
+[@rfdiffusion]. Using RoseTTAFold's 3D track to hold the target coordinates
+fixed, the model iteratively denoises *L* random rigid backbone frames into a
+folded binder scaffold on the target surface [@rfdiffusion]. Since every amino
+acid shares the same rigid backbone triangle, diffusion requires no sequence in
+advance, yielding a clean canonical backbone with no side chains and no
+amino-acid identities.
 
 RFdiffusion3 replaces rigid backbone frames with a standalone all-atom diffusion
-module similar to AlphaFold3's coordinate generator, modeling side chains
-alongside ligands and nucleic acids at atomic resolution against the fixed
-target [@rfdiffusion3]. Working with individual atoms before the sequence is
-known raises a variable-size problem, since canonical amino acids carry anywhere
-from zero side-chain heavy atoms in glycine to ten in tryptophan. RFdiffusion3
-solves this by giving every unknown residue 14 heavy atoms: four backbone atoms
-plus ten side-chain slots matching tryptophan. During denoising, smaller amino
-acids collapse their unused virtual atoms onto the Cβ position [@rfdiffusion3].
+module similar to AlphaFold3's coordinate module, modeling side chains alongside
+ligands and nucleic acids at atomic resolution against the fixed target
+[@rfdiffusion3]. Diffusing individual atomic coordinates without a known
+sequence raises a variable-size problem, since canonical amino acids contain
+between four heavy atoms in glycine and fourteen in tryptophan. RFdiffusion3
+solves this by assigning every unknown residue a fixed set of 14 placeholder
+positions: four for the backbone and ten for the side chain. During coordinate
+positioning, smaller amino acids simply collapse their unused placeholders onto
+the Cβ atom (or Cα for glycine), leaving the final sequence to be assigned
+afterward by inverse folding [@rfdiffusion3].
 
 Once diffusion produces a 3D binder geometry, assigning an amino-acid sequence
 becomes an inverse-folding problem: the reverse of structure prediction, where a
@@ -292,21 +297,25 @@ a designed sequence will fold accurately [@proteinmpnn].
 
 ### Unified prediction-and-design all-atom models
 
-A second diffusion workflow removes the inverse-folding step by training a full
-all-atom co-folding architecture on both standard structure prediction and
-masked binder design. BoltzGen implements this approach on Boltz-2's Pairformer
-trunk and all-atom diffusion module, training jointly on experimental Protein
-Data Bank (PDB) complexes and predicted structures distilled from AlphaFold2 and
-Boltz-1 [@boltzgen]. During training, the model alternates between standard
-co-folding when all sequences are supplied and binder design when a partner
-chain or interface is masked. Diffusing masked residues at atomic resolution
-raises the same variable-size problem encountered in RFdiffusion3, and BoltzGen
-adopts that 14-atom representation per unknown residue. Instead of collapsing
-all unused virtual atoms onto Cβ and relying on inverse folding afterward,
-BoltzGen trains the denoiser to stack specific counts of unused atoms onto the
-four backbone atoms in a unique pattern for each amino acid [@boltzgen].
-Counting and discarding those stacked atoms after denoising recovers the
-amino-acid sequence from the generated 3D coordinates [@boltzgen].
+Unified all-atom models remove the inverse-folding step by combining standard
+structure prediction and masked binder generation inside a single co-folding
+architecture. BoltzGen implements this approach on Boltz-2's Pairformer trunk
+and all-atom diffusion module, training jointly on experimental Protein Data
+Bank (PDB) complexes and high-confidence structures distilled from AlphaFold2
+and Boltz-1 [@boltzgen]. During training, the model alternates between
+co-folding when all sequences are supplied and binder generation when a partner
+chain or interface is masked.
+
+Diffusing all-atom coordinates for a binder with no known sequence poses the
+same variable-size problem as in RFdiffusion3, and BoltzGen adopts the same 14
+placeholder positions per unknown residue [@boltzgen]. Unlike RFdiffusion3,
+BoltzGen uses no inverse-folding step and relies on the final arrangement of
+those 14 positions to encode each residue's amino-acid identity. The model is
+trained to stack unused placeholders onto the four backbone atoms in a
+predefined pattern for each amino acid; counting the stacked placeholders after
+diffusion then recovers the binder sequence directly [@boltzgen]. For example,
+three placeholders on the backbone nitrogen and four on the oxygen identify
+threonine, leaving three positions for its side chain [@boltzgen].
 
 The full co-folding architecture also changes how the target enters generation.
 BoltzGen denoises atomic coordinates for the target and binder simultaneously,
@@ -317,11 +326,14 @@ is available, or leave flexible loops, intrinsically disordered regions, and
 uncharacterized sequence-only targets free to fold alongside the emerging binder
 [@boltzgen].
 
-Although BoltzGen matches Boltz-2 on standard folding benchmarks, denoising a
-complex to satisfy a design specification does not confirm that the decoded
-sequence will fold back into the same bound shape unprompted. In practice, the
-pipeline still refolds candidates with Boltz-2 to measure structural
-self-consistency and compute confidence scores for ranking [@boltzgen]. Joint
+Although BoltzGen matches Boltz-2 on standard folding benchmarks, its
+conditioning forces a binder to form at the target interface, so the decoded
+sequence will not necessarily fold back into that complex when predicted freely.
+To test whether the sequence actually supports the generated geometry, the
+pipeline uses Boltz-2 to refold the target and the decoded binder without
+conditioning [@boltzgen]. This computational self-consistency check discards
+candidates where Boltz-2 fails to reproduce BoltzGen's complex and supplies
+confidence scores to rank designs before experimental testing [@boltzgen]. Joint
 diffusion on structural databases also exposes memorization of heavily
 represented folds; at binder lengths of 73 to 76 residues, BoltzGen's sampled
 diversity collapses onto ubiquitin, reflecting more than 900 ubiquitin entries
@@ -329,17 +341,17 @@ in the PDB [@boltzgen].
 
 ### Gradient-based sequence optimization
 
-The third workflow trains no generative model at all. It freezes a pre-trained
-co-folder's weights and uses gradient descent to optimize the unknown binder
-sequence directly. Each position of the binder is represented as a probability
-distribution over all 20 amino acids, forming a continuous *L* × 20 matrix. On
-every optimization cycle, the model predicts a complex from this probability
-matrix and the target, computes a design loss rewarding confident folding and
-tight interchain contacts, and backpropagates the loss gradients to update the
-residue probabilities. The target can be folded from sequence alone, as in
-BoltzDesign1 [@boltzdesign1], or supplied as a structural template, as in
-BindCraft [@bindcraft], and in both cases its backbone and side chains can adapt
-to the emerging binder.
+Gradient-based workflows keep a pre-trained structure predictor's weights frozen
+and optimize the unknown binder sequence directly by backpropagation. Each
+position of the binder is represented as a probability distribution over all 20
+amino acids, forming a continuous *L* × 20 matrix. On every optimization cycle,
+the model predicts a complex from this probability matrix and the target,
+computes a design loss rewarding confident folding and tight interchain
+contacts, and backpropagates the loss gradients to update the residue
+probabilities. The target can be folded from sequence alone, as in BoltzDesign1
+[@boltzdesign1], or supplied as a structural template, as in BindCraft
+[@bindcraft], and in both cases its backbone and side chains can adapt to the
+emerging binder.
 
 Turning that continuous matrix back into a binder sequence requires choosing one
 amino acid at each position, typically by selecting the residue with the highest
@@ -394,7 +406,7 @@ amino-acid preferences from ESM-2 in mBER [@mber].
 | PPIFlow [@ppiflow]                                                                 | Structure-conditioned flow network                                                  | ODE flow matching                                       | ODE flow-matching generation, inverse folding                                                              | Protein–protein binders                                              | Published architecture                         |
 | PXDesign-d / PXDesign-h [@pxdesign]                                                | MSA (Protenix Pairformer)                                                           | DiT Cartesian diffusion (d) / 2-step ODE (h)            | Structure diffusion + inverse folding (d) or gradient optimization (h)                                     | Minibinders                                                          | Open Protenix platform                         |
 | Protenix-v2 [@protenix_v1; @protenix_v2]                                           | MSA (Pairformer)                                                                    | All-atom diffusion                                      | All-atom diffusion generation, confidence ranking                                                          | Minibinders, VHHs, Fv, mAbs                                          | Open Protenix platform                         |
-| BoltzGen [@boltzgen]                                                               | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Unified prediction and masked binder design; Boltz-2 refolding filter                                      | Minibinders, peptides, VHHs (full antibodies not evaluated)          | Open weights, training code, and data (MIT)    |
+| BoltzGen [@boltzgen]                                                               | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Unified prediction and masked binder generation; Boltz-2 refolding filter                                  | Minibinders, peptides, VHHs (full antibodies not evaluated)          | Open weights, training code, and data (MIT)    |
 | BoltzProt-1 [@boltzprot1]                                                          | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Refined BoltzGen generator ranked by BoltzPPI binding classifier                                           | VHHs, protein binders                                                | API and web platform only (no code or weights) |
 | BindCraft / AfCycDesign [@bindcraft; @afcycdesign]                                 | Target structure template, single-sequence binder (AlphaFold2 / AlphaFold-Multimer) | Deterministic IPA regression                            | Full-network backpropagation (BindCraft adds ProteinMPNN surface redesign; AfCycDesign adds cyclic offset) | Minibinders (BindCraft); macrocycles (AfCycDesign)                   | Open code (ColabDesign / AlphaFold2 weights)   |
 | BoltzDesign1 / RFOptimization [@boltzdesign1; @rfoptimization]                     | MSA (Boltz-1 or RoseTTAFold3 Pairformer)                                            | Diffusion bypassed (distogram and confidence gradients) | Distogram gradient optimization (BoltzDesign1) or discrete mutation search (RFOptimization)                | Minibinders, cyclic peptides, ligand binders (in silico)             | Open code on MIT/BSD predictor weights         |
