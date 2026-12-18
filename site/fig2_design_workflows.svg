@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 454" width="1000" height="454" role="img" aria-labelledby="fig2-title fig2-desc">
   <title id="fig2-title">Three Binder-Design Workflows</title>
-  <desc id="fig2-desc">Three horizontal binder-design workflows aligned on a three-column grid: binder initialization (3D noise, masked binder, or L by 20 continuous sequence matrix), full-width design workflow (structure generation with inverse folding against a fixed target, unified prediction-and-design all-atom diffusion, or gradient-based sequence optimization through a frozen folding model), converging on 3D binder plus sequence, candidate filtering, and wet-lab assays.</desc>
+  <desc id="fig2-desc">Three horizontal binder-design workflows aligned on a three-column grid: binder initialization (random 3D coordinates, masked binder, or L by 20 continuous sequence matrix), full-width design workflow (structure generation with inverse folding against a fixed target, unified prediction-and-design all-atom diffusion, or gradient-based sequence optimization through a frozen folding model), converging on 3D binder plus sequence, candidate filtering, and wet-lab assays.</desc>
 
   <defs>
     <style>
@@ -44,7 +44,7 @@
     <circle cx="34" cy="41" r="2.6" fill="#0D7372" opacity="0.85"/>
     <circle cx="26" cy="46" r="2.2" fill="#4D6A74" opacity="0.65"/>
   </g>
-  <text x="94" y="96" font-size="13" font-weight="600" fill="#17323A">3D Noise</text>
+  <text x="94" y="96" font-size="13" font-weight="600" fill="#17323A">Random 3D</text>
   <text x="94" y="114" font-size="11" fill="#4D6A74">Frames or atoms</text>
   <text x="94" y="130" font-size="10.5" fill="#4D6A74">No sequence</text>
 
@@ -56,7 +56,7 @@
   <rect x="224" y="62" width="5" height="86" rx="2" fill="#0D7372"/>
   <text x="298" y="95" font-size="13.5" font-weight="600" fill="#17323A" text-anchor="middle">Structure</text>
   <text x="298" y="112" font-size="13.5" font-weight="600" fill="#17323A" text-anchor="middle">Generator</text>
-  <text x="298" y="132" font-size="10.5" fill="#4D6A74" text-anchor="middle">Denoise on fixed target</text>
+  <text x="298" y="132" font-size="10.5" fill="#4D6A74" text-anchor="middle">Diffuse on fixed target</text>
 
   <line x1="368" y1="105" x2="390" y2="105" stroke="#17323A" stroke-width="2" marker-end="url(#arr-fwd)"/>
 
@@ -127,7 +127,7 @@
   <rect x="224" y="186" width="532" height="86" rx="6" fill="#FFFFFF" stroke="#0D7372" stroke-width="1.6"/>
   <rect x="224" y="186" width="5" height="86" rx="2" fill="#0D7372"/>
   <text x="493" y="220" font-size="15.5" font-weight="600" fill="#17323A" text-anchor="middle">Unified All-Atom Co-folder</text>
-  <text x="493" y="242" font-size="11.5" fill="#4D6A74" text-anchor="middle">Denoises target and binder atoms together; decodes sequence from geometry</text>
+  <text x="493" y="242" font-size="11.5" fill="#4D6A74" text-anchor="middle">Diffuses target and binder atoms together; decodes sequence from geometry</text>
 
   <line x1="756" y1="229" x2="774" y2="229" stroke="#17323A" stroke-width="2"/>
 

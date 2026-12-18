@@ -91,7 +91,7 @@ a 2D residue-pair contact grid, reading out a binned distance probability
 distribution (distogram) for each pair. Right: Stage 2 converts those
 representations into 3D coordinates via deterministic placement of rigid
 triangular backbone frames using Invariant Point Attention (IPA) or multi-step
-denoising of an individual atom cloud (all-atom diffusion).
+refinement of an individual atom cloud (all-atom diffusion).
 
 ### Evolutionary inputs: multiple sequence alignments and protein language models
 
@@ -246,7 +246,7 @@ workflow (center) to filtering and wet-lab assays (right). Row 1 diffuses binder
 coordinates against a fixed 3D target and assigns a sequence afterward by
 inverse folding. Row 2 trains a full all-atom co-folder on both structure
 prediction and masked binder generation so target and binder coordinates are
-denoised together and the sequence is decoded from the generated geometry. Row 3
+diffused together and the sequence is decoded from the generated geometry. Row 3
 optimizes a continuous *L* × 20 sequence probability matrix through a frozen
 folding model via backpropagation and temperature annealing.
 
