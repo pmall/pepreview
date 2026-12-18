@@ -457,22 +457,28 @@ Second, confidence filters enrich active pools on unseen de novo designs
 target to target. Overath et al. quantified this spread by re-scoring 3,766
 experimentally tested designs against 15 targets from six campaigns through a
 uniform pipeline [@overath_meta]. They evaluated each filter using average
-precision, a ranking metric from 0 to 1 that summarizes precision over all score
-cutoffs and reaches 1.0 only when every true binder outranks every nonbinder
-[@overath_meta]. Among individual metrics, AlphaFold3's minimum ipSAE variant
-performed best overall with a median average precision of 0.54, yet per-target
-values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to 1.0 on LTK
-[@overath_meta]. Both extremes occurred on targets with only two or three true
-binders, where moving a single molecule shifts the score dramatically;
-heterogeneous source assays, inconsistent binding definitions, and prior
-AlphaFold2 filtering also contributed to the spread [@overath_meta]. Consistent
-with this target dependence, many experimental nonbinders in the Germinal
-antibody campaign cleared the same ipSAE cutoff as validated binders
+precision, a ranking metric ranging from 0 to 1 that summarizes precision over
+all score cutoffs and reaches 1.0 only when every true binder outranks every
+nonbinder [@overath_meta]. Among individual metrics, AlphaFold3's minimum ipSAE
+variant performed best overall with a median average precision of 0.54, yet
+per-target values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to
+1.0 on LTK [@overath_meta]. Both extremes occurred on targets with only two or
+three true binders, where moving a single molecule shifts the score
+dramatically; heterogeneous source assays, inconsistent binding definitions, and
+prior AlphaFold2 filtering also contributed to the spread [@overath_meta].
+Consistent with this target dependence, many experimental nonbinders in the
+Germinal antibody campaign cleared the same ipSAE cutoff as validated binders
 [@germinal], and PXDesign found that Protenix and AlphaFold2 filters selected
 largely different subsets of true positives with no universal threshold
 [@pxdesign]. This spread reflects both overfitting to common interface motifs in
 structural training sets and genuine biophysical differences between protein
-surfaces.
+surfaces. Recent campaigns try to limit memorization by testing on low-homology
+targets, such as proteins below 30% sequence identity to bound PDB complexes
+[@boltzgen; @protenix_v2], or by rotating through multiple predictor weight sets
+during optimization [@bindcraft; @pxdesign; @rfoptimization]. Even with these
+safeguards, overfitting to recurring local interface geometries is rarely
+measured directly, making it hard to separate genuine generalization from motif
+memorization.
 
 Third, replacing structure-prediction confidence with a binary classifier that
 predicts protein–protein binding directly can substantially raise wet-lab yield

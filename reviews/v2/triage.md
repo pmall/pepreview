@@ -57,7 +57,9 @@ Status: **Locked in** (review in `reviews/v2/02_conclusions_reorg.html`).
 
 ## Bucket 3: Precision Points in Sections 1–3 (Deliberate One by One)
 
-Status: **Pending**.
+Status: **Done** (Sec 1 in `reviews/v2/03_bucket3_precisions.html`, Sec 2 in
+`reviews/v2/04_bucket3_section2.html`, Sec 3 in
+`reviews/v2/05_bucket3_section3.html`).
 
 ### Section 1
 
@@ -116,9 +118,12 @@ Status: **Pending**.
 
 ### Section 3
 
-- **#14 (Sec 3.1, average precision):** *"a ranking metric from 0 to 1"* -> *"a
-  ranking metric ranging from 0 to 1"*.
-- **#15 (Sec 3.1, overfitting to common interface motifs):** Jerome asks whether
-  overfitting is actually measured or treated in the field; decide whether to
-  add 1–2 sentences on low-homology splits vs. unmeasured interface-motif
-  overfitting.
+- **#14 (Sec 3.1, average precision):** **Done** — *"a ranking metric from 0 to
+  1"* -> *"a ranking metric ranging from 0 to 1"*.
+- **#15 (Sec 3.1, overfitting to common interface motifs):** **Done** — added
+  two sentences noting current safeguards (low-homology target panels below 30%
+  sequence identity to bound PDB complexes in BoltzGen and Protenix-v2, and
+  rotating through multiple predictor weight sets in BindCraft, PXDesign-h, and
+  RFOptimization) alongside the gap Jerome flagged (overfitting to recurring
+  local interface geometries is rarely measured directly, leaving generalization
+  hard to separate from motif memorization).

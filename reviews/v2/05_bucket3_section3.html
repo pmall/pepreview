@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V2 Review (5/5) — Bucket 3 Precision Points (Section 3.1)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg-base:        #F5F7F7;
+  --bg-surface:     #FFFFFF;
+  --text-primary:   #243E47;
+  --text-strong:    #091E24;
+  --text-secondary: #4D6A74;
+  --accent-primary: #0D7372;
+  --border-subtle:  #D3DFDF;
+  --font-body:      'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 50rem;
+  margin: 2.5rem auto;
+  padding: 2.75rem 3.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+header {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  margin: 0 0 0.4rem;
+}
+
+h1 {
+  font-size: 1.55rem;
+  line-height: 1.3;
+  color: var(--text-strong);
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.legend {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.28rem;
+  color: var(--text-strong);
+  margin: 2.25rem 0 0.9rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.35rem;
+}
+
+h3 {
+  font-size: 1.08rem;
+  color: var(--text-strong);
+  margin: 1.85rem 0 0.65rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 1.1rem;
+}
+
+strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.cite {
+  color: var(--text-secondary);
+  font-size: 0.92em;
+}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">V2 Review · Bucket 3 · Precision Points (Final)</p>
+      <h1>Section 3.1 Context Read-Through (#14 &amp; #15)</h1>
+      <p class="legend">Synced live from <code>manuscript/manuscript.md</code>. All changes relative to the V2 baseline are shown in <strong>bold</strong>.</p>
+    </header>
+
+    <section>
+      <h2>3. Candidate Selection and Experimental Evidence</h2>
+      <h3>Candidate selection and filtering limits</h3>
+      <p>
+        Evaluating a structure predictor against an experimentally solved reference
+        relies on external geometric metrics such as DockQ interface scores <span class="cite">[@dockq]</span> and
+        atomic RMSD <span class="cite">[@kabsch]</span>. De novo binders have no experimental structure before
+        synthesis, so every design workflow depends on internal self-consistency checks
+        and model-estimated confidence scores to select candidates for wet-lab testing.
+        Standard filters pair self-consistency RMSD between generated and refolded
+        coordinates with pLDDT <span class="cite">[@alphafold2]</span>, ipTM, and iPAE <span class="cite">[@alphafold_multimer]</span>.
+        Recent pipelines also adopt the interaction prediction score from aligned errors
+        (ipSAE), which restricts ipTM to interchain residue pairs below a predicted
+        aligned error threshold so disordered tails or chain trimming do not dilute
+        interface scores <span class="cite">[@ipsae]</span>. These confidence heads are trained on solved bound
+        complexes to estimate coordinate error, not to distinguish binders from
+        nonbinders or predict affinity, and three lines of evidence show why they fall
+        short for candidate selection.
+      </p>
+      <p>
+        First, internal confidence scores routinely fail to rank the most accurate pose
+        at the top even on experimentally solved complexes. Evaluating seven predictors
+        on the FoldBench benchmark <span class="cite">[@foldbench]</span>, AtlasFold compared each model's
+        top-ranked prediction against the best structure generated in the same run and
+        found a consistent selection gap <span class="cite">[@atlasfold]</span>. Confidence ranking missed an
+        acceptable pose (DockQ &gt; 0.23) already present in the sampled pool on 11 to 21%
+        of antibody–antigen complexes (4.5% for Boltz-1) and 3 to 8% of general
+        protein–protein interfaces <span class="cite">[@atlasfold]</span>. The FoldBench study documented a
+        related failure mode for antibodies: a predictor can model the
+        complementarity-determining region H3 (CDR-H3) binding loop accurately and still
+        dock the antibody at the wrong site, with per-sample confidence scores failing
+        to separate near-native poses from misdocked decoys <span class="cite">[@foldbench]</span>.
+      </p>
+      <p>
+        Second, confidence filters enrich active pools on unseen de novo designs
+        <span class="cite">[@mber]</span>, but their accuracy in predicting wet-lab binding varies sharply from
+        target to target. Overath et al. quantified this spread by re-scoring 3,766
+        experimentally tested designs against 15 targets from six campaigns through a
+        uniform pipeline <span class="cite">[@overath_meta]</span>. They evaluated each filter using average
+        precision, a ranking metric <strong>ranging</strong> from 0 to 1 that summarizes precision over all score
+        cutoffs and reaches 1.0 only when every true binder outranks every nonbinder
+        <span class="cite">[@overath_meta]</span>. Among individual metrics, AlphaFold3's minimum ipSAE variant
+        performed best overall with a median average precision of 0.54, yet per-target
+        values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to 1.0 on LTK
+        <span class="cite">[@overath_meta]</span>. Both extremes occurred on targets with only two or three true
+        binders, where moving a single molecule shifts the score dramatically;
+        heterogeneous source assays, inconsistent binding definitions, and prior
+        AlphaFold2 filtering also contributed to the spread <span class="cite">[@overath_meta]</span>. Consistent
+        with this target dependence, many experimental nonbinders in the Germinal
+        antibody campaign cleared the same ipSAE cutoff as validated binders
+        <span class="cite">[@germinal]</span>, and PXDesign found that Protenix and AlphaFold2 filters selected
+        largely different subsets of true positives with no universal threshold
+        <span class="cite">[@pxdesign]</span>. This spread reflects both overfitting to common interface motifs in
+        structural training sets and genuine biophysical differences between protein
+        surfaces. <strong>Recent campaigns try to limit memorization by testing on low-homology
+        targets, such as proteins below 30% sequence identity to bound PDB complexes
+        <span class="cite">[@boltzgen; @protenix_v2]</span>, or by rotating through multiple predictor weight sets
+        during optimization <span class="cite">[@bindcraft; @pxdesign; @rfoptimization]</span>. Even with these
+        safeguards, overfitting to recurring local interface geometries is rarely
+        measured directly, making it hard to separate genuine generalization from motif
+        memorization.</strong>
+      </p>
+      <p>
+        Third, replacing structure-prediction confidence with a binary classifier that
+        predicts protein–protein binding directly can substantially raise wet-lab yield
+        on an identical candidate pool. In a controlled comparison on 10 low-homology
+        targets (15 nanobody designs per target), BoltzProt-1 drew from the same
+        BoltzGen pools and substituted BoltzPPI for BoltzGen's confidence scores
+        <span class="cite">[@boltzprot1]</span>. Trained on general PDB and patent-derived complexes as positives
+        and synthetic protein pairs as negatives, BoltzPPI requires no known binders to
+        the query protein and can therefore score candidates against unseen targets
+        <span class="cite">[@boltzprot1]</span>. Changing only the ranking step more than doubled confirmed
+        binders from 3.3% (5/150) to 8.0% (12/150) and expanded target coverage from 2
+        to 3 of the 10 targets, showing that candidate selection shapes experimental
+        yield independently of the generative model <span class="cite">[@boltzprot1]</span>. Still, learning from
+        known complexes may bias selection toward familiar sequence or interface motifs
+        instead of genuinely novel solutions.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -11,19 +11,16 @@ macrocycles, minibinders, and antibodies against chosen protein targets. This
 review surveys the main architectural components of modern folding models,
 including how evolutionary context enters through multiple sequence alignments
 or protein language models and how residue representations are converted into
-three-dimensional coordinates. It then traces how these architectures give rise
-to three binder-design workflows: generating a binder structure against a fixed
+three-dimensional coordinates. It traces how these architectures give rise to
+three binder-design workflows: generating a binder structure against a fixed
 target before assigning a sequence, training a co-folding model to generate
 binder structure and sequence jointly, and optimizing a binder sequence by
-gradient descent through a frozen folding model. Next, the review evaluates
-internal structural confidence filters against experimental outcomes and
-examines why published wet-lab hit rates cannot be compared directly between
-studies. It also questions whether primary hit rate is the most relevant
-criterion for comparing design methods when therapeutic discovery ultimately
-seeks viable candidates suited for lead optimization. Finally, it outlines the
-technical and translational limits separating an in vitro binding hit from a
-drug lead, spanning quantitative affinity prediction, target dynamics,
-developability, and blinded prospective benchmarking.
+gradient descent through a frozen folding model. The review then examines how
+confidence filters compare with experimental outcomes and summarizes wet-lab hit
+rates reported under varied assay protocols and target panels. It concludes by
+outlining the technical and translational gaps separating an in vitro binding
+hit from a drug lead, focusing on the limitations of static structure models and
+the lack of blinded prospective wet-lab benchmarks.
 
 ## Introduction
 
@@ -59,9 +56,9 @@ possible sequences for an *L*-residue chain by diffusing a 3D binder shape
 before sequence design, jointly generating binder geometry and sequence in a
 single model, or refining a sequence directly through gradient descent
 [@rfdiffusion; @boltzgen; @bindcraft]. Paired with computational filtering prior
-to wet-lab validation, these pipelines now narrow experimental testing from
-thousands or millions of library variants to tens of synthesized designs per
-target [@chai2; @rfpeptides; @boltzgen; @protenix_v2].
+to wet-lab validation, these pipelines now narrow experimental testing by many
+orders of magnitude, down to tens of synthesized designs per target \[@chai2;
+@rfpeptides; @boltzgen; @protenix_v2\].
 
 This review surveys the mechanistic landscape of de novo binder design from a
 drug-discovery perspective. The first two sections examine the main
@@ -143,17 +140,21 @@ Stage 1 analyzes the input sequence together with its evolutionary context to
 build two internal descriptions needed for folding: a per-residue profile
 capturing each amino acid's local environment, and a pairwise map recording how
 every pair of positions relates in space (Fig 1). Depending on the model, this
-reasoning trunk is implemented as the Evoformer in AlphaFold2 [@alphafold2], a
-Pairformer-style trunk in AlphaFold3, RoseTTAFold3, Boltz, Chai-1, and Protenix
-[@alphafold3; @rosettafold3; @boltz1; @chai1; @protenix_v1], or the recurrent
-folding trunk in ESMFold and ESMFold2 [@esm2; @esmc]. From the pairwise map, the
-network outputs a distogram, giving a probability distribution over physical
-distances for every residue pair. Although the trunk typically recycles several
-times to refine its representations [@alphafold2], it runs once per complex
-[@boltz1], and every operation inside it is differentiable. Gradients from the
-distogram can therefore propagate straight back through the trunk without
-invoking coordinate generation, a property exploited by gradient-based sequence
-optimization in Section 2 [@boltzdesign1; @esmc].
+reasoning trunk takes three closely related forms: AlphaFold2's Evoformer
+[@alphafold2], its simpler Pairformer successor adopted by AlphaFold3,
+RoseTTAFold3, Boltz, Chai-1, and Protenix \[@alphafold3; @rosettafold3; @boltz1;
+@chai1; @protenix_v1\], or the PLM-based recurrent folding trunk in ESMFold and
+ESMFold2 [@esm2; @esmc]. All three build the same per-residue and pairwise
+representations; Pairformer streamlines the original Evoformer by reducing MSA
+processing inside the trunk, and ESMFold's folding trunk adapts that layout
+directly to PLM outputs. From the pairwise map, the network predicts a
+distogram, a matrix that assigns each pair of residues a probability
+distribution over discrete physical distance bins. Although the trunk typically
+recycles several times to refine its representations [@alphafold2], it runs once
+per complex [@boltz1], and every operation inside it is differentiable.
+Gradients from the distogram can therefore propagate straight back through the
+trunk without invoking the coordinate module, a property exploited by
+gradient-based sequence optimization in Section 2 [@boltzdesign1; @esmc].
 
 Extending this pipeline from folding a single chain to co-folding a multi-chain
 protein complex requires no architectural change to the trunk. Supplying
@@ -164,46 +165,47 @@ alongside individual folds [@alphafold3].
 ### Stage 2: constructing 3D coordinates
 
 Stage 2 translates the trunk's per-residue and pairwise representations into 3D
-coordinates through three main formalisms. In deterministic coordinate
-regression, amino acids are represented as rigid triangular frames and arranged
-into a folded backbone without iterative denoising, an approach introduced in
-AlphaFold2's Invariant Point Attention (IPA) structure module and adopted in
-ESMFold [@alphafold2; @esm2]. This formulation delivers fast prediction, clean
-local peptide geometry, and direct differentiability from predicted 3D
-coordinates back to the input sequence [@alphafold2]. Backbone frames and
-side-chain torsions are parameterized for the 20 canonical amino acids, so
-extending this representation to modified residues, nucleic acids, or small
-molecules adds substantial complexity [@alphafold3].
+coordinates. AlphaFold2 introduced this step through its Invariant Point
+Attention (IPA) structure module, later adopted in ESMFold [@alphafold2; @esm2].
+IPA represents each amino acid as a rigid triangular backbone frame and directly
+predicts the rotations and translations that assemble those frames into a folded
+structure in a single deterministic pass. This formulation delivers fast
+prediction, clean local peptide geometry, and direct differentiability from
+predicted 3D coordinates back to the input sequence [@alphafold2]. Backbone
+frames and side-chain torsions are parameterized for the 20 canonical amino
+acids, so extending this representation to modified residues, nucleic acids, or
+small molecules adds substantial complexity [@alphafold3].
 
 To model all of these components within a single coordinate module, AlphaFold3
 replaced rigid frames with all-atom diffusion [@alphafold3], a design shared by
 RoseTTAFold3, Boltz, Chai-1, Protenix, and ESMFold2 \[@rosettafold3; @boltz1;
 @chai1; @protenix_v1; @esmc\]. Instead of placing pre-built amino-acid frames,
-the module starts from a random cloud of individual atoms and nudges every atom
-into its final 3D coordinates step by step [@alphafold3]. Stochastic denoising
-draws a distribution of plausible structures over multiple random seeds and
-relies on an internal confidence head to pick a top prediction [@alphafold3].
-This approach carries two main limitations. First, iterative denoising typically
-requires hundreds of steps per structure, and up to roughly 1,000 in earlier
-diffusion generators [@frameflow], making sampling slow and backpropagating
-coordinate gradients through the full denoising chain computationally
-impractical [@boltzdesign1]. Second, moving individual atoms without rigid
-residue templates introduces physical-validity errors, including steric clashes
-and ligand chirality violations (4.4% in AlphaFold3's PoseBusters evaluation)
-[@posebusters; @alphafold3]. Current models address stereochemistry either at
-inference time through explicit steering potentials during denoising, as in
-Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
+the module starts from a cloud of randomly positioned atoms and nudges them into
+a folded 3D structure over a fixed number of denoising steps [@alphafold3].
+Stochastic denoising draws a distribution of plausible structures over multiple
+random seeds and relies on an internal confidence head to pick a top prediction
+[@alphafold3]. This approach carries two main limitations. First, iterative
+denoising typically requires hundreds of steps per structure, and up to roughly
+1,000 in earlier diffusion models [@frameflow], making sampling slow and
+backpropagating coordinate gradients through the full denoising chain
+computationally impractical [@boltzdesign1]. Second, moving individual atoms
+without rigid residue templates introduces physical-validity errors, including
+steric clashes and ligand chirality violations (4.4% in AlphaFold3's PoseBusters
+evaluation) [@posebusters; @alphafold3]. Current models address stereochemistry
+either at inference time through explicit steering potentials during denoising,
+as in Boltz-1x [@boltz1], or during training by encoding stereochemical geometry
 directly, as in RoseTTAFold3 [@rosettafold3].
 
-Flow matching has recently emerged to ease diffusion's sampling cost by
-recasting coordinate generation as an ordinary differential equation (ODE) that
-follows straighter trajectories from random noise to the folded structure in far
-fewer steps. Introduced on protein monomers by FrameFlow [@frameflow], this
-formalism has been extended to target-conditioned protein binders and D-peptides
-in models such as PPIFlow, OriginFlow, and D-Flow \[@ppiflow; @originflow;
-@dflow\]. Reducing coordinate generation to a handful of deterministic ODE steps
-can also make backpropagating coordinate gradients through all-atom structures
-tractable again [@pxdesign].
+Alongside diffusion, flow matching provides a distinct framework currently
+explored for 3D coordinate prediction, formulating the transition from random
+positions to a folded structure as a deterministic ordinary differential
+equation (ODE). It replaces stochastic exploration with straighter trajectories
+that cut the number of sampling steps sharply. Introduced on protein monomers by
+FrameFlow [@frameflow], this formalism has been extended to target-conditioned
+protein binders and D-peptides in models such as PPIFlow, OriginFlow, and D-Flow
+[@ppiflow; @originflow; @dflow]. Reducing coordinate prediction to a handful of
+ODE steps also makes backpropagating coordinate gradients through all-atom
+structures tractable again [@pxdesign].
 
 ### Notable alternatives outside the two-stage pipeline
 
@@ -226,11 +228,15 @@ De novo binder design builds on folding architectures to generate an unknown
 partner chain for a chosen target protein. Practical pipelines address this
 through three distinct workflows that differ in how tightly they rely on
 co-folding models and whether they start from 3D geometry or from sequence (Fig
-2). Decoupled pipelines diffuse a binder structure against a fixed target before
-assigning a sequence; unified all-atom models train a full co-folder on masked
-binders; and gradient-based workflows keep a structure predictor frozen and
-optimize a binder sequence by backpropagation. Table 1 summarizes representative
-open and commercial systems from all three workflows.
+2). The first workflow splits design into two sequential tasks, generating a 3D
+binder shape against a fixed target structure before finding an amino-acid
+sequence that folds into that shape. The second removes the separate
+sequence-assignment step by training a full all-atom co-folding model on both
+structure prediction and masked binder generation, producing binder geometry and
+sequence jointly. The third trains no generative model at all, freezing a
+pre-trained structure predictor and using gradient descent to optimize a binder
+sequence directly against the target. Table 1 summarizes representative open and
+commercial systems from all three workflows.
 
 ![Fig 2. Three de novo binder-design workflows.](fig2_design_workflows.svg)
 
@@ -239,33 +245,34 @@ binder of length *L* from its starting input (left) through a target-conditioned
 workflow (center) to filtering and wet-lab assays (right). Row 1 diffuses binder
 coordinates against a fixed 3D target and assigns a sequence afterward by
 inverse folding. Row 2 trains a full all-atom co-folder on both structure
-prediction and masked binder design so target and binder coordinates are
+prediction and masked binder generation so target and binder coordinates are
 denoised together and the sequence is decoded from the generated geometry. Row 3
 optimizes a continuous *L* × 20 sequence probability matrix through a frozen
 folding model via backpropagation and temperature annealing.
 
 ### Structure generation with inverse folding
 
-The first workflow splits binder design into two sequential tasks: generate a 3D
-binder shape against a fixed target structure, then find an amino-acid sequence
-that folds into that shape. RFdiffusion established this approach by fine-tuning
-early three-track RoseTTAFold into a denoising network [@rfdiffusion]. Using
-RoseTTAFold's 3D track to hold the target coordinates fixed, the model
-iteratively denoises *L* random rigid backbone frames into a folded binder
-scaffold on the target surface [@rfdiffusion]. Since every amino acid shares the
-same rigid backbone triangle, diffusion requires no sequence in advance,
-yielding a clean canonical backbone with no side chains and no amino-acid
-identities.
+Decoupled pipelines generate a 3D binder scaffold against a fixed target
+conformation before assigning a sequence. RFdiffusion established this approach
+by fine-tuning early three-track RoseTTAFold into a denoising network
+[@rfdiffusion]. Using RoseTTAFold's 3D track to hold the target coordinates
+fixed, the model iteratively denoises *L* random rigid backbone frames into a
+folded binder scaffold on the target surface [@rfdiffusion]. Since every amino
+acid shares the same rigid backbone triangle, diffusion requires no sequence in
+advance, yielding a clean canonical backbone with no side chains and no
+amino-acid identities.
 
 RFdiffusion3 replaces rigid backbone frames with a standalone all-atom diffusion
-module similar to AlphaFold3's coordinate generator, modeling side chains
-alongside ligands and nucleic acids at atomic resolution against the fixed
-target [@rfdiffusion3]. Working with individual atoms before the sequence is
-known raises a variable-size problem, since canonical amino acids carry anywhere
-from zero side-chain heavy atoms in glycine to ten in tryptophan. RFdiffusion3
-solves this by giving every unknown residue 14 heavy atoms: four backbone atoms
-plus ten side-chain slots matching tryptophan. During denoising, smaller amino
-acids collapse their unused virtual atoms onto the Cβ position [@rfdiffusion3].
+module similar to AlphaFold3's coordinate module, modeling side chains alongside
+ligands and nucleic acids at atomic resolution against the fixed target
+[@rfdiffusion3]. Diffusing individual atomic coordinates without a known
+sequence raises a variable-size problem, since canonical amino acids contain
+between four heavy atoms in glycine and fourteen in tryptophan. RFdiffusion3
+solves this by assigning every unknown residue a fixed set of 14 placeholder
+positions: four for the backbone and ten for the side chain. During coordinate
+positioning, smaller amino acids simply collapse their unused placeholders onto
+the Cβ atom (or Cα for glycine), leaving the final sequence to be assigned
+afterward by inverse folding [@rfdiffusion3].
 
 Once diffusion produces a 3D binder geometry, assigning an amino-acid sequence
 becomes an inverse-folding problem: the reverse of structure prediction, where a
@@ -290,21 +297,25 @@ a designed sequence will fold accurately [@proteinmpnn].
 
 ### Unified prediction-and-design all-atom models
 
-A second diffusion workflow removes the inverse-folding step by training a full
-all-atom co-folding architecture on both standard structure prediction and
-masked binder design. BoltzGen implements this approach on Boltz-2's Pairformer
-trunk and all-atom diffusion module, training jointly on experimental Protein
-Data Bank (PDB) complexes and predicted structures distilled from AlphaFold2 and
-Boltz-1 [@boltzgen]. During training, the model alternates between standard
-co-folding when all sequences are supplied and binder design when a partner
-chain or interface is masked. Diffusing masked residues at atomic resolution
-raises the same variable-size problem encountered in RFdiffusion3, and BoltzGen
-adopts that 14-atom representation per unknown residue. Instead of collapsing
-all unused virtual atoms onto Cβ and relying on inverse folding afterward,
-BoltzGen trains the denoiser to stack specific counts of unused atoms onto the
-four backbone atoms in a unique pattern for each amino acid [@boltzgen].
-Counting and discarding those stacked atoms after denoising recovers the
-amino-acid sequence from the generated 3D coordinates [@boltzgen].
+Unified all-atom models remove the inverse-folding step by combining standard
+structure prediction and masked binder generation inside a single co-folding
+architecture. BoltzGen implements this approach on Boltz-2's Pairformer trunk
+and all-atom diffusion module, training jointly on experimental Protein Data
+Bank (PDB) complexes and high-confidence structures distilled from AlphaFold2
+and Boltz-1 [@boltzgen]. During training, the model alternates between
+co-folding when all sequences are supplied and binder generation when a partner
+chain or interface is masked.
+
+Diffusing all-atom coordinates for a binder with no known sequence poses the
+same variable-size problem as in RFdiffusion3, and BoltzGen adopts the same 14
+placeholder positions per unknown residue [@boltzgen]. Unlike RFdiffusion3,
+BoltzGen uses no inverse-folding step and relies on the final arrangement of
+those 14 positions to encode each residue's amino-acid identity. The model is
+trained to stack unused placeholders onto the four backbone atoms in a
+predefined pattern for each amino acid; counting the stacked placeholders after
+diffusion then recovers the binder sequence directly [@boltzgen]. For example,
+three placeholders on the backbone nitrogen and four on the oxygen identify
+threonine, leaving three positions for its side chain [@boltzgen].
 
 The full co-folding architecture also changes how the target enters generation.
 BoltzGen denoises atomic coordinates for the target and binder simultaneously,
@@ -315,11 +326,14 @@ is available, or leave flexible loops, intrinsically disordered regions, and
 uncharacterized sequence-only targets free to fold alongside the emerging binder
 [@boltzgen].
 
-Although BoltzGen matches Boltz-2 on standard folding benchmarks, denoising a
-complex to satisfy a design specification does not confirm that the decoded
-sequence will fold back into the same bound shape unprompted. In practice, the
-pipeline still refolds candidates with Boltz-2 to measure structural
-self-consistency and compute confidence scores for ranking [@boltzgen]. Joint
+Although BoltzGen matches Boltz-2 on standard folding benchmarks, its
+conditioning forces a binder to form at the target interface, so the decoded
+sequence will not necessarily fold back into that complex when predicted freely.
+To test whether the sequence actually supports the generated geometry, the
+pipeline uses Boltz-2 to refold the target and the decoded binder without
+conditioning [@boltzgen]. This computational self-consistency check discards
+candidates where Boltz-2 fails to reproduce BoltzGen's complex and supplies
+confidence scores to rank designs before experimental testing [@boltzgen]. Joint
 diffusion on structural databases also exposes memorization of heavily
 represented folds; at binder lengths of 73 to 76 residues, BoltzGen's sampled
 diversity collapses onto ubiquitin, reflecting more than 900 ubiquitin entries
@@ -327,17 +341,17 @@ in the PDB [@boltzgen].
 
 ### Gradient-based sequence optimization
 
-The third workflow trains no generative model at all. It freezes a pre-trained
-co-folder's weights and uses gradient descent to optimize the unknown binder
-sequence directly. Each position of the binder is represented as a probability
-distribution over all 20 amino acids, forming a continuous *L* × 20 matrix. On
-every optimization cycle, the model predicts a complex from this probability
-matrix and the target, computes a design loss rewarding confident folding and
-tight interchain contacts, and backpropagates the loss gradients to update the
-residue probabilities. The target can be folded from sequence alone, as in
-BoltzDesign1 [@boltzdesign1], or supplied as a structural template, as in
-BindCraft [@bindcraft], and in both cases its backbone and side chains can adapt
-to the emerging binder.
+Gradient-based workflows keep a pre-trained structure predictor's weights frozen
+and optimize the unknown binder sequence directly by backpropagation. Each
+position of the binder is represented as a probability distribution over all 20
+amino acids, forming a continuous *L* × 20 matrix. On every optimization cycle,
+the model predicts a complex from this probability matrix and the target,
+computes a design loss rewarding confident folding and tight interchain
+contacts, and backpropagates the loss gradients to update the residue
+probabilities. The target can be folded from sequence alone, as in BoltzDesign1
+[@boltzdesign1], or supplied as a structural template, as in BindCraft
+[@bindcraft], and in both cases its backbone and side chains can adapt to the
+emerging binder.
 
 Turning that continuous matrix back into a binder sequence requires choosing one
 amino acid at each position, typically by selecting the residue with the highest
@@ -392,7 +406,7 @@ amino-acid preferences from ESM-2 in mBER [@mber].
 | PPIFlow [@ppiflow]                                                                 | Structure-conditioned flow network                                                  | ODE flow matching                                       | ODE flow-matching generation, inverse folding                                                              | Protein–protein binders                                              | Published architecture                         |
 | PXDesign-d / PXDesign-h [@pxdesign]                                                | MSA (Protenix Pairformer)                                                           | DiT Cartesian diffusion (d) / 2-step ODE (h)            | Structure diffusion + inverse folding (d) or gradient optimization (h)                                     | Minibinders                                                          | Open Protenix platform                         |
 | Protenix-v2 [@protenix_v1; @protenix_v2]                                           | MSA (Pairformer)                                                                    | All-atom diffusion                                      | All-atom diffusion generation, confidence ranking                                                          | Minibinders, VHHs, Fv, mAbs                                          | Open Protenix platform                         |
-| BoltzGen [@boltzgen]                                                               | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Unified prediction and masked binder design; Boltz-2 refolding filter                                      | Minibinders, peptides, VHHs (full antibodies not evaluated)          | Open weights, training code, and data (MIT)    |
+| BoltzGen [@boltzgen]                                                               | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Unified prediction and masked binder generation; Boltz-2 refolding filter                                  | Minibinders, peptides, VHHs (full antibodies not evaluated)          | Open weights, training code, and data (MIT)    |
 | BoltzProt-1 [@boltzprot1]                                                          | MSA (Pairformer)                                                                    | All-atom diffusion                                      | Refined BoltzGen generator ranked by BoltzPPI binding classifier                                           | VHHs, protein binders                                                | API and web platform only (no code or weights) |
 | BindCraft / AfCycDesign [@bindcraft; @afcycdesign]                                 | Target structure template, single-sequence binder (AlphaFold2 / AlphaFold-Multimer) | Deterministic IPA regression                            | Full-network backpropagation (BindCraft adds ProteinMPNN surface redesign; AfCycDesign adds cyclic offset) | Minibinders (BindCraft); macrocycles (AfCycDesign)                   | Open code (ColabDesign / AlphaFold2 weights)   |
 | BoltzDesign1 / RFOptimization [@boltzdesign1; @rfoptimization]                     | MSA (Boltz-1 or RoseTTAFold3 Pairformer)                                            | Diffusion bypassed (distogram and confidence gradients) | Distogram gradient optimization (BoltzDesign1) or discrete mutation search (RFOptimization)                | Minibinders, cyclic peptides, ligand binders (in silico)             | Open code on MIT/BSD predictor weights         |
@@ -443,22 +457,28 @@ Second, confidence filters enrich active pools on unseen de novo designs
 target to target. Overath et al. quantified this spread by re-scoring 3,766
 experimentally tested designs against 15 targets from six campaigns through a
 uniform pipeline [@overath_meta]. They evaluated each filter using average
-precision, a ranking metric from 0 to 1 that summarizes precision over all score
-cutoffs and reaches 1.0 only when every true binder outranks every nonbinder
-[@overath_meta]. Among individual metrics, AlphaFold3's minimum ipSAE variant
-performed best overall with a median average precision of 0.54, yet per-target
-values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to 1.0 on LTK
-[@overath_meta]. Both extremes occurred on targets with only two or three true
-binders, where moving a single molecule shifts the score dramatically;
-heterogeneous source assays, inconsistent binding definitions, and prior
-AlphaFold2 filtering also contributed to the spread [@overath_meta]. Consistent
-with this target dependence, many experimental nonbinders in the Germinal
-antibody campaign cleared the same ipSAE cutoff as validated binders
+precision, a ranking metric ranging from 0 to 1 that summarizes precision over
+all score cutoffs and reaches 1.0 only when every true binder outranks every
+nonbinder [@overath_meta]. Among individual metrics, AlphaFold3's minimum ipSAE
+variant performed best overall with a median average precision of 0.54, yet
+per-target values ranged from roughly 0.1 on IL10Ra and a peptide-MHC complex to
+1.0 on LTK [@overath_meta]. Both extremes occurred on targets with only two or
+three true binders, where moving a single molecule shifts the score
+dramatically; heterogeneous source assays, inconsistent binding definitions, and
+prior AlphaFold2 filtering also contributed to the spread [@overath_meta].
+Consistent with this target dependence, many experimental nonbinders in the
+Germinal antibody campaign cleared the same ipSAE cutoff as validated binders
 [@germinal], and PXDesign found that Protenix and AlphaFold2 filters selected
 largely different subsets of true positives with no universal threshold
 [@pxdesign]. This spread reflects both overfitting to common interface motifs in
 structural training sets and genuine biophysical differences between protein
-surfaces.
+surfaces. Recent campaigns try to limit memorization by testing on low-homology
+targets, such as proteins below 30% sequence identity to bound PDB complexes
+[@boltzgen; @protenix_v2], or by rotating through multiple predictor weight sets
+during optimization [@bindcraft; @pxdesign; @rfoptimization]. Even with these
+safeguards, overfitting to recurring local interface geometries is rarely
+measured directly, making it hard to separate genuine generalization from motif
+memorization.
 
 Third, replacing structure-prediction confidence with a binary classifier that
 predicts protein–protein binding directly can substantially raise wet-lab yield
@@ -555,12 +575,12 @@ description and is known through third-party comparisons [@opendde].
 
 Even under standardized assays and open benchmarks, primary hit rate would still
 be an incomplete criterion for drug discovery. Once a workflow delivers
-confirmed binders within a manageable testing budget, a higher average hit rate
-from one model does not necessarily translate into better drug leads, since
-additional hits often share similar scaffolds or binding modes. Combining
-complementary pipelines that recover distinct sets of true binders [@pxdesign]
-can therefore yield a broader pool of viable lead candidates than selecting one
-model by its average hit rate.
+confirmed binders within a manageable testing budget, recovering viable
+candidates suited for lead optimization matters more than raising an average
+screening yield, since additional hits from one model often share similar
+scaffolds or binding modes. Combining complementary pipelines that recover
+distinct sets of true binders [@pxdesign] can therefore yield a broader pool of
+viable lead candidates than selecting one model by its average hit rate.
 
 ## 4. From In Vitro Binding Hits to Drug Leads
 
@@ -598,12 +618,7 @@ macrocycles and antibodies whose developability and low-immunogenicity profiles
 match or exceed approved therapeutics, including binders on 9 of 18 antibody
 targets down to 26.2 pM [@latentx2]. Its architecture is withheld, so
 independent researchers cannot examine how those competing objectives are
-balanced [@latentx2]. Beyond co-optimizing these properties inside de novo
-generators, binder discovery does not have to start solely from a blank slate.
-Studying natural peptides offers a complementary source of starting points, as
-evolution already selected them to modulate biological pathways inside living
-cells. For example, the majority of the viral peptide–host protein interfaces
-involve targets of known disease relevance [@vinland].
+balanced [@latentx2].
 
 ### Quantitative protein–protein affinity prediction
 
@@ -676,40 +691,54 @@ full reporting of ordered constructs, orthogonal binding confirmation, measured
 affinities, and developability profiles will shift benchmarking from raw
 screening hit rates toward outcomes that matter for lead discovery.
 
+### Complementary starting points from natural peptides
+
+Generating a functional, drug-like binder de novo asks computational models to
+search an enormous space of $20^L$ possible sequences and filter it toward
+properties that are difficult to infer from static structure alone. This raises
+the question of whether binder discovery always has to start from a blank slate,
+since searching this vast sequence space for active, cell-compatible binders is
+precisely what nature has already carried out through evolution. Studying
+natural peptides therefore offers a complementary source of starting points, as
+natural selection optimized them to modulate biological pathways inside living
+cells. For example, the majority of viral peptide–host protein interfaces
+involve targets of known disease relevance [@vinland]. Advancing linear natural
+peptides into therapeutics still demands solutions to proteolytic instability,
+delivery, or immunogenicity [@vinland], and computational design frameworks can
+support that optimization.
+
 ## Conclusions
 
 AI-driven methods now make it practical to design de novo peptides, minibinders,
-and antibodies against chosen targets. This rapidly evolving landscape spans
-several distinct architectural families, each built on different choices for
-evolutionary inputs and three-dimensional structure generation. On
-well-characterized targets with experimental structures, multiple approaches
-routinely yield nanomolar in vitro binders from modest synthesis budgets.
-Securing target engagement is only the opening step; none of these architectures
-solves the harder problem of advancing a hit into a viable drug candidate.
+and antibodies against chosen targets, turning computational binder design into
+a rapidly expanding area of drug discovery. Multiple architectural families and
+design workflows coexist, each built on different choices for evolutionary
+inputs and three-dimensional structure generation, with distinct strengths and
+limitations. On well-characterized targets with experimental structures,
+multiple approaches routinely yield nanomolar in vitro binders from modest
+synthesis budgets. Such target engagement is only the opening step; none of
+these architectures solves the harder problem of advancing a hit into a viable
+drug candidate. Comparing methods and ranking initial hits also exposes shared
+bottlenecks, since published hit rates depend heavily on assay setup and target
+curation, structural confidence filters vary sharply between targets, and
+quantitative prediction of protein–protein binding affinity is still unsolved.
+For now, the prospect that AI-driven binder design will accelerate the discovery
+of new therapeutics rests more on early promise than on formal demonstration.
 
-For drug discovery, the decisive question is no longer which model posts the
-highest primary hit rate. Published hit rates depend heavily on assay format,
-avidity, and target curation, so they rarely identify a single best tool, and
-recovering viable candidates suited for lead optimization matters far more than
-raising an average screening yield. What limits practical impact today is
-quantitative selection: current confidence filters cannot predict
-protein–protein binding affinity ($K_D$) reliably, and their accuracy fluctuates
-sharply from one target to another. Until scoring catches up with structure
-generation, discovery teams gain more from combining complementary workflows
-than from relying on any single method.
-
-Beyond candidate scoring, the gap between an in vitro binder and a therapeutic
-stems from how narrowly current design problems are framed. Most successful
-campaigns start from static experimental structures and optimize for binding
-geometry alone, leaving flexible or uncharacterized targets out of reach and
-deferring biological function, developability, and immunogenicity to downstream
-screening. Progress toward viable leads will depend on bringing conformational
-dynamics and drug-like properties into design, paired with openly shared
-architectures and blinded, multi-target prospective benchmarks to establish
-which methods genuinely generalize. In its current state, computational de novo
-design is best seen as an evolving complement to experimental protein
-engineering and drug development, with much of its translational promise still
-ahead.
+Closing the gap between an in vitro binder and a therapeutic requires expanding
+how the design problem is framed as well as how candidates and methods are
+tested. Most successful campaigns start from static experimental structures and
+optimize for binding geometry alone, leaving flexible or uncharacterized targets
+out of reach; biological function, developability, and immunogenicity are
+deferred to downstream screening. Progress toward viable leads will depend on
+reliable affinity prediction, models that incorporate conformational dynamics
+alongside drug-like properties, and openly shared architectures tested in
+blinded, multi-target prospective benchmarks to establish which methods
+genuinely generalize. Beyond single-model de novo generation, combining
+complementary workflows or building on natural sequences selected by evolution
+offers practical starting points for lead optimization. Integrating
+computational design with experimental protein engineering will ultimately
+determine how far AI-driven binder design fulfills its translational promise.
 
 ## References
 
